@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Anra · menu (final)</title>
+<style>
+/*BASE*/
+.hero{position:absolute;inset:0;overflow:hidden}
+.hero img{position:absolute;width:760px;left:-175px;top:-170px;filter:saturate(.85)}
+.hero .scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,16,23,.66) 0,rgba(11,16,23,.22) 22%,rgba(11,16,23,.08) 40%,rgba(11,16,23,.7) 52%,var(--field) 62%)}
+.brand{position:absolute;left:0;right:0;top:48px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.brand .eb{display:flex;align-items:center;gap:14px;width:260px}
+.brand .eb::before,.brand .eb::after{content:"";flex:1;height:1px;background:var(--line-strong)}
+.wordmark{font-family:var(--font-display);font-size:44px;letter-spacing:.38em;text-indent:.38em;color:var(--ink);line-height:1;margin-top:2px}
+.quick{position:absolute;left:16px;right:16px;top:276px;padding:18px 16px 16px}
+.quick .hd{display:flex;align-items:center;justify-content:space-between;height:28px}
+.match{display:flex;align-items:center;justify-content:space-between;padding:14px 20px 8px}
+.who{display:flex;flex-direction:column;align-items:center;gap:8px;width:130px}
+.portrait{position:relative;width:106px;height:116px;border-radius:5px;overflow:hidden;box-shadow:var(--shadow-contact)}
+.portrait img{position:absolute;width:160px;left:-27px;top:-30px}
+.portrait::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 1px rgba(236,230,214,.18),inset 0 1px 0 rgba(255,255,255,.1)}
+.portrait i{position:absolute;left:0;top:0;bottom:0;width:3px}
+.who .n{font-family:var(--font-display);font-size:19px;color:var(--text);line-height:1.1;text-align:center}
+.vs{display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--text-3);font-family:var(--font-display);font-size:11px;letter-spacing:.2em}
+.vs::before,.vs::after{content:"";width:1px;height:44px;background:var(--line)}
+.vs i{width:5px;height:5px;border:1px solid var(--line-strong);transform:rotate(45deg)}
+.modes{position:absolute;left:16px;right:16px;top:626px}
+.modes .row{min-height:48px}
+.modes .ibtn{width:28px;height:28px;color:var(--text-2)}
+.foot{position:absolute;left:0;right:0;bottom:26px;text-align:center;font-family:var(--font);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--text-off)}
+</style></head>
+<body>
+<!--GLYPHS-->
+<div class="field"></div>
+<div class="hero"><img src="https://card-images.netrunnerdb.com/v2/large/30077.jpg"><div class="scrim"></div></div>
+<div class="atmo" style="opacity:.3"></div><div class="noise"></div><div class="vignette"></div>
+
+<div class="brand">
+  <div class="eb"><span class="eyebrow" style="color:var(--text-2);white-space:nowrap">Netrunner · Solo</span></div>
+  <div class="wordmark">ANRA</div>
+  <div class="rule" style="width:200px"><i></i></div>
+</div>
+
+<div class="quick panel blur strong">
+  <div class="ticks"></div>
+  <div class="hd"><span class="label lg strong">Quick game</span><div class="ibtn" style="width:28px;height:28px"><svg class="g"><use href="#g-shuffle"/></svg></div></div>
+  <div class="match">
+    <div class="who">
+      <div class="portrait"><img src="https://card-images.netrunnerdb.com/v2/large/30010.jpg"><i style="background:var(--criminal)"></i></div>
+      <span class="eyebrow" style="color:var(--runner)">You · Runner</span>
+      <div class="n">Zahya Sadeghi</div>
+    </div>
+    <div class="vs"><i></i><span>VS</span></div>
+    <div class="who">
+      <div class="portrait"><img src="https://card-images.netrunnerdb.com/v2/large/30035.jpg"><i style="background:var(--hb)"></i></div>
+      <span class="eyebrow" style="color:var(--corp)">CPU · Corp</span>
+      <div class="n">Precision Design</div>
+    </div>
+  </div>
+  <button class="btn primary" style="width:100%;min-height:48px;margin-top:12px"><svg class="g"><use href="#g-run"/></svg>Play as Runner</button>
+</div>
+
+<div class="modes">
+  <div class="row"><div class="ibtn"><svg class="g"><use href="#g-sliders"/></svg></div><div><div class="t">Custom game</div><div class="s">Choose your deck and opponent</div></div><svg class="g chev"><use href="#g-chev"/></svg></div>
+  <div class="row"><div class="ibtn"><svg class="g"><use href="#g-ladder"/></svg></div><div><div class="t">Gauntlet</div><div class="s">A run of corps · <span style="color:var(--text-2)">3 of 8 beaten</span></div></div><svg class="g chev"><use href="#g-chev"/></svg></div>
+  <div class="row"><div class="ibtn"><svg class="g"><use href="#g-book"/></svg></div><div><div class="t">Tutorial</div><div class="s">Six lessons and two guided games</div></div><svg class="g chev"><use href="#g-chev"/></svg></div>
+  <div class="row"><div class="ibtn"><svg class="g"><use href="#g-medal"/></svg></div><div><div class="t">Achievements</div><div class="s">1 of 4 unlocked</div></div><svg class="g chev"><use href="#g-chev"/></svg></div>
+  <div class="row"><div class="ibtn"><svg class="g"><use href="#g-gear"/></svg></div><div><div class="t">Settings</div><div class="s">Speed, sound, card sets, card art</div></div><svg class="g chev"><use href="#g-chev"/></svg></div>
+</div>
+<div class="foot">v0.6.13 · Credits</div>
+</body></html>

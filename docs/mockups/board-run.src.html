@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Anra · board, run encounter (final)</title>
+<style>
+/*BASE*/
+.zone-label{position:absolute;font-family:var(--font-display);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--text-3);line-height:1;white-space:nowrap}
+.zone-label b{font-weight:400;color:var(--text-2);margin-left:5px}
+.col{position:absolute;width:86px}
+.plinth{position:absolute;background:rgba(236,230,214,.028);border-radius:6px}
+.plinth.att{box-shadow:inset 0 0 0 1px var(--ember-line);background:var(--ember-soft)}
+.slot{position:absolute;width:78px;height:60px;border:1px dashed var(--line);border-radius:5px}
+.divider{position:absolute;left:16px;right:16px}
+.count{position:absolute;right:4px;top:4px;z-index:3}
+.cnt{min-width:20px;height:20px;padding:0 5px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:rgba(9,13,18,.92);color:var(--text);font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;box-shadow:0 0 0 1px var(--line-strong)}
+.hand{position:absolute;left:0;right:0;height:220px;pointer-events:none}
+.hcard{position:absolute;left:50%;top:0;width:104px;height:145px;margin-left:-52px;transform-origin:50% 120%}
+.hcard .cost{position:absolute;left:5px;top:5px}
+.fade{opacity:.42}
+.route{position:absolute;inset:0;pointer-events:none;z-index:4;overflow:visible}
+.route path{fill:none;stroke:var(--ember);stroke-width:1.5;stroke-dasharray:7 5;filter:drop-shadow(0 0 4px var(--ember-glow))}
+.route .mk{fill:var(--ember);stroke:none;filter:drop-shadow(0 0 5px var(--ember))}
+.enc{height:362px;display:flex;flex-direction:column}
+.enc .hd{display:flex;align-items:center;justify-content:space-between;height:24px}
+.enc .main{display:flex;gap:14px;align-items:flex-start;margin-top:10px}
+.enc .icecard{width:72px;height:100px;flex:none}
+.enc .icecard img{width:100%;height:100%;object-fit:cover;object-position:0 0}
+.enc .nmrow{font-family:var(--font-display);font-size:22px;color:var(--text);line-height:1.1}
+.enc .meta{font-size:12.5px;color:var(--text-3);margin-top:4px}
+.enc .hintln{font-size:13px;color:var(--text-2);margin-top:8px;line-height:1.35}
+.enc .subs{margin-top:10px;border-bottom:1px solid var(--line-faint)}
+.enc .acts{display:flex;gap:10px;margin-top:auto}
+.enc .acts .btn{flex:1;min-height:48px}
+.enc .acts .btn.primary{flex:1.6}
+</style></head>
+<body class="run-active">
+<!--GLYPHS-->
+<div class="field"></div><div class="atmo"></div><div class="wash-corp"></div><div class="wash-runner"></div><div class="noise"></div><div class="vignette"></div><div class="vignette-run"></div>
+
+<div class="topbar">
+  <div class="side inactive">
+    <div class="port"><img src="https://card-images.netrunnerdb.com/v2/large/30077.jpg"><i style="background:var(--neutral)"></i></div>
+    <div class="stats"><div class="nm">The Syndicate</div>
+      <div class="res"><span class="c"><svg class="g"><use href="#g-credit"/></svg>9</span><span class="k"><span class="pips"><i></i><i></i><i></i></span>3</span></div></div>
+  </div>
+  <div class="centre">
+    <div class="score"><span>2</span><svg class="g"><use href="#g-agenda"/></svg><span>4</span></div>
+    <div class="phase ember">Run · HQ</div>
+  </div>
+  <div class="side r">
+    <div class="port"><img src="https://card-images.netrunnerdb.com/v2/large/30076.jpg"><i style="background:var(--neutral)"></i></div>
+    <div class="stats"><div class="nm">The Catalyst</div>
+      <div class="res"><span class="k">1<span class="pips"><i></i><i class="off"></i><i class="off"></i><i class="off"></i></span></span><span class="c"><svg class="g"><use href="#g-credit"/></svg>5</span></div></div>
+  </div>
+</div>
+
+<div class="plinth fade" style="left:16px;top:78px;width:86px;height:232px"></div>
+<div class="plinth fade" style="left:114px;top:78px;width:86px;height:232px"></div>
+<div class="plinth att" style="left:212px;top:78px;width:86px;height:232px"></div>
+<div class="plinth fade" style="left:310px;top:78px;width:86px;height:232px"></div>
+
+<div class="zone-label fade" style="left:22px;top:66px">Archives<b>3</b></div>
+<div class="zone-label fade" style="left:120px;top:66px">R&amp;D<b>32</b></div>
+<div class="zone-label" style="left:218px;top:66px;color:var(--ember)">HQ<b style="color:var(--ember)">5</b></div>
+<div class="zone-label fade" style="left:316px;top:66px">Server 1</div>
+
+<div class="col fade" style="left:16px;top:86px">
+  <div class="tile" style="width:86px;height:60px"><img src="https://card-images.netrunnerdb.com/v2/large/30075.jpg"><div class="nm">Hedge Fund</div><div class="count"><div class="cnt">3</div></div></div>
+</div>
+<div class="col fade" style="left:114px;top:86px">
+  <div class="back corp pile" style="width:86px;height:120px"><div class="inner"></div><div class="sigil"></div><div class="side">Corp</div><div class="count"><div class="cnt">32</div></div></div>
+  <div class="ice" style="margin-top:8px"><img src="https://card-images.netrunnerdb.com/v2/large/30072.jpg" style="top:-46px"><div class="badge str sm" style="position:absolute;right:4px;top:3px;z-index:1">2</div><div class="nm"><svg class="g"><use href="#g-barrier"/></svg><span>Palisade</span></div></div>
+</div>
+<div class="col" style="left:212px;top:86px">
+  <div class="tile" style="width:86px;height:120px"><img src="https://card-images.netrunnerdb.com/v2/large/30077.jpg" style="width:150%;margin:-28px 0 0 -25%"><div class="nm">The Syndicate</div></div>
+  <div class="ice rim ember" style="margin-top:8px;transform:translateY(-4px);z-index:5"><img src="https://card-images.netrunnerdb.com/v2/large/30073.jpg" style="top:-44px"><div class="badge str sm" style="position:absolute;right:4px;top:3px;z-index:1">1</div><div class="nm"><svg class="g"><use href="#g-sentry"/></svg><span>Tithe</span></div></div>
+</div>
+<div class="col fade" style="left:310px;top:86px">
+  <div class="back corp" style="width:86px;height:120px"><div class="inner"></div><div class="sigil"></div><div class="side">Corp</div><div class="badge adv" style="right:8px;bottom:10px;z-index:3"><span>2</span></div></div>
+  <div class="ice" style="margin-top:8px"><img src="https://card-images.netrunnerdb.com/v2/large/30074.jpg" style="top:-44px"><div class="badge str sm" style="position:absolute;right:4px;top:3px;z-index:1">0</div><div class="nm"><svg class="g"><use href="#g-codegate"/></svg><span>Whitespace</span></div></div>
+  <div class="ice back" style="margin-top:8px"><div class="word"><svg class="g"><use href="#g-lock"/></svg>Unrezzed</div></div>
+</div>
+
+<div class="divider rule" style="top:324px"><i></i></div>
+
+<!-- route -->
+<svg class="route" viewBox="0 0 412 915" width="412" height="915">
+  <path d="M59 354 V336 Q59 324 71 324 H243 Q255 324 255 312 V262"/>
+  <path class="mk" d="M255 254 l5 5 -5 5 -5 -5z"/>
+</svg>
+
+<div class="zone-label" style="left:22px;top:340px">Identity</div>
+<div class="col" style="left:16px;top:354px">
+  <div class="tile rim" style="width:86px;height:110px"><img src="https://card-images.netrunnerdb.com/v2/large/30076.jpg" style="width:150%;margin:-28px 0 0 -25%"><div class="nm">The Catalyst</div></div>
+</div>
+<div class="zone-label fade" style="left:22px;top:478px">Stack<b>28</b></div>
+<div class="col fade" style="left:16px;top:492px">
+  <div class="back runner pile" style="width:86px;height:56px"><div class="inner"></div><div class="sigil" style="width:30%"></div></div>
+</div>
+
+<div class="zone-label" style="left:120px;top:340px">Programs<b>3</b></div>
+<div style="position:absolute;left:114px;top:354px;display:flex;gap:12px">
+  <div class="tile dim"><img src="https://card-images.netrunnerdb.com/v2/large/30006.jpg"><div class="fs" style="background:var(--anarch)"></div><div class="badge str sm" style="right:4px;top:4px;z-index:2">3</div><div class="nm">Cleaver</div></div>
+  <div class="tile dim"><img src="https://card-images.netrunnerdb.com/v2/large/30026.jpg"><div class="fs" style="background:var(--shaper)"></div><div class="badge str sm" style="right:4px;top:4px;z-index:2">1</div><div class="nm">Unity</div></div>
+  <div class="tile rim"><img src="https://card-images.netrunnerdb.com/v2/large/30015.jpg"><div class="fs" style="background:var(--criminal)"></div><div class="badge str sm" style="right:4px;top:4px;z-index:2">2</div><div class="nm">Carmen</div></div>
+</div>
+<div class="zone-label fade" style="left:120px;top:426px">Hardware<b>1</b></div>
+<div style="position:absolute;left:114px;top:440px;display:flex;gap:12px" class="fade">
+  <div class="tile"><img src="https://card-images.netrunnerdb.com/v2/large/30023.jpg"><div class="fs" style="background:var(--shaper)"></div><div class="nm">Pantograph</div></div>
+</div>
+
+<div class="hand fade" style="top:604px">
+  <div class="hcard card" style="transform:translate(-108px,16px) rotate(-10deg)"><img src="https://card-images.netrunnerdb.com/v2/large/31010.jpg"></div>
+  <div class="hcard card" style="transform:translate(-54px,4px) rotate(-5deg)"><img src="https://card-images.netrunnerdb.com/v2/large/30002.jpg"></div>
+  <div class="hcard card" style="transform:translate(0,0)"><img src="https://card-images.netrunnerdb.com/v2/large/30030.jpg"></div>
+  <div class="hcard card" style="transform:translate(54px,4px) rotate(5deg)"><img src="https://card-images.netrunnerdb.com/v2/large/30012.jpg"></div>
+  <div class="hcard card" style="transform:translate(108px,16px) rotate(10deg)"><img src="https://card-images.netrunnerdb.com/v2/large/30020.jpg"></div>
+</div>
+
+<!-- encounter sheet -->
+<div class="panel sheet sheetfill">
+  <div class="ticks ember"></div>
+  <div class="enc">
+    <div class="handle"></div>
+    <div class="hd">
+      <span class="eyebrow" style="color:var(--ember)">Run on HQ · Ice 1 of 1 · Encounter</span>
+      <span class="rail"><i class="cur"></i><s></s><i class="srv"></i></span>
+    </div>
+    <div class="main">
+      <div class="card rim ember icecard"><img src="https://card-images.netrunnerdb.com/v2/large/30073.jpg"></div>
+      <div style="min-width:0;flex:1">
+        <div class="nmrow">Tithe</div>
+        <div class="meta">Sentry · Strength 1 · Rezzed</div>
+        <div class="hintln">Carmen can break both subroutines for <b style="color:var(--gold-bright);font-weight:600">2 credits</b>. You have 5. Continuing unbroken costs 1 card and gives the corp 1 credit.</div>
+      </div>
+    </div>
+    <div class="subs">
+      <div class="subrow"><svg class="g"><use href="#g-sub"/></svg><div class="tx">Do 1 net damage.</div><span class="chip tap"><span>Break · Carmen</span><svg class="g" style="color:var(--gold)"><use href="#g-credit"/></svg><span>1</span></span></div>
+      <div class="subrow"><svg class="g"><use href="#g-sub"/></svg><div class="tx">The Corp gains 1 credit.</div><span class="chip tap"><span>Break · Carmen</span><svg class="g" style="color:var(--gold)"><use href="#g-credit"/></svg><span>1</span></span></div>
+    </div>
+    <div class="acts">
+      <button class="btn ghost danger"><svg class="g"><use href="#g-jack"/></svg>Jack out</button>
+      <button class="btn primary">Continue</button>
+    </div>
+  </div>
+</div>
+</body></html>

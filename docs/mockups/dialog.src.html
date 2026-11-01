@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Anra · game over dialog (final)</title>
+<style>
+/*BASE*/
+.zone-label{position:absolute;font-family:var(--font-display);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--text-3);line-height:1;white-space:nowrap}
+.zone-label b{font-weight:400;color:var(--text-2);margin-left:5px}
+.col{position:absolute;width:86px}
+.plinth{position:absolute;background:rgba(236,230,214,.028);border-radius:6px}
+.scrim{position:absolute;inset:0;background:var(--scrim);z-index:10}
+.modal{position:absolute;left:24px;right:24px;top:132px;z-index:11;--fill:var(--sheet)}
+.modal .artstrip{position:relative;height:150px;overflow:hidden;margin:1px 1px 0;clip-path:polygon(10px 0,100% 0,100% 100%,0 100%,0 10px)}
+.modal .artstrip img{position:absolute;width:140%;left:-20%;top:-44%;filter:saturate(.8)}
+.modal .artstrip::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(12,17,24,.1),rgba(12,17,24,.35) 55%,var(--sheet) 100%)}
+.modal .bodyc{padding:4px 22px 22px}
+.victory{font-family:var(--font-display);font-size:34px;letter-spacing:.3em;text-indent:.3em;text-align:center;color:var(--gold-bright);line-height:1;margin-top:14px;text-shadow:0 0 18px rgba(217,179,95,.35)}
+.reason{text-align:center;font-size:15px;color:var(--text-2);margin-top:10px;line-height:1.4}
+.moment{text-align:center;font-size:12.5px;color:var(--text-3);margin-top:6px;line-height:1.4}
+.moment b{color:var(--text-2);font-weight:500}
+.ledger.stats{margin-top:14px}
+.ledger.stats .lr{min-height:34px;padding:4px 0}
+.btns{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.btns .pair{display:flex;gap:10px}
+.btns .pair .btn{flex:1}
+.hand{position:absolute;left:0;right:0;height:220px;pointer-events:none}
+.hcard{position:absolute;left:50%;top:0;width:104px;height:145px;margin-left:-52px;transform-origin:50% 120%}
+</style></head>
+<body>
+<!--GLYPHS-->
+<div class="field"></div><div class="atmo"></div><div class="wash-corp"></div><div class="wash-runner"></div><div class="noise"></div><div class="vignette"></div>
+
+<div class="topbar">
+  <div class="side inactive">
+    <div class="port"><img src="https://card-images.netrunnerdb.com/v2/large/30077.jpg"><i style="background:var(--neutral)"></i></div>
+    <div class="stats"><div class="nm">The Syndicate</div>
+      <div class="res"><span class="c"><svg class="g"><use href="#g-credit"/></svg>2</span><span class="k"><span class="pips"><i class="off"></i><i class="off"></i><i class="off"></i></span>0</span></div></div>
+  </div>
+  <div class="centre">
+    <div class="score"><span>3</span><svg class="g"><use href="#g-agenda"/></svg><span>7</span></div>
+    <div class="phase">Game over</div>
+  </div>
+  <div class="side r">
+    <div class="port"><img src="https://card-images.netrunnerdb.com/v2/large/30076.jpg"><i style="background:var(--neutral)"></i></div>
+    <div class="stats"><div class="nm">The Catalyst</div>
+      <div class="res"><span class="k">1<span class="pips"><i></i><i class="off"></i><i class="off"></i><i class="off"></i></span></span><span class="c"><svg class="g"><use href="#g-credit"/></svg>1</span></div></div>
+  </div>
+</div>
+
+<div class="plinth" style="left:16px;top:78px;width:86px;height:232px"></div>
+<div class="plinth" style="left:114px;top:78px;width:86px;height:232px"></div>
+<div class="plinth" style="left:212px;top:78px;width:86px;height:232px"></div>
+<div class="plinth" style="left:310px;top:78px;width:86px;height:232px"></div>
+<div class="zone-label" style="left:22px;top:66px">Archives<b>9</b></div>
+<div class="zone-label" style="left:120px;top:66px">R&amp;D<b>18</b></div>
+<div class="zone-label" style="left:218px;top:66px">HQ<b>4</b></div>
+<div class="zone-label" style="left:316px;top:66px">Server 1</div>
+<div class="col" style="left:16px;top:86px"><div class="tile" style="width:86px;height:60px"><img src="https://card-images.netrunnerdb.com/v2/large/30075.jpg"><div class="nm">Hedge Fund</div></div></div>
+<div class="col" style="left:114px;top:86px"><div class="back corp pile" style="width:86px;height:120px"><div class="inner"></div><div class="sigil"></div><div class="side">Corp</div></div>
+  <div class="ice" style="margin-top:8px"><img src="https://card-images.netrunnerdb.com/v2/large/30072.jpg" style="top:-46px"><div class="nm"><svg class="g"><use href="#g-barrier"/></svg><span>Palisade</span></div></div></div>
+<div class="col" style="left:212px;top:86px"><div class="tile" style="width:86px;height:120px"><img src="https://card-images.netrunnerdb.com/v2/large/30077.jpg" style="width:150%;margin:-28px 0 0 -25%"><div class="nm">The Syndicate</div></div>
+  <div class="ice" style="margin-top:8px"><img src="https://card-images.netrunnerdb.com/v2/large/30073.jpg" style="top:-44px"><div class="nm"><svg class="g"><use href="#g-sentry"/></svg><span>Tithe</span></div></div></div>
+<div class="col" style="left:310px;top:86px"><div class="tile" style="width:86px;height:120px"><img src="https://card-images.netrunnerdb.com/v2/large/30069.jpg" style="width:150%;margin:-28px 0 0 -25%"><div class="nm">Send a Message</div></div>
+  <div class="ice" style="margin-top:8px"><img src="https://card-images.netrunnerdb.com/v2/large/30074.jpg" style="top:-44px"><div class="nm"><svg class="g"><use href="#g-codegate"/></svg><span>Whitespace</span></div></div></div>
+<div class="divider rule" style="position:absolute;left:16px;right:16px;top:324px"><i></i></div>
+<div class="zone-label" style="left:22px;top:340px">Identity</div>
+<div class="col" style="left:16px;top:354px"><div class="tile" style="width:86px;height:110px"><img src="https://card-images.netrunnerdb.com/v2/large/30076.jpg" style="width:150%;margin:-28px 0 0 -25%"><div class="nm">The Catalyst</div></div></div>
+<div class="zone-label" style="left:120px;top:340px">Programs<b>3</b></div>
+<div style="position:absolute;left:114px;top:354px;display:flex;gap:12px">
+  <div class="tile"><img src="https://card-images.netrunnerdb.com/v2/large/30006.jpg"><div class="nm">Cleaver</div></div>
+  <div class="tile"><img src="https://card-images.netrunnerdb.com/v2/large/30026.jpg"><div class="nm">Unity</div></div>
+  <div class="tile"><img src="https://card-images.netrunnerdb.com/v2/large/30015.jpg"><div class="nm">Carmen</div></div>
+</div>
+<div class="hand" style="top:640px">
+  <div class="hcard card" style="transform:translate(-80px,10px) rotate(-7deg)"><img src="https://card-images.netrunnerdb.com/v2/large/31010.jpg"></div>
+  <div class="hcard card" style="transform:translate(0,0)"><img src="https://card-images.netrunnerdb.com/v2/large/30002.jpg"></div>
+  <div class="hcard card" style="transform:translate(80px,10px) rotate(7deg)"><img src="https://card-images.netrunnerdb.com/v2/large/30012.jpg"></div>
+</div>
+<div class="dock"><div class="prompt"><div class="ctx">Game over</div></div><div class="acts"><div class="ibtn"><svg class="g"><use href="#g-menu"/></svg></div><button class="btn primary disabled">Continue</button></div></div>
+
+<div class="scrim"></div>
+<div class="panel modal strong">
+  <div class="ticks gold"></div>
+  <div class="artstrip"><img src="https://card-images.netrunnerdb.com/v2/large/30069.jpg"></div>
+  <div class="bodyc">
+    <div class="rule strong" style="margin-top:-2px"><span class="eyebrow" style="color:var(--text-2)">Game over · Turn 12</span></div>
+    <div class="victory">Victory</div>
+    <div class="reason">The Catalyst stole 7 agenda points.</div>
+    <div class="moment"><b>Best moment</b> · Send a Message stolen from a two-ice remote with 1 credit left.</div>
+    <div class="ledger stats">
+      <div class="lr"><span class="k">Agenda points</span><span class="leader"></span><span class="v gold">7 · 3</span></div>
+      <div class="lr"><span class="k">Runs</span><span class="leader"></span><span class="v">9<span class="hint ok">6 successful</span></span></div>
+      <div class="lr"><span class="k">Credits spent</span><span class="leader"></span><span class="v">41</span></div>
+      <div class="lr"><span class="k">Cards drawn</span><span class="leader"></span><span class="v">27</span></div>
+      <div class="lr"><span class="k">Damage taken</span><span class="leader"></span><span class="v">3<span class="hint ember">1 net · 2 meat</span></span></div>
+      <div class="lr"><span class="k">Duration</span><span class="leader"></span><span class="v">14:32</span></div>
+    </div>
+    <div class="btns">
+      <button class="btn primary" style="min-height:48px">Play again</button>
+      <div class="pair"><button class="btn ghost">Edit deck</button><button class="btn ghost">Main menu</button></div>
+    </div>
+  </div>
+</div>
+</body></html>

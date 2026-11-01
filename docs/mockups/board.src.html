@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Anra · board (final)</title>
+<style>
+/*BASE*/
+/* ---- page layout ---- */
+.zone-label{position:absolute;font-family:var(--font-display);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--text-3);line-height:1;white-space:nowrap}
+.zone-label b{font-weight:400;color:var(--text-2);margin-left:5px}
+.col{position:absolute;width:86px}
+.plinth{position:absolute;background:rgba(236,230,214,.028);border-radius:6px}
+.plinth.sel{box-shadow:inset 0 0 0 1px var(--accent-line);background:var(--accent-soft)}
+.slot{position:absolute;width:78px;height:60px;border:1px dashed var(--line);border-radius:5px}
+.slot.ice{width:86px;height:40px}
+.divider{position:absolute;left:16px;right:16px}
+.count{position:absolute;right:4px;top:4px;z-index:3}
+.cnt{min-width:20px;height:20px;padding:0 5px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:rgba(9,13,18,.92);color:var(--text);font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;box-shadow:0 0 0 1px var(--line-strong)}
+.hand{position:absolute;left:0;right:0;top:690;height:220px;pointer-events:none}
+.hcard{position:absolute;left:50%;top:0;width:104px;height:145px;margin-left:-52px;transform-origin:50% 120%}
+.hcard .cost{position:absolute;left:5px;top:5px}
+</style></head>
+<body>
+<!--GLYPHS-->
+<div class="field"></div><div class="atmo"></div><div class="wash-corp"></div><div class="wash-runner"></div><div class="noise"></div><div class="vignette"></div>
+
+<!-- ===== Status strip ===== -->
+<div class="topbar">
+  <div class="side inactive">
+    <div class="port"><img src="https://card-images.netrunnerdb.com/v2/large/30077.jpg"><i style="background:var(--neutral)"></i></div>
+    <div class="stats">
+      <div class="nm">The Syndicate</div>
+      <div class="res"><span class="c"><svg class="g"><use href="#g-credit"/></svg>9</span><span class="k"><span class="pips"><i></i><i></i><i></i></span>3</span></div>
+    </div>
+  </div>
+  <div class="centre">
+    <div class="score"><span>2</span><svg class="g"><use href="#g-agenda"/></svg><span>4</span></div>
+    <div class="phase">Your turn</div>
+  </div>
+  <div class="side r">
+    <div class="port"><img src="https://card-images.netrunnerdb.com/v2/large/30076.jpg"><i style="background:var(--neutral)"></i></div>
+    <div class="stats">
+      <div class="nm">The Catalyst</div>
+      <div class="res"><span class="k">2<span class="pips"><i></i><i></i><i class="off"></i><i class="off"></i></span></span><span class="c"><svg class="g"><use href="#g-credit"/></svg>5</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Corp zone ===== -->
+<div class="plinth" style="left:16px;top:78px;width:86px;height:232px"></div>
+<div class="plinth" style="left:114px;top:78px;width:86px;height:232px"></div>
+<div class="plinth" style="left:212px;top:78px;width:86px;height:232px"></div>
+<div class="plinth" style="left:310px;top:78px;width:86px;height:232px"></div>
+
+<div class="zone-label" style="left:22px;top:66px">Archives<b>3</b></div>
+<div class="zone-label" style="left:120px;top:66px">R&amp;D<b>32</b></div>
+<div class="zone-label" style="left:218px;top:66px">HQ<b>5</b></div>
+<div class="zone-label" style="left:316px;top:66px">Server 1</div>
+
+<!-- Archives: top discard face up -->
+<div class="col" style="left:16px;top:86px">
+  <div class="tile" style="width:86px;height:60px"><img src="https://card-images.netrunnerdb.com/v2/large/30075.jpg" ><div class="nm">Hedge Fund</div><div class="count"><div class="cnt">3</div></div></div>
+</div>
+<!-- R&D pile + ice -->
+<div class="col" style="left:114px;top:86px">
+  <div class="back corp pile" style="width:86px;height:120px"><div class="inner"></div><div class="sigil"></div><div class="side">Corp</div><div class="count"><div class="cnt">32</div></div></div>
+  <div class="ice" style="margin-top:8px"><img src="https://card-images.netrunnerdb.com/v2/large/30072.jpg" style="top:-46px"><div class="badge str sm" style="position:absolute;right:4px;top:3px;z-index:1">2</div><div class="nm"><svg class="g"><use href="#g-barrier"/></svg><span>Palisade</span></div></div>
+</div>
+<!-- HQ identity + ice -->
+<div class="col" style="left:212px;top:86px">
+  <div class="tile" style="width:86px;height:120px"><img src="https://card-images.netrunnerdb.com/v2/large/30077.jpg" style="width:150%;margin:-28px 0 0 -25%"><div class="nm">The Syndicate</div></div>
+  <div class="ice" style="margin-top:8px"><img src="https://card-images.netrunnerdb.com/v2/large/30073.jpg" style="top:-44px"><div class="badge str sm" style="position:absolute;right:4px;top:3px;z-index:1">1</div><div class="nm"><svg class="g"><use href="#g-sentry"/></svg><span>Tithe</span></div></div>
+</div>
+<!-- Server 1 -->
+<div class="col" style="left:310px;top:86px">
+  <div class="back corp" style="width:86px;height:120px"><div class="inner"></div><div class="sigil"></div><div class="side">Corp</div>
+    <div class="badge adv" style="right:8px;bottom:10px;z-index:3"><span>2</span></div></div>
+  <div class="ice" style="margin-top:8px"><img src="https://card-images.netrunnerdb.com/v2/large/30074.jpg" style="top:-44px"><div class="badge str sm" style="position:absolute;right:4px;top:3px;z-index:1">0</div><div class="nm"><svg class="g"><use href="#g-codegate"/></svg><span>Whitespace</span></div></div>
+  <div class="ice back" style="margin-top:8px"><div class="word"><svg class="g"><use href="#g-lock"/></svg>Unrezzed</div></div>
+</div>
+
+<!-- divider -->
+<div class="divider rule" style="top:324px"><i></i></div>
+
+<!-- ===== Runner zone ===== -->
+<div class="zone-label" style="left:22px;top:340px">Identity</div>
+<div class="col" style="left:16px;top:354px">
+  <div class="tile" style="width:86px;height:110px"><img src="https://card-images.netrunnerdb.com/v2/large/30076.jpg" style="width:150%;margin:-28px 0 0 -25%"><div class="nm">The Catalyst</div></div>
+</div>
+<div class="zone-label" style="left:22px;top:478px">Stack<b>28</b></div>
+<div class="col" style="left:16px;top:492px">
+  <div class="back runner pile chipTap" style="width:86px;height:56px;box-shadow:var(--shadow-contact),0 0 0 1px var(--accent-line),0 0 10px 1px var(--accent-glow)"><div class="inner"></div><div class="sigil" style="width:30%"></div></div>
+</div>
+<div class="zone-label" style="left:22px;top:564px">Heap<b>4</b></div>
+<div class="col" style="left:16px;top:578px">
+  <div class="tile dim" style="width:86px;height:50px"><img src="https://card-images.netrunnerdb.com/v2/large/30030.jpg" ><div class="nm">Sure Gamble</div></div>
+</div>
+
+<div class="zone-label" style="left:120px;top:340px">Programs<b>3</b></div>
+<div style="position:absolute;left:114px;top:354px;display:flex;gap:12px">
+  <div class="tile"><img src="https://card-images.netrunnerdb.com/v2/large/30006.jpg"><div class="fs" style="background:var(--anarch)"></div><div class="badge str sm" style="right:4px;top:4px;z-index:2">3</div><div class="nm">Cleaver</div></div>
+  <div class="tile"><img src="https://card-images.netrunnerdb.com/v2/large/30026.jpg"><div class="fs" style="background:var(--shaper)"></div><div class="badge str sm" style="right:4px;top:4px;z-index:2">1</div><div class="nm">Unity</div></div>
+  <div class="tile"><img src="https://card-images.netrunnerdb.com/v2/large/30015.jpg"><div class="fs" style="background:var(--criminal)"></div><div class="badge str sm" style="right:4px;top:4px;z-index:2">2</div><div class="nm">Carmen</div></div>
+</div>
+<div class="zone-label" style="left:120px;top:426px">Hardware<b>1</b> <span style="margin-left:8px;color:var(--text-3)">· MU 2/4</span></div>
+<div style="position:absolute;left:114px;top:440px;display:flex;gap:12px">
+  <div class="tile"><img src="https://card-images.netrunnerdb.com/v2/large/30023.jpg"><div class="fs" style="background:var(--shaper)"></div><div class="nm">Pantograph</div></div>
+  <div class="slot" style="position:relative"></div>
+</div>
+<div class="zone-label" style="left:120px;top:512px">Resources<b>2</b></div>
+<div style="position:absolute;left:114px;top:526px;display:flex;gap:12px">
+  <div class="tile"><img src="https://card-images.netrunnerdb.com/v2/large/30027.jpg"><div class="fs" style="background:var(--shaper)"></div><div class="badge sm" style="right:4px;top:4px;z-index:2">6</div><div class="nm">Telework Con…</div></div>
+  <div class="textcard" style="width:78px;height:60px;padding:7px 6px 0"><div class="stripe" style="background:var(--neutral)"></div><div class="ty" style="font-size:8px">Resource</div><div class="t" style="font-size:11px;margin-top:2px">Smartware Distributor</div><div class="badge sm" style="right:4px;bottom:4px">3</div></div>
+</div>
+
+<!-- Grip label -->
+<div class="zone-label" style="left:22px;top:628px">Grip<b>5 / 5</b></div>
+
+<!-- ===== Hand fan ===== -->
+<div class="hand" style="top:654px">
+  <div class="hcard card dim" style="transform:translate(-108px,16px) rotate(-10deg)"><img src="https://card-images.netrunnerdb.com/v2/large/31010.jpg"><div class="badge sm cost">6</div></div>
+  <div class="hcard card" style="transform:translate(-56px,4px) rotate(-5deg)"><img src="https://card-images.netrunnerdb.com/v2/large/30002.jpg"><div class="badge sm cost">2</div></div>
+  <div class="hcard card" style="transform:translate(56px,4px) rotate(5deg)"><img src="https://card-images.netrunnerdb.com/v2/large/30012.jpg"><div class="badge sm cost">1</div></div>
+  <div class="hcard card" style="transform:translate(108px,16px) rotate(10deg)"><img src="https://card-images.netrunnerdb.com/v2/large/30020.jpg"><div class="badge sm cost">1</div></div>
+  <div class="hcard card rim lift" style="transform:translate(0,-26px) scale(1.06);z-index:5"><img src="https://card-images.netrunnerdb.com/v2/large/30030.jpg"><div class="badge sm cost">5</div></div>
+</div>
+
+<!-- ===== Dock ===== -->
+<div class="dock">
+  <div class="prompt">
+    <div class="ctx"><b>Sure Gamble</b> · Event · Cost 5</div>
+    <span class="chip gold"><svg class="g"><use href="#g-credit"/></svg><span>5 → 9</span></span>
+  </div>
+  <div class="acts">
+    <div class="ibtn"><svg class="g"><use href="#g-menu"/></svg></div>
+    <button class="btn primary">Play</button>
+    <button class="btn ghost">Cancel</button>
+  </div>
+</div>
+</body></html>
