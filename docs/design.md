@@ -399,3 +399,41 @@ Workstreams 2, 3 and 4 start in parallel once 1 has landed; 5 depends on 4's sta
 - Dialog: the results panel with gold ticks, VICTORY in gold, the ledger with leaders, PLAY AGAIN parchment and two readable ghosts.
 - Reduced motion: the same screens with `prefers-reduced-motion: reduce` show no dash animation and no timer travel.
 - Performance: Pixi stats at 60fps on a Pixel 8 during a run with the sheet open; no `backdrop-filter` element intersects the canvas.
+
+## 12. Foundation notes
+
+What workstream 1 landed in `engine/style.css` (CRLF), `engine/fonts/` and `scripts/build.mjs`. The other workstreams use these names; they do not invent their own.
+
+### Fonts
+
+`engine/fonts/marcellus-400.woff2` (`@font-face "Marcellus"`, 400, `font-display: swap`; licence appended to `engine/fonts/OFL.txt`) and `engine/fonts/InterVariable.woff2`. `body` is Inter 16px with `font-feature-settings: "cv11", "ss01", "tnum"`. Both files are precached by the build's directory walk; nothing to add. Every Marcellus class carries `font-synthesis: none` so there is no faux bold; set it on any new Marcellus selector too. The Credits panel still credits only Inter; workstream 2 adds Marcellus (Astigmatic, OFL) when it restyles the menu.
+
+### Tokens
+
+`:root` is §2 verbatim, followed by `body.run-active` and the reduced-motion block (`--t-*` become 0 except `--t-fade: 120ms`; keyframe animations are cut to 0.01ms). The PWA `theme_color`/`background_color` (`scripts/build.mjs` HEAD_INJECT, `mobile/manifest.webmanifest`, `mobile/setup.html`) are `#0b1017` (`--field`).
+
+Fonts: `--font-display --font`. Field: `--field --field-2 --field-edge --surface --surface-2 --surface-3 --glass --glass-2 --sheet --scrim --ghost-fill`. Text: `--ink --text --text-2 --text-3 --text-off`. Hairlines: `--line --line-strong --line-faint --line-ghost`. Accent: `--accent --accent-strong --accent-soft --accent-line --accent-glow`. Primary: `--primary --primary-press --on-primary`. Gold: `--gold --gold-bright --gold-soft --gold-line`. Ember: `--ember --ember-strong --ember-soft --ember-line --ember-glow`. Warning: `--warning --warning-soft --warning-line`. Success: `--success --success-soft --success-line`. Sides and factions: `--corp --runner --anarch --criminal --shaper --hb --jinteki --nbn --weyland --neutral --corp-wash --runner-wash`. Geometry: `--chamfer --chamfer-sm --chamfer-xs --r-card --r-tile`. Shadows: `--shadow-contact --shadow-lift --shadow-sheet`. Motion: `--t-fade --t-press --t-release --t-enter --t-exit --t-travel --t-hero --stagger --ease-enter --ease-exit --ease-travel --ease-counter`.
+
+Legacy aliases, kept in a marked block only because `menu.css`, `decks.css`, `mobile.css`, `mobile/setup.html` and one inline style in `index.html` still reference them; each workstream drops its references and the block goes with the last one: `--bg --bg-raised --surface-4 --text-muted --text-faint --on-accent --danger --danger-soft --danger-line --radius-sm --radius --radius-lg --radius-xl --radius-pill --shadow-sm --shadow --shadow-lg --ease --ease-spring --fast --med --slow --crt-green-muted`. Every other `--crt-*`, `--bg-dark*`, `--border-*`, `--glow-*`, `--text-*-light/info/flavor`, `--corp-blue/cyan`, `--runner-red`, `--modal-*`, `--green-*`, `--white*` alias is gone; `style.css` itself references only the new names.
+
+### Glyphs
+
+CSS mask tokens on `:root`, 16px grid, 1.5px stroke, drawn from `docs/mockups/_glyphs.html`: `--icon-credit --icon-click --icon-mu --icon-tag --icon-agenda --icon-hand --icon-cards --icon-damage --icon-sub --icon-barrier --icon-codegate --icon-sentry --icon-menu --icon-log --icon-close --icon-chev --icon-chevl --icon-chevd --icon-run --icon-jack --icon-lock --icon-search --icon-shuffle --icon-sliders --icon-ladder --icon-book --icon-medal --icon-gear --icon-plus --icon-minus --icon-check --icon-eye --icon-pack --icon-trash --icon-swap --icon-link --icon-deck --icon-expand --icon-bug`; `--icon-chevron` aliases `--icon-chev` for the existing HUD selectors. Use them as `<i class="glyph" style="--icon:var(--icon-credit)"></i>` (`.glyph` is `1em`, `currentColor`; `.s .m .l .xl` = 12/14/18/22px) or on a `::before` with `mask: var(--icon-x) center / contain no-repeat`. `.g` sizes an inline `<svg><use href="#g-…">` from the mockup sprite the same way. `menu.css` and `decks.css` still define their own `--icon-*` set; they switch to these.
+
+### Components
+
+All in `engine/style.css` after the base block, matching §4-5 and `docs/mockups/_base.css`. Compound modifiers are listed after the base class.
+
+- Field layers: `.field .atmo .noise .vignette .vignette-run .wash-corp .wash-runner` (absolute, inset 0; stack them in that order inside a positioned wrapper behind the content).
+- Type roles: `.wordmark .display(.hero) .name(.lg) .title .label(.strong .lg) .eyebrow(.corp .runner .ember) .body .small .num`; colour utilities `.gold .ember .accent .warn .ok`.
+- Ornament: `.panel(.sm .xs .solid .raised .sheetfill .strong .gold .ember .accent .blur)` with `--c --fill --edge` overridable per instance; `.ticks(.gold .ember .accent)` as a child; `.rule` (with `<i>` for the diamond, or text content for a labelled rule; `.strong .gold .ember`); `.hr`; `.leader`.
+- Buttons: `.btn` (Marcellus 15px .14em, 44px, chamfer 10) with `.primary(.goldfill) .ghost(.glass .accentline) .danger .text(.accent) .sm .block .disabled`/`:disabled`; focus ring is outside the clipped layers. `.ibtn` 44x44 (20px glyph: child `.glyph`/`.g`, or `style="--icon:…"` draws it). `.btnrow` is the hairline-separated text-button row.
+- Chips: `.chip(.lg .gold .ember .warn .ok .accent .tap)`, `.chip .k` for a key eyebrow; `.sheet .chip.tap` grows to 32px. `.pips` with `<i>`/`<i class="off">` (`.sm`). `.tag(.ok .warn .ember .gold .accent)` with `<i>` for the diamond.
+- `.seg` (36px, scrolls horizontally, `.fade` mask) with `<span>` or `<button>` children, `.on` for the on-state.
+- Lists: `.row(.sm)` with `.t .s .chev` (chevron drawn) and a leading `.glyph`/`.g` at 28px; `.ledger > .lr > .k .v(.gold) .hint(.ok .ember) .bar`; `.bar > i(.ok .ember .warn), b` (fill and target marker).
+- Cards: `.card(.rim(.gold .ember .ok) .dim .lift)`; faction stripe `.fs.<faction|corp|runner>` inside `.card .tile .ice`. `.tile(.w .id(.corp) .rim(.ember .gold) .dim .slot)` with `.nm`; `.ice(.rim(.ember) .dim .back)` with `.nm` (glyph + `<span>`), `.str`, `.back .word`; `.back(.corp .runner .rim .dim)` with `.inner .sigil .side`, `.pile` wrapper for a stack; `.textcard(.sm)` with `.stripe .ty .t .tx` and `--fc`; `.badge(.str .accent .warn .adv .sm .tl .tr .br)`.
+- Deck grid: `.ggrid` (3 x 120px) of `.gcard(.<faction> .out)` with `.art > img, .cost, .cnt(.zero), .price`, `.nm`, `.ty > b`, `.pm > .m .n .p (.off)`.
+- Sheets and runs: `.sheet(.tall .closing)` (fixed bottom, 50dvh max, `.handle`, `.foot` with primary at flex 1.6), `.rail > i(.done .cur .srv), s`, `.subrow(.broken .fired) > .glyph, .tx`.
+- Motion helpers: `.enter .enter-fade .enter-settle`, `.stagger` parent (35ms per child up to six), keyframes `rise-in fade-in settle-in sheet-up sheet-down`.
+
+Still in the old look but re-tinted to the tokens so every page renders: the legacy `.button` family (`.button.primary`, `.button-red` and the footer buttons are now parchment primaries), `#menubar #header #footer #history`, `.modal*`, `.solo-menu`, form controls, `#timerbar` and the loading bars (gold), the board backdrop (`.content::before` is the field gradient, `::after` the run vignette). Collisions to know about until the pages are restyled: `.tag`, `.ledger` and `.dialog-actions.row` in `decks.css` and `.panel` in `mobile/setup.html` now inherit the new base rules under their own overrides.

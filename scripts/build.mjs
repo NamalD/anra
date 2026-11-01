@@ -54,7 +54,7 @@ const preconScripts = fs.readdirSync(path.join(dist, "precons")).filter((f) => f
   .map((f) => `<script src="precons/${f}?v=${version("precons/" + f)}"></script>`);
 
 const HEAD_INJECT = [
-  '<meta name="theme-color" content="#0b0c0f">',
+  '<meta name="theme-color" content="#0b1017">',
   '<meta name="mobile-web-app-capable" content="yes">',
   '<link rel="manifest" href="manifest.webmanifest">',
   '<link rel="icon" href="mobile/icons/icon-192.png">',
