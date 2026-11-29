@@ -77,6 +77,9 @@ var CardRenderer = {
     renderer.travelTag = { kind: kind, delay: delay, at: self.clock };
     //the next step waits for a staggered deal to land (the AI's 350 ms beat would otherwise talk over it)
     if (n > 0 && typeof Feel !== "undefined") Feel.hold(delay + 300 / self.TravelSpeed());
+    //an agenda's moment (agendafx.js): the game waits for the hold, the flight and the landing
+    if (kind === "agenda" && typeof Feel !== "undefined" && typeof AgendaFx !== "undefined")
+      Feel.hold(delay + (AgendaFx.HOLD + AgendaFx.FLY) / self.TravelSpeed() + AgendaFx.LAND_MS);
     //each card into or out of a hand swishes as it leaves, pitched up the stagger (mobile/feedback.js "draw")
     if ((kind === "draw" || kind === "return") && typeof Feedback !== "undefined") {
       var side = renderer.card && renderer.card.player ? EventSide(renderer.card.player) : null;
@@ -1242,12 +1245,17 @@ var CardRenderer = {
             } else {
               //short hops (a held card lifting) are quick; travel across the board takes 250-400 ms
               var ms = dist < 60 ? 120 + dist : 250 + Math.min(150, (dist - 60) / 5);
+              var agenda = tag && tag.kind === "agenda" && typeof AgendaFx !== "undefined";
+              //an agenda pauses, lifted, then flies its 500 ms arc (agendafx.js)
+              var pause = agenda ? AgendaFx.HOLD : 0;
+              if (agenda) ms = AgendaFx.FLY;
               ms /= CardRenderer.TravelSpeed();
+              pause /= CardRenderer.TravelSpeed();
               this.travel = tw = {
                 fx: travelObj.x, fy: travelObj.y, fr: this.sprite.rotation, dr: dr,
                 tx: destX, ty: destY, tr: destRot, mode: travelMode,
-                t0: now + (tag ? tag.delay : 0), ms: ms, kind: tag ? tag.kind : null,
-                arc: tag && tag.kind === "draw" ? Math.min(80, dist * 0.3) : 0,
+                t0: now + (tag ? tag.delay : 0) + pause, pause: pause, ms: ms, kind: tag ? tag.kind : null,
+                arc: tag && tag.kind === "draw" ? Math.min(80, dist * 0.3) : agenda ? Math.min(140, dist * 0.35) : 0,
                 tumble: tag && tag.kind === "discard" ? (Math.random() < 0.5 ? -0.2 : 0.2) : 0,
               };
             }
@@ -1262,6 +1270,7 @@ var CardRenderer = {
               this.travel = null;
             } else {
               var te = 1 - Math.pow(1 - tp, 4); //emphasized decelerate: leaves briskly, settles without overshoot
+              if (tw.kind === "agenda") te = tp < 0.5 ? 4 * tp * tp * tp : 1 - Math.pow(-2 * tp + 2, 3) / 2; //a flight: eases out and in
               var bump = Math.sin(Math.PI * tp);
               travelObj.x = tw.fx + (tw.tx - tw.fx) * te;
               //a draw arcs up the screen (the world is turned round in corp view)
@@ -1272,6 +1281,12 @@ var CardRenderer = {
           }
         }
         this.travelKind = tw ? tw.kind : null;
+        //an agenda lifts to 1.15 while it holds, and comes back to size as it flies
+        this.agendaLift = 0;
+        if (tw && tw.kind === "agenda") {
+          var held = tw.pause > 0 ? Math.min(1, (now - (tw.t0 - tw.pause)) / tw.pause) : 1;
+          this.agendaLift = 0.15 * (now < tw.t0 ? Math.max(0, held) : 1 - this.travelP);
+        }
         this.glowSprite.rotation = this.sprite.rotation;
         //the glow follows game state, so it's recomputed only when that changes
         //(a new glow epoch), on hover (the pointer handlers call UpdateGlow)
@@ -1509,6 +1524,7 @@ var CardRenderer = {
         var jz = this.sprite.anraJuice;
         var lift = this.travelKind === "install" && this.travelP < 1 ? 0.03 * Math.sin(Math.PI * this.travelP) : 0;
         if (this.runLiftNow > 0) lift = (1 + lift) * (1 + 0.1 * this.runLiftNow) - 1;
+        if (this.agendaLift > 0) lift = (1 + lift) * (1 + this.agendaLift) - 1;
         if (jz.s !== 0 || jz.r !== 0 || lift !== 0) {
           var js = (1 + jz.s) * (1 + lift) - 1;
           this.sprite.scale.y *= 1 + js;
@@ -1517,6 +1533,10 @@ var CardRenderer = {
           juiced.s = js;
           juiced.r = jz.r;
         }
+
+        //scored and stolen agendas carry a foil sheen (agendafx.js)
+        var inScore = this.card && (this.card.cardLocation === corp.scoreArea || this.card.cardLocation === runner.scoreArea);
+        if ((inScore || this.sheen) && typeof AgendaFx !== "undefined") AgendaFx.Sheen(this, inScore);
 
         //glow needs to stay with card
         this.glowSprite.x = this.sprite.x;
@@ -1656,6 +1676,7 @@ var CardRenderer = {
 		spritesToDestroy.push(this.costSprite);
 		spritesToDestroy.push(this.trashCostSprite);
 		spritesToDestroy.push(this.glowSprite);
+		spritesToDestroy.push(this.sheen);
 		for (var i=0; i<spritesToDestroy.length; i++) {
 			if (spritesToDestroy[i]) spritesToDestroy[i].destroy();
 		}

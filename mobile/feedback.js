@@ -425,6 +425,11 @@
         tone(v, f, i * 0.07, 0.3, { gain: 0.18, type: "triangle" });
       });
     } },
+    //the opponent scores or steals (#15): a cold descending two-note, a light tick rather than your gains' heavy buzz
+    conceded: { bus: "sfx", gain: 0.9, reverb: 0.3, prio: "climax", vib: [14], fn: function (v) {
+      tone(v, 659, 0, 0.26, { gain: 0.16, type: "sine", lowpass: 2200 });
+      tone(v, 440, 0.16, 0.42, { gain: 0.16, type: "sine", to: 415, lowpass: 1600 });
+    } },
     damage: { bus: "sfx", gain: 1, prio: "climax", vib: [45, 35, 70], fn: function (v, d) {
       var kind = d && d.kind;
       if (kind === "meat") {

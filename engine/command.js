@@ -40,6 +40,7 @@ function Execute(cmd) {
 var executingCommand = null;
 var validOptions = [];
 function ResolveChoice(idx) {
+  if (pendingWin) return; //the game is won; its agenda is still landing (WinAfterMoment)
   Dialog.hide("#modal");
   if (idx < 0 || idx >= validOptions.length) {
     LogError("Invalid choice made (" + idx + ") of:");

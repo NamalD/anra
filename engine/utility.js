@@ -1516,7 +1516,37 @@ function PlayFeedback(name, detail) {
  * @param {Player} player either corp or runner
  * @param {String} msgstr reason for win
  */
+//A seventh point ends the game once its agenda has landed (#15): PlayerWin waits out the agenda moment's hold, and
+//meanwhile no command or choice goes through (ExecuteChosen, ResolveChoice and Main check pendingWin).
+var pendingWin = null;
+function WinAfterMoment(player, msgstr) {
+  if (pendingWin) return;
+  //the hold runs on real time and the flight on the travel clock, which a slow frame holds back: wait for both
+  var left = function () {
+    var flying = typeof AgendaFx !== "undefined" && AgendaFx.live.length > 0 ? 50 : 0;
+    return Math.max(flying, typeof Feel !== "undefined" ? Feel.holdRemaining() : 0);
+  };
+  if (left() <= 0) {
+    PlayerWin(player, msgstr);
+    return;
+  }
+  pendingWin = { player: player, msgstr: msgstr };
+  var check = function () {
+    if (!pendingWin) return;
+    if (left() > 0) {
+      setTimeout(check, Math.min(100, left()));
+      return;
+    }
+    var w = pendingWin;
+    pendingWin = null;
+    PlayerWin(w.player, w.msgstr);
+    if (w.main) Main(); //a step that came due meanwhile (command.js next) sets up the game-over phase
+  };
+  setTimeout(check, Math.min(100, left()));
+}
+
 function PlayerWin(player, msgstr) {
+  pendingWin = null;
   var viewerWon = player === viewingPlayer;
   Emit("win", { winner: EventSide(player), reason: msgstr, viewerWon: viewerWon });
   document.body.classList.remove('run-active');
@@ -2308,11 +2338,14 @@ function MoveCardTriggers(card, locationfrom, locationto) {
   //how the card travels there (cardrenderer.js TagTravel, #9)
   if (!rewinding && card.renderer && typeof CardRenderer !== "undefined") {
     var travel = null;
-    if ((fromName == "Stack" || fromName == "R&D") && (toName == "Grip" || toName == "HQ")) travel = "draw";
+    if (toName == "corp score" || toName == "runner score") travel = "agenda";
+    else if ((fromName == "Stack" || fromName == "R&D") && (toName == "Grip" || toName == "HQ")) travel = "draw";
     else if (toName == "installed" && fromName != "installed") travel = "install";
     else if (toName == "Heap" || toName == "Archives") travel = "discard";
     else if ((fromName == "Grip" || fromName == "HQ") && (toName == "Stack" || toName == "R&D")) travel = "return";
     CardRenderer.TagTravel(card.renderer, travel, fromName || "?");
+    //the agenda's flare, trail and landing (agendafx.js, #15): gold when the viewer gains the points
+    if (travel == "agenda" && typeof AgendaFx !== "undefined") AgendaFx.Start(card.renderer, (toName == "corp score") == (viewingPlayer == corp));
   }
   if (locationto !== null) {
     if (

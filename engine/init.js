@@ -1285,6 +1285,10 @@ function ProcessChunks(items, context, callback) {
 var mainLoop;
 var mainLoopDelay = 350;
 async function Main() {
+  if (pendingWin) {
+    pendingWin.main = true; //the game is won; its agenda is still landing, and Main runs after it (WinAfterMoment)
+    return;
+  }
   if (corp.AI && runner.AI && pauseFaceoff) return;
   //the pause menu, the card reader or a hidden app holds the game; it picks up here when they close (hud.js Pause)
   if (typeof Hud !== "undefined" && Hud.Pause.hold(Main)) return;
@@ -1334,6 +1338,7 @@ async function Main() {
 }
 
 function ExecuteChosen(chosenCommand) {
+  if (pendingWin) return; //the game is won; its agenda is still landing (WinAfterMoment)
   if (chosenCommand != null) {
     if (TutorialReplacer != null) {
       if (TutorialReplacer.call(viewingPlayer.identityCard,chosenCommand)) return; //replaced by tutorial response
@@ -1385,12 +1390,12 @@ function ExecuteChosen(chosenCommand) {
 
     //check win by agenda points
     if (AgendaPoints(corp) >= AgendaPointsToWin())
-      PlayerWin(
+      WinAfterMoment(
         corp,
         "Corp has reached " + AgendaPointsToWin() + " agenda points"
       );
     else if (AgendaPoints(runner) >= AgendaPointsToWin())
-      PlayerWin(
+      WinAfterMoment(
         runner,
         "Runner has reached " + AgendaPointsToWin() + " agenda points"
       );

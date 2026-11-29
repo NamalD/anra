@@ -1657,7 +1657,7 @@ function Score(card, afterScore, context) {
     if (intended.score == null) return;
     MoveCard(intended.score, corp.scoreArea);
     intended.score.faceUp = true;
-    PlayFeedback(viewingPlayer == corp ? "score" : "damage");
+    PlayFeedback(viewingPlayer == corp ? "score" : "conceded"); //your points, or theirs (#15)
     if (runner.AI != null) runner.AI.LoseInfoAboutHQCards(intended.score);
 	var historyBreak = {
       title: currentPhase.title,
@@ -1701,7 +1701,7 @@ function Steal() {
   OpportunityForAvoidPrevent(corp, "responsePreventableSteal", [], function () {
     ResolveAccess();
     if (intended.steal == null) return;
-    PlayFeedback(viewingPlayer == runner ? "score" : "damage");
+    PlayFeedback(viewingPlayer == runner ? "score" : "conceded");
 	var stolenFromString = "remote";
 	if (attackedServer == corp.HQ.cards) stolenFromString = "HQ";
 	else if (attackedServer == corp.RnD.cards) stolenFromString = "R&D";

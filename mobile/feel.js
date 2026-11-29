@@ -370,34 +370,7 @@
     { capture: true, passive: true }
   );
 
-  // ---------------------------------------------------------------- ceremonies on the event bus
-  //Points scored or stolen (the climax tier): the agenda wobbles, the screen warms and shakes, a floater names the
-  //total, and the game holds until it is over. #15 builds the full agenda moment on this.
-  function agendaCeremony(side, e) {
-    if (typeof corp === "undefined" || textMode()) return;
-    var area = side === "runner" ? runner.scoreArea : corp.scoreArea;
-    var card = area[area.length - 1];
-    var tier = TIERS.climax;
-    var ms = ceremonyMs("agenda", tier.ms);
-    if (card && card.renderer) Feel.juice(card.renderer.sprite, tier.juice, tier.rot, "climax", ms);
-    Feel.flash("var(--gold)", ms * 0.6, 0.18);
-    Feel.trauma(tier.trauma);
-    if (e && e.agendaPoints) {
-      var status = document.getElementById("status");
-      var r = status ? status.getBoundingClientRect() : null;
-      if (r) Feel.floater("+" + e.agendaPoints, r.left + r.width / 2, r.bottom + 18, "var(--gold-bright)");
-    }
-    Feel.hold(ms);
-  }
-
-  if (window.AnraEvents) {
-    AnraEvents.on("steal", function (e) {
-      agendaCeremony("runner", e);
-    });
-    AnraEvents.on("score", function (e) {
-      agendaCeremony("corp", e);
-    });
-  }
+  //Points scored or stolen are staged by the agenda's own flight and landing (engine/cardrenderer/agendafx.js, #15).
 
   window.Motion = Motion;
   window.Perf = Perf;

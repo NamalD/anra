@@ -428,16 +428,23 @@ var RunFx = (function () {
       var a = serverAnchor(state.serverKey);
       if (a && !reduced()) state.ring = { x: a.x, y: a.y, t0: now() };
     });
+    //the game can end inside a run (a seventh point, a flatline) without a run-end: the route fades as on success
+    AnraEvents.on("win", function () {
+      end("success");
+    });
     AnraEvents.on("run-end", function (e) {
+      end(e.successful ? "success" : state.etr ? "etr" : "jackout");
+    });
+    function end(kind) {
       if (!state.active) return;
       finish();
-      state.ending = { kind: e.successful ? "success" : state.etr ? "etr" : "jackout", t0: now() };
+      state.ending = { kind: kind, t0: now() };
       state.active = false;
       state.etr = false;
       state.over = state.serverKey;
       setLift(null);
       clearDims();
-    });
+    }
     AnraEvents.on("rewind", function () {
       reset();
     });
