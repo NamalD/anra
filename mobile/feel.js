@@ -1,7 +1,7 @@
 // Feel (tracker #8): the one place game motion is timed, so every effect agrees on speed, reduced motion and the
 // frame budget.
 //
-// - Motion.level "full" | "reduced": prefers-reduced-motion, or the "anra.motion" pref (auto | full | reduced).
+// - Motion.level "full" | "reduced": the "motion" pref of mobile/prefs.js (system follows prefers-reduced-motion).
 //   Perf.level "full" | "low": below 50 fps the touch and action tiers' juice and idle sway stop until the frame rate
 //   is back at 57+ for two seconds. Both are mirrored on <html data-motion data-perf> for CSS.
 // - Feel.speed(): one factor from the game speed preset (Slow 0.5, Normal 1, Fast 4). Ceremonies and holds divide
@@ -27,33 +27,30 @@
   };
 
   // ---------------------------------------------------------------- Motion
-  var reducedQuery = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+  //the "motion" pref (mobile/prefs.js): system follows prefers-reduced-motion; prefs.js mirrors data-motion
   var Motion = {
     level: "full",
     pref: function () {
-      try {
-        return localStorage.getItem("anra.motion") || "auto";
-      } catch (e) {
-        return "auto";
-      }
+      var p = AnraPrefs.get("motion");
+      return p === "system" ? "auto" : p;
     },
     setPref: function (v) {
-      try {
-        localStorage.setItem("anra.motion", v);
-      } catch (e) {}
-      Motion.update();
+      AnraPrefs.set("motion", v === "auto" ? "system" : v);
     },
     update: function () {
-      var p = Motion.pref();
-      Motion.level = p === "reduced" || (p === "auto" && reducedQuery && reducedQuery.matches) ? "reduced" : "full";
+      Motion.level = AnraPrefs.resolved("motion") === "reduced" ? "reduced" : "full";
       html.setAttribute("data-motion", Motion.level);
     },
     reduced: function () {
       return Motion.level === "reduced";
     },
   };
-  if (reducedQuery && reducedQuery.addEventListener) reducedQuery.addEventListener("change", Motion.update);
+  AnraPrefs.subscribe("motion", Motion.update);
   Motion.update();
+  //Settings › Feel › Screen shake
+  var shakeOff = function () {
+    return AnraPrefs.get("shake") === "off";
+  };
 
   // ---------------------------------------------------------------- Perf
   var Perf = {
@@ -306,7 +303,7 @@
     //a horizontal shake of the board, px at its widest, decaying over ms (damage, design.md §7)
     shake: function (px, ms) {
       var view = shakeTarget();
-      if (!view || Motion.reduced() || textMode()) return;
+      if (!view || Motion.reduced() || textMode() || shakeOff()) return;
       var o = { p: 0 };
       Feel.tween(o, { p: 1 }, {
         ms: ms || 320,
@@ -319,7 +316,7 @@
     },
 
     trauma: function (amount) {
-      if (Motion.reduced() || textMode() || !amount) return;
+      if (Motion.reduced() || textMode() || shakeOff() || !amount) return;
       start();
       trauma = Math.min(1, trauma + amount);
     },

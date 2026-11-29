@@ -143,6 +143,56 @@ var Hud = {
     }
   },
 
+  //Auto skip in the dock and Settings › Play › Auto-continue are one pref (mobile/prefs.js): off, or seconds to wait
+  ApplyAutoContinue: function () {
+    var v = AnraPrefs.get("autoContinue");
+    autoContinue = v !== "off";
+    if (autoContinue) {
+      autoContinueLimit = Number(v);
+      Hud.autoLimit = v;
+    }
+    autoContinueTimer = 0.0;
+    $("#autocontinue").toggleClass("on", autoContinue);
+  },
+  ToggleAutoContinue: function () {
+    AnraPrefs.set("autoContinue", autoContinue ? "off" : Hud.autoLimit || "1");
+  },
+
+  //The game holds while the pause menu or the card reader is open, or the app is hidden: Main and an AI choice that
+  //lands meanwhile wait here, and the auto-continue timer stops. When the last reason clears, the phase line reads
+  //"Resuming" for a beat before play goes on.
+  Pause: {
+    reasons: {},
+    pending: null,
+    active: function () {
+      for (var k in this.reasons) return true;
+      return false;
+    },
+    //true when paused (fn runs on resume instead)
+    hold: function (fn) {
+      if (!this.active()) return false;
+      this.pending = fn;
+      return true;
+    },
+    set: function (reason, on) {
+      var was = this.active();
+      if (on) this.reasons[reason] = true;
+      else delete this.reasons[reason];
+      if (was && !this.active() && this.pending) {
+        var self = this;
+        var resumeMs = 600;
+        Hud.Ticker("Resuming", resumeMs);
+        clearTimeout(this.timer);
+        this.timer = setTimeout(function () {
+          if (self.active() || !self.pending) return;
+          var fn = self.pending;
+          self.pending = null;
+          fn();
+        }, resumeMs);
+      }
+    },
+  },
+
   //the opponent's last action in the phase line for ms (mobile/board-fx.js); null clears it
   Ticker: function (text, ms) {
     clearTimeout(this.tickerTimer);
@@ -301,11 +351,11 @@ var Hud = {
     var row = document.getElementById("exittomenu");
     var toggle = document.getElementById("confirmleave-toggle");
     if (!row) return;
-    var ask = Dialog.pref("anra.confirmLeave", "1") !== "0";
+    var ask = AnraPrefs.get("confirmLeave") !== "off";
     if (toggle) {
       toggle.checked = ask;
       toggle.onchange = function () {
-        Dialog.setPref("anra.confirmLeave", toggle.checked ? "1" : "0");
+        AnraPrefs.set("confirmLeave", toggle.checked ? "on" : "off");
         Hud.SetupExit();
       };
     }
@@ -326,3 +376,18 @@ var Hud = {
     else Dialog.untrack("#history-wrapper");
   },
 };
+
+//what pauses the game (Hud.Pause): the pause menu and the card reader (Dialog layers, mobile/dialog.js) and a hidden app
+document.addEventListener("anra-layer", function (e) {
+  var el = e.detail && e.detail.el;
+  if (!el) return;
+  if (el.id === "menu") Hud.Pause.set("menu", e.detail.opening);
+  else if (el.classList && el.classList.contains("anra-reader")) Hud.Pause.set("reader", e.detail.opening);
+});
+document.addEventListener("visibilitychange", function () {
+  Hud.Pause.set("hidden", document.hidden);
+});
+document.addEventListener("DOMContentLoaded", function () {
+  Hud.ApplyAutoContinue();
+  AnraPrefs.subscribe("autoContinue", Hud.ApplyAutoContinue);
+});

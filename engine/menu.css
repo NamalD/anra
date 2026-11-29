@@ -166,3 +166,27 @@
   .modes .row{min-height:44px;padding:3px 4px}
   .meta-stack{grid-area:meta;margin-top:0}
 }
+
+/* Settings root (#38): one screen of panels, each row naming its current values; Developer last and quieter */
+.settings-root{display:flex;flex-direction:column;padding-top:4px}
+.settings-root[hidden],.settings-sub[hidden]{display:none}
+.settings-root .row{width:100%;background:none;border-left:0;border-right:0;border-bottom:0;text-align:left;color:inherit;cursor:pointer;font:inherit}
+.settings-root .row .t{display:flex;flex-direction:column;gap:3px}
+.settings-root .row .v{font-family:var(--font);font-size:12.5px;color:var(--text-3)}
+.settings-root .row.dev .t{font-size:15px;color:var(--text-2)}
+.settings-sub>.settings-card:first-child,.settings-sub>.settings-section-header:first-child{margin-top:4px}
+.panel-title{display:flex;align-items:center;gap:4px}
+.settings-back{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin:-10px 0 -10px -14px;padding:0;border:0;background:none;color:var(--text-2);cursor:pointer}
+.settings-back[hidden]{display:none}
+.settings-back .glyph{width:18px;height:18px}
+.pref-rows:empty{display:none}
+.precon-group{border-top:1px solid var(--line-faint)}
+.precon-group>summary{display:flex;align-items:center;justify-content:space-between;min-height:48px;font-size:15px;color:var(--text);cursor:pointer;list-style:none}
+.precon-group>summary::-webkit-details-marker{display:none}
+.precon-group>summary::after{content:"";width:12px;height:12px;margin-left:10px;background:var(--text-off);-webkit-mask:var(--icon-chevd) center / contain no-repeat;mask:var(--icon-chevd) center / contain no-repeat;transition:transform var(--t-press) var(--ease-enter)}
+.precon-group[open]>summary::after{transform:rotate(180deg)}
+.precon-group .precon-count{margin-left:auto;font-size:12.5px;color:var(--text-3)}
+@media (orientation:landscape){
+  .settings-root{display:grid;grid-template-columns:1fr 1fr;column-gap:28px}
+  .settings-root .row:nth-child(2){border-top:0}
+}

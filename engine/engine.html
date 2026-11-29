@@ -520,9 +520,8 @@
 	<body id="body" onload="Init();">
 		<script>
 		document.addEventListener('DOMContentLoaded',function(){
-			var cb=document.getElementById('sound-toggle');
-			if(cb&&window.Feedback)cb.checked=Feedback.sound;
-			if(window.Feedback)Feedback.bindSliders(document.getElementById('menu')||document);
+			//Feel and Display: the same rows as Settings on the menu, from one schema (mobile/prefs.js)
+			AnraPrefs.renderRows(document.getElementById('pause-prefs'),'feel,display');
 		});
 		</script>
 		<div id="contentcontainer" class="content">
@@ -581,14 +580,7 @@
 						<label class="toggle-item"><input type="checkbox" id="narration"> Narrate AI</label>
 						<label class="toggle-item"><input type="checkbox" id="largerhistory"> Larger history</label>
 						<label class="toggle-item"><input type="checkbox" id="debugmenu-toggle"> Debug menu</label>
-						<label class="toggle-item"><input type="checkbox" id="sound-toggle" onchange="Feedback.setSound(this.checked)"> Sound</label>
 						<label class="toggle-item"><input type="checkbox" id="confirmleave-toggle"> Confirm leaving</label>
-						<div class="toggle-separator"></div>
-						<div class="volumes">
-							<label class="vol"><span>Master</span><input type="range" min="0" max="1" step="0.05" data-level="master" aria-label="Master volume"></label>
-							<label class="vol"><span>Effects</span><input type="range" min="0" max="1" step="0.05" data-level="sfx" aria-label="Effects volume"></label>
-							<label class="vol"><span>Interface</span><input type="range" min="0" max="1" step="0.05" data-level="ui" aria-label="Interface volume"></label>
-						</div>
 						<div class="toggle-separator"></div>
 						<div class="toggle-item speed-options">
 							<span class="speed-label">AI speed</span>
@@ -599,6 +591,7 @@
 							</div>
 						</div>
 					</div>
+					<div class="pref-rows" id="pause-prefs"></div>
 				</div>
 			</div>
 		</div>

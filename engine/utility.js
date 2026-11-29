@@ -501,7 +501,7 @@ function AutoContinueButtonStr() {
 }
 function AutoContinueButtonHTML(showEvenIfOff=false) {
 	if ( (!autoContinue && !showEvenIfOff) || (runner.AI && corp.AI) || (specifiedMentor != "") ) return "";
-	return '<button style="font-size:80%; position:fixed; left:100%; top:-6px; height:67px;" id="autocontinue" title="Automatically continue" class="button autocontinue" onclick="autoContinue = !autoContinue; autoContinueTimer=0.0; $(\'#autocontinue\').toggleClass(\'on\', autoContinue);">'+AutoContinueButtonStr()+'</button>';
+	return '<button style="font-size:80%; position:fixed; left:100%; top:-6px; height:67px;" id="autocontinue" title="Automatically continue" class="button autocontinue" onclick="Hud.ToggleAutoContinue();">'+AutoContinueButtonStr()+'</button>';
 }
 
 // Function to download capturedlog to a file

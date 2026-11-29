@@ -444,6 +444,24 @@ What workstream 5 landed. `engine/hud.js` owns the status strip and dock; `engin
 - Game over: `PlayerWin` calls `Hud.ShowResults(winner, reason)`, a scrim and results panel after a 1s hold; the game-over phase's footer buttons are mirrored into the panel (the dock's copy is hidden). The match ledger is #20's.
 - Still to come: the encounter and access sheets (§6 Run state), the deck info sheet's identity hero, ledger and card grid, and the dock's held-card context and outcome chip (#16).
 
+### Prefs and Settings
+
+`mobile/prefs.js` (#38) keeps every Anra setting in one versioned key, `anra.prefs` = {v, values}. It loads first and synchronously. Older keys (`anra-feedback`, `anra.motion`, `anra.dialogPosition`, `anra.confirmLeave`, `anra.soundAsked`) are folded in and removed whenever they appear, including from a restored old backup. `chiriboga-settings` still holds game speed, debug, hi-res art and the gauntlet options.
+
+- **API.** `AnraPrefs.get/set/subscribe/resolved`. A setting with a media query defaults to `system`: motion follows prefers-reduced-motion, contrast follows prefers-contrast, saver follows prefers-reduced-data.
+- **`<html>` attributes.** `data-motion`, `data-contrast`, `data-text-scale`, `data-hand`, `data-cvd` and `data-saver` are written before first paint on every page, and follow another tab's changes through the storage event.
+- **Backups** carry `anra.prefs` with the chiriboga keys (`AnraPrefs.isBackupKey`).
+- **Settings sheet.** A root list fits one screen (two columns in landscape). Each row names its current values; Developer comes last and quieter. Each opens a panel in place, and back (the chevron, Android back, Escape) returns to the list first.
+  - Play: speed, confirm leaving, Auto-continue Off/1/2/4 s, Long-press, Tap tolerance.
+  - Feel: sound, volumes, vibration, screen shake, motion.
+  - Display: dialogs, hi-res art.
+  - Content: card sets, gauntlet, opponents in one collapsed group per faction.
+  - Data: card images, back up, restore, version.
+  - Developer: debug menu.
+- **One schema.** Play, Feel and Display rows come from `AnraPrefs.renderRows`. The pause sheet renders the same Feel and Display rows. A row marked `pending` stays hidden until its item lands: text size #69, contrast #70, keep awake and saver #72, hand and orientation #75, colour-blind glyphs (proposal).
+- **Engine bindings.** Auto skip in the dock and Play › Auto-continue are one pref (`Hud.ApplyAutoContinue`). Long-press sets the hold-to-read delay, and tap tolerance the drag threshold (`cardrenderer.js`).
+- **Pause.** `Hud.Pause` holds the game while the pause menu or card reader is open, or the app is hidden. `Main` and an AI choice that lands meanwhile wait, and auto-continue stops. On close the phase line reads "Resuming" for 600 ms before play goes on.
+
 ### Sound and vibration
 
 `mobile/feedback.js` (#26) synthesises every sound with WebAudio; there are no audio files.

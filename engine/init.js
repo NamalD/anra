@@ -1306,6 +1306,8 @@ var mainLoop;
 var mainLoopDelay = 350;
 async function Main() {
   if (corp.AI && runner.AI && pauseFaceoff) return;
+  //the pause menu, the card reader or a hidden app holds the game; it picks up here when they close (hud.js Pause)
+  if (typeof Hud !== "undefined" && Hud.Pause.hold(Main)) return;
 	
   var optionList = EnumeratePhase();
   var chosenCommand = null;
@@ -1319,6 +1321,8 @@ async function Main() {
 	  //active player is AI controlled
 	  activePlayer.AI.CommandChoice(optionList)
 		.then((result) => {
+		  //a choice the AI finished thinking about while paused lands only after the pause
+		  if (typeof Hud !== "undefined" && Hud.Pause.hold(function () { ExecuteChosen(optionList[result]); })) return;
 		  ExecuteChosen(optionList[result]);
 		})
 		.catch((e) => {

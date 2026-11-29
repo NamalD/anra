@@ -2239,7 +2239,7 @@ var CardRenderer = {
 		//the bar exists only while a decision auto-continues
 		var timerbar = document.getElementById('timerbar');
 		if (timerbar && $(timerbar).is(":visible")) {
-			if (autoContinue) autoContinueTimer += PIXI.ticker.shared.elapsedMS / 1000.0;
+			if (autoContinue && !Hud.Pause.active()) autoContinueTimer += PIXI.ticker.shared.elapsedMS / 1000.0;
 			var timeLineLength = 100.0*autoContinueTimer/autoContinueLimit;
 			var procTimer = false;
 			if (timeLineLength > 100) {
@@ -2726,7 +2726,7 @@ function pixi_onDragStart(event) {
         }
       }
       pixi_holdTimeout = 0;
-    }, 200);
+    }, Number(AnraPrefs.get("longPress")) || 200); //Settings › Play › Long-press
   }
 
   pixi_mousePosition = event.data.getLocalPosition(this.parent);
@@ -2777,7 +2777,8 @@ function pixi_onDragMove(event) {
     y: pixi_mousePosition.y - pixi_mouseStart.y,
   };
   var sqDist = diff.x * diff.x + diff.y * diff.y;
-  if (sqDist < 1000) return; //tweak this to work well
+  var tolerance = Number(AnraPrefs.get("tapTolerance")) || 32; //Settings › Play › Tap tolerance, px before a press is a drag
+  if (sqDist < tolerance * tolerance) return;
   pixi_holdZoom = false;
   //note this is all in the context of sprite
   if (pixi_holdTimeout > 0) {

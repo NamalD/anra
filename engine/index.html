@@ -87,7 +87,8 @@
   })();
   </script>
   <!-- build:precons -->
-</head>
+    <script>var versionReference = __VERSION_REFERENCE__;</script>
+  </head>
 <body class="no-scroll">
   <div class="menu-bg" aria-hidden="true">
     <div class="field"></div>
@@ -178,9 +179,18 @@
         </div>
 
         <div class="menu-panel sheet tall panel sheetfill settings-panel" id="settings-panel" style="display:none;" role="dialog" aria-labelledby="settings-title">
-          <div class="panel-header"><div class="handle"></div><h2 class="panel-title" id="settings-title">Settings</h2></div>
+          <div class="panel-header"><div class="handle"></div><h2 class="panel-title" id="settings-title"><button class="settings-back" hidden aria-label="Back to settings" onclick="showSettingsRoot()"><i class="glyph" style="--icon:var(--icon-chevl)"></i></button><span class="settings-title-text">Settings</span></h2></div>
           <div class="panel-body settings-content">
-            <div class="settings-section-header">General</div>
+            <nav class="settings-root" aria-label="Settings">
+            <button class="row settings-nav" data-sub="play"><span class="t">Play<span class="v" data-summary="play"></span></span><i class="chev"></i></button>
+            <button class="row settings-nav" data-sub="feel"><span class="t">Feel<span class="v" data-summary="feel"></span></span><i class="chev"></i></button>
+            <button class="row settings-nav" data-sub="display"><span class="t">Display<span class="v" data-summary="display"></span></span><i class="chev"></i></button>
+            <button class="row settings-nav" data-sub="content"><span class="t">Content<span class="v" data-summary="content"></span></span><i class="chev"></i></button>
+            <button class="row settings-nav" data-sub="data"><span class="t">Data<span class="v" data-summary="data"></span></span><i class="chev"></i></button>
+            <button class="row settings-nav dev" data-sub="developer"><span class="t">Developer<span class="v" data-summary="developer"></span></span><i class="chev"></i></button>
+            </nav>
+
+            <section class="settings-sub" data-sub="play" data-title="Play" hidden>
             <div class="settings-card">
               <div class="settings-group" title="How fast the AI plays">
                 <label class="settings-label">Game speed<span class="settings-hint">How fast the AI plays</span></label>
@@ -191,49 +201,23 @@
                 </div>
               </div>
               <div class="settings-group">
-                <label class="settings-label" for="sound-toggle">Sound</label>
-                <div class="settings-switch">
-                  <input type="checkbox" id="sound-toggle" onchange="Feedback.setSound(this.checked)">
-                  <label for="sound-toggle" class="switch-label"></label>
-                </div>
-              </div>
-              <div class="settings-group settings-group-stacked">
-                <div class="volumes">
-                  <label class="vol"><span>Master</span><input type="range" min="0" max="1" step="0.05" data-level="master" aria-label="Master volume"></label>
-                  <label class="vol"><span>Effects</span><input type="range" min="0" max="1" step="0.05" data-level="sfx" aria-label="Effects volume"></label>
-                  <label class="vol"><span>Interface</span><input type="range" min="0" max="1" step="0.05" data-level="ui" aria-label="Interface volume"></label>
-                </div>
-              </div>
-              <div class="settings-group" title="How strongly the phone vibrates">
-                <label class="settings-label">Vibration</label>
-                <div class="segmented" id="vibration-settings">
-                  <label><input type="checkbox" data-vibration="off" onchange="setVibration('off')"><span>Off</span></label>
-                  <label><input type="checkbox" data-vibration="light" onchange="setVibration('light')"><span>Light</span></label>
-                  <label><input type="checkbox" data-vibration="medium" onchange="setVibration('medium')"><span>Med</span></label>
-                  <label><input type="checkbox" data-vibration="strong" onchange="setVibration('strong')"><span>Strong</span></label>
-                </div>
-              </div>
-              <div class="settings-group" title="Where choices and confirmations open in portrait">
-                <label class="settings-label">Dialogs<span class="settings-hint">Where choices open in portrait</span></label>
-                <div class="segmented">
-                  <label><input type="checkbox" id="dialogpos-bottom" onchange="setDialogPosition('bottom')"><span>Bottom</span></label>
-                  <label><input type="checkbox" id="dialogpos-centre" onchange="setDialogPosition('centre')"><span>Centre</span></label>
-                </div>
-              </div>
-              <div class="settings-group">
-                <label class="settings-label" for="motion-settings-toggle">Reduce motion<span class="settings-hint">Fades instead of movement and shake</span></label>
-                <div class="settings-switch">
-                  <input type="checkbox" id="motion-settings-toggle" onchange="Motion.setPref(this.checked ? 'reduced' : 'auto')">
-                  <label for="motion-settings-toggle" class="switch-label"></label>
-                </div>
-              </div>
-              <div class="settings-group">
                 <label class="settings-label" for="confirmleave-settings-toggle">Confirm leaving a game<span class="settings-hint">Off: hold Main menu instead</span></label>
                 <div class="settings-switch">
-                  <input type="checkbox" id="confirmleave-settings-toggle" onchange="Dialog.setPref('anra.confirmLeave', this.checked ? '1' : '0')">
+                  <input type="checkbox" id="confirmleave-settings-toggle" onchange="AnraPrefs.set('confirmLeave', this.checked ? 'on' : 'off')">
                   <label for="confirmleave-settings-toggle" class="switch-label"></label>
                 </div>
               </div>
+              <div class="pref-rows" data-groups="play"></div>
+            </div>
+            </section>
+
+            <section class="settings-sub" data-sub="feel" data-title="Feel" hidden>
+            <div class="settings-card pref-rows" data-groups="feel"></div>
+            </section>
+
+            <section class="settings-sub" data-sub="display" data-title="Display" hidden>
+            <div class="settings-card">
+              <div class="pref-rows" data-groups="display"></div>
               <div class="settings-group" title="Use high-resolution card art when available">
                 <label class="settings-label" for="enable-hires-toggle">High-resolution card art</label>
                 <div class="settings-switch">
@@ -241,15 +225,10 @@
                   <label for="enable-hires-toggle" class="switch-label"></label>
                 </div>
               </div>
-              <div class="settings-group" title="Enable debug menu in game">
-                <label class="settings-label" for="debug-menu-settings-toggle">Debug menu</label>
-                <div class="settings-switch">
-                  <input type="checkbox" id="debug-menu-settings-toggle" onchange="toggleDebugMenu()">
-                  <label for="debug-menu-settings-toggle" class="switch-label"></label>
-                </div>
-              </div>
             </div>
+            </section>
 
+            <section class="settings-sub" data-sub="content" data-title="Content" hidden>
             <div class="settings-section-header">Custom game</div>
             <div class="settings-card">
               <div class="settings-group settings-group-stacked" title="Card sets loaded in the Custom Game deck builder">
@@ -306,6 +285,9 @@
               </div>
             </div>
 
+            </section>
+
+            <section class="settings-sub" data-sub="data" data-title="Data" hidden>
             <div class="settings-section-header">Card art</div>
             <div class="settings-card">
               <div class="settings-group" title="Download card images so the game looks right offline">
@@ -325,8 +307,24 @@
                 <button class="btn ghost sm settings-btn" onclick="document.getElementById('import-data-input').click()">Import</button>
                 <input type="file" id="import-data-input" accept=".json" style="display:none;" onchange="importLocalData(event)">
               </div>
+              <div class="settings-group">
+                <label class="settings-label">Version<span class="settings-hint" id="settings-version"></span></label>
+              </div>
             </div>
           </div>
+            </section>
+
+            <section class="settings-sub" data-sub="developer" data-title="Developer" hidden>
+            <div class="settings-card">
+              <div class="settings-group" title="Enable debug menu in game">
+                <label class="settings-label" for="debug-menu-settings-toggle">Debug menu</label>
+                <div class="settings-switch">
+                  <input type="checkbox" id="debug-menu-settings-toggle" onchange="toggleDebugMenu()">
+                  <label for="debug-menu-settings-toggle" class="switch-label"></label>
+                </div>
+              </div>
+            </div>
+            </section>
           <div class="foot"><button class="btn ghost panel-close" onclick="closeSettings()">Close</button></div>
         </div>
 
@@ -846,12 +844,7 @@
       document.getElementById('debug-menu-settings-toggle').checked = settingsOverrides.debugMenuEnabled;
       // Set hi-res toggle
       document.getElementById('enable-hires-toggle').checked = settingsOverrides.enableHiRes;
-      // Sound and vibration live in mobile/feedback.js
-      if (window.Feedback) {
-        document.getElementById('sound-toggle').checked = Feedback.sound;
-        syncVibration();
-        Feedback.bindSliders(document.getElementById('settings-panel') || document);
-      }
+      // Sound, vibration, motion and display prefs are rows rendered from mobile/prefs.js (showSettingsSub)
       
       // Update stepper button states
       updateStepperButtons();
@@ -1043,28 +1036,40 @@
       factionedDesc.textContent = 'The default Corp decks have been tested and should not lead to unexpected potentially game-breaking bugs.';
       listContainer.appendChild(factionedDesc);
       
-      // Add factioned precons first
-      for (var i = 0; i < factionedPrecons.length; i++) {
-        listContainer.appendChild(createPreconItem(factionedPrecons[i]));
-      }
-      
-      // Add neutral section if there are neutral decks
-      if (neutralPrecons.length > 0) {
-        var neutralHeader = document.createElement('div');
-        neutralHeader.className = 'precon-subheader';
-        neutralHeader.title = 'Neutral corp decks that can replace the final gauntlet opponent when Alternate Factions is ON';
-        neutralHeader.textContent = 'Neutral opponents';
-        listContainer.appendChild(neutralHeader);
-        
-        var neutralDesc = document.createElement('div');
-        neutralDesc.className = 'precon-section-desc';
-        neutralDesc.textContent = 'When Alternate Factions is ON, enabled neutral decks can replace the final gauntlet opponent.';
-        listContainer.appendChild(neutralDesc);
-        
-        for (var i = 0; i < neutralPrecons.length; i++) {
-          listContainer.appendChild(createPreconItem(neutralPrecons[i]));
+      // One collapsed group per faction (#38: Settings › Content stays about two screens); its summary counts the
+      // decks switched on
+      function addGroup(title, precons, desc) {
+        var group = document.createElement('details');
+        group.className = 'precon-group';
+        var summary = document.createElement('summary');
+        var count = document.createElement('span');
+        count.className = 'precon-count';
+        var recount = function () {
+          var on = group.querySelectorAll('.precon-checkbox:checked').length;
+          count.textContent = on + ' of ' + precons.length;
+        };
+        summary.textContent = title;
+        summary.appendChild(count);
+        group.appendChild(summary);
+        if (desc) {
+          var d = document.createElement('div');
+          d.className = 'precon-section-desc';
+          d.textContent = desc;
+          group.appendChild(d);
         }
+        precons.forEach(function (p) { group.appendChild(createPreconItem(p)); });
+        group.addEventListener('change', recount);
+        recount();
+        listContainer.appendChild(group);
       }
+      var byFaction = {};
+      factionedPrecons.forEach(function (p) {
+        var f = cardSet[p.identity].faction || 'Unknown';
+        (byFaction[f] = byFaction[f] || []).push(p);
+      });
+      Object.keys(byFaction).forEach(function (f) { addGroup(f, byFaction[f]); });
+      if (neutralPrecons.length > 0)
+        addGroup('Neutral', neutralPrecons, 'When Alternate corps is on, enabled neutral decks can replace the final gauntlet opponent.');
     }
     
     // Toggle precon override
@@ -1795,7 +1800,10 @@
       panel.classList.remove('closing');
       panel.style.display = 'flex';
       document.getElementById('menu-scrim').classList.add('on');
-      Dialog.track(panel, { onBack: function () { closeMenuPanel(id); } });
+      Dialog.track(panel, { onBack: function () {
+        if (id === 'settings-panel' && settingsSubOpen()) showSettingsRoot(); //back steps out of a settings panel first
+        else closeMenuPanel(id);
+      } });
       var body = panel.querySelector('.panel-body');
       if (body) body.scrollTop = 0;
       return true;
@@ -1820,10 +1828,7 @@
       setTimeout(done, 400); // in case animations are off
     }
     function closeAllMenuPanels() { MENU_PANELS.forEach(closeMenuPanel); }
-    // The system back gesture closes an open panel instead of leaving the app.
-    window.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') closeAllMenuPanels();
-    });
+    // Escape and Android back reach a panel through its Dialog layer (mobile/dialog.js, onBack above)
     // A sheet follows a downward drag on its header and closes past 80px.
     MENU_PANELS.forEach(function (id) {
       var panel = document.getElementById(id), head = panel && panel.querySelector('.panel-header');
@@ -1850,7 +1855,7 @@
 
     function openCredits(){ openMenuPanel('credits-panel'); }
     function closeCredits(){ closeMenuPanel('credits-panel'); }
-    function openSettings(){ openMenuPanel('settings-panel'); }
+    function openSettings(){ showSettingsRoot(); openMenuPanel('settings-panel'); }
     function closeSettings(){ closeMenuPanel('settings-panel'); }
     function openAchievements(){
       if (openMenuPanel('achievements-panel')) populateAchievementsPanel();
@@ -1974,43 +1979,79 @@
       }
     }
 
-    // Dialog prefs (mobile/dialog.js; #38 moves them into the prefs module)
-    function syncDialogPrefs() {
-      var pos = Dialog.pref('anra.dialogPosition', 'bottom') === 'centre' ? 'centre' : 'bottom';
-      document.getElementById('dialogpos-bottom').checked = pos === 'bottom';
-      document.getElementById('dialogpos-centre').checked = pos === 'centre';
-      document.getElementById('confirmleave-settings-toggle').checked = Dialog.pref('anra.confirmLeave', '1') !== '0';
-      document.getElementById('motion-settings-toggle').checked = Motion.pref() === 'reduced';
+    // Settings (#38): a root list of panels whose rows show the current values; each panel opens in place, and back
+    // (the chevron, Android back, Escape) returns to the list before it closes the sheet. Feel and Display rows, and
+    // Play's own rows, come from one schema in mobile/prefs.js, shared with the pause sheet.
+    function settingsSummary(sub) {
+      var on = function (b) { return b ? 'on' : 'off'; };
+      var speed = settingsOverrides.gameSpeed >= 1000 ? 'Slow' : settingsOverrides.gameSpeed <= 100 ? 'Fast' : 'Normal';
+      switch (sub) {
+        case 'play': return speed + ' · auto-continue ' + AnraPrefs.label('autoContinue').toLowerCase();
+        case 'feel': return 'Sound ' + on(Feedback.sound) + ' · vibration ' + AnraPrefs.label('vibration').toLowerCase();
+        case 'display': return 'Dialogs ' + AnraPrefs.label('dialogPosition').toLowerCase() + ' · ' + (settingsOverrides.enableHiRes ? 'hi-res art' : 'standard art');
+        case 'content': return 'Gauntlet of ' + settingsOverrides.gauntletLength + ' · card sets';
+        case 'data': return 'Back up, restore, card images';
+        case 'developer': return 'Debug menu ' + on(settingsOverrides.debugMenuEnabled);
+      }
+      return '';
     }
+    function settingsSubOpen() {
+      return !!document.querySelector('#settings-panel .settings-sub:not([hidden])');
+    }
+    function showSettingsRoot() {
+      var panel = document.getElementById('settings-panel');
+      panel.querySelectorAll('.settings-sub').forEach(function (s) { s.hidden = true; });
+      panel.querySelector('.settings-root').hidden = false;
+      panel.querySelector('.settings-back').hidden = true;
+      panel.querySelector('.settings-title-text').textContent = 'Settings';
+      panel.querySelectorAll('[data-summary]').forEach(function (v) { v.textContent = settingsSummary(v.getAttribute('data-summary')); });
+      var body = panel.querySelector('.panel-body');
+      if (body) body.scrollTop = 0;
+      var from = panel.dataset.from;
+      if (from) { var row = panel.querySelector('.settings-nav[data-sub="' + from + '"]'); if (row) row.focus({ preventScroll: true }); }
+    }
+    function showSettingsSub(name) {
+      var panel = document.getElementById('settings-panel');
+      var sub = panel.querySelector('.settings-sub[data-sub="' + name + '"]');
+      if (!sub) return;
+      panel.querySelector('.settings-root').hidden = true;
+      panel.querySelectorAll('.settings-sub').forEach(function (s) { s.hidden = s !== sub; });
+      panel.querySelector('.settings-back').hidden = false;
+      panel.querySelector('.settings-title-text').textContent = sub.getAttribute('data-title');
+      panel.dataset.from = name;
+      document.getElementById('confirmleave-settings-toggle').checked = AnraPrefs.get('confirmLeave') !== 'off';
+      if (window.Feedback) Feedback.bindSliders(sub);
+      var body = panel.querySelector('.panel-body');
+      if (body) body.scrollTop = 0;
+    }
+    document.addEventListener('DOMContentLoaded', function () {
+      var panel = document.getElementById('settings-panel');
+      panel.querySelectorAll('.settings-nav').forEach(function (b) {
+        b.addEventListener('click', function () { showSettingsSub(b.getAttribute('data-sub')); });
+      });
+      panel.querySelectorAll('.pref-rows').forEach(function (el) { AnraPrefs.renderRows(el, el.getAttribute('data-groups')); });
+      var v = new Date(versionReference * 1000);
+      document.getElementById('settings-version').textContent = isNaN(v) ? String(versionReference) : v.toISOString().slice(0, 16).replace('T', ' ');
+      showSettingsRoot();
+    });
+
     // First launch: one sheet asks whether to play with sound, so nobody is surprised by it on a bus or in bed. The
     // answering tap also unlocks audio.
     function askSound() {
-      if (Dialog.pref('anra.soundAsked', '') === '1') return;
+      if (AnraPrefs.get('soundAsked')) return;
       Dialog.open({
         title: 'Play with sound?',
         prompt: 'Anra marks game moments with sound and vibration. You can change either in Settings.',
         options: [{ label: 'Sound on', value: true, primary: true }, { label: 'Silent', value: false }],
         cancel: false
       }).then(function (on) {
-        Dialog.setPref('anra.soundAsked', '1');
+        AnraPrefs.set('soundAsked', true);
         Feedback.setSound(on !== false);
-        document.getElementById('sound-toggle').checked = Feedback.sound;
+        var panel = document.getElementById('settings-panel');
+        panel.querySelectorAll('.pref-rows').forEach(function (el) { AnraPrefs.renderRows(el, el.getAttribute('data-groups')); });
       });
     }
     window.addEventListener('load', function () { setTimeout(askSound, 300); });
-    function syncVibration() {
-      var level = Feedback.vibration;
-      document.querySelectorAll('#vibration-settings input').forEach(function (i) { i.checked = i.dataset.vibration === level; });
-    }
-    function setVibration(level) {
-      Feedback.setVibration(level);
-      syncVibration();
-    }
-    function setDialogPosition(pos) {
-      Dialog.setPref('anra.dialogPosition', pos);
-      syncDialogPrefs();
-    }
-    document.addEventListener('DOMContentLoaded', syncDialogPrefs);
 
     // Data export/import messages, as Dialog dialogs (mobile/dialog.js). A secondary button is the dismissal.
     function showDataModal(title, message, buttons) {
@@ -2042,10 +2083,9 @@
       ]);
     }
 
-    // What a backup carries: the engine's chiriboga* keys and Anra's own prefs (sound, vibration, motion, dialogs).
-    // #38's prefs registry replaces this prefix test.
+    // What a backup carries: the engine's chiriboga* keys and Anra's prefs (mobile/prefs.js keeps that list)
     function isBackupKey(key) {
-      return key.indexOf('chiriboga') === 0 || key === 'anra-feedback' || key.indexOf('anra.') === 0;
+      return AnraPrefs.isBackupKey(key);
     }
 
     // Export all localStorage data to a JSON file

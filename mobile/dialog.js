@@ -16,8 +16,8 @@
 //   Dialog.track(el, {onBack}) / Dialog.untrack(el) for overlays that draw their own scrim (the main menu panels, the
 //   card reader). Back defaults to tapping the layer's own close control, so a page's cleanup still runs.
 //
-// Prefs (localStorage until #38's prefs module): "anra.dialogPosition" bottom|centre places built dialogs and the
-// choice dialog in portrait; "anra.confirmLeave" "0" swaps the leave confirmation for a 600 ms hold (Dialog.hold).
+// Prefs (mobile/prefs.js): dialogPosition bottom|centre places built dialogs and the choice dialog in portrait;
+// confirmLeave "off" swaps the leave confirmation for a 600 ms hold (Dialog.hold, engine/hud.js).
 (function () {
   var stack = [];
   var held = false; //our history entry is on top
@@ -33,25 +33,10 @@
     return typeof x === "string" ? document.querySelector(x) : x && x.jquery ? x[0] : x;
   }
 
-  function pref(key, fallback) {
-    try {
-      var v = localStorage.getItem(key);
-      return v === null ? fallback : v;
-    } catch (e) {
-      return fallback;
-    }
-  }
-
-  function setPref(key, value) {
-    try {
-      localStorage.setItem(key, value);
-    } catch (e) {}
-  }
-
   function placement() {
     var landscape = window.matchMedia && window.matchMedia("(orientation: landscape)").matches;
     if (landscape) return "centre";
-    return pref("anra.dialogPosition", "bottom") === "centre" ? "centre" : "bottom";
+    return window.AnraPrefs && AnraPrefs.get("dialogPosition") === "centre" ? "centre" : "bottom";
   }
 
   function armGuard() {
@@ -198,8 +183,6 @@
     },
 
     placement: placement,
-    pref: pref,
-    setPref: setPref,
 
     open: function (opts) {
       opts = opts || {};

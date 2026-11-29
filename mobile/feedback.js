@@ -22,22 +22,28 @@
 // Vibration: Off / Light / Medium / Strong scale the patterns' durations. A density governor allows 5 a second, and
 // half that after 10 in two seconds.
 //
-// Prefs live per device under "anra-feedback" and travel with the backup (index.html export/import).
+// Prefs are the "feedback" entry of mobile/prefs.js, so they travel with the backup.
 (function () {
-  var KEY = "anra-feedback";
   var prefs = { sound: true, vibration: "medium", master: 0.8, sfx: 1, ui: 0.6, music: 0.6, musicOn: true };
-  try {
-    var saved = JSON.parse(localStorage.getItem(KEY) || "{}");
+  function load() {
+    var saved = Object.assign({}, (window.AnraPrefs && AnraPrefs.get("feedback")) || {});
     if (saved.haptics === false && !saved.vibration) saved.vibration = "off"; //the old on/off switch
     delete saved.haptics;
     Object.assign(prefs, saved);
-  } catch (e) {}
+  }
+  load();
 
   function save() {
-    try {
-      localStorage.setItem(KEY, JSON.stringify(prefs));
-    } catch (e) {}
+    if (window.AnraPrefs) AnraPrefs.set("feedback", Object.assign({}, prefs));
   }
+  //a restore or another tab changed them
+  if (window.AnraPrefs)
+    AnraPrefs.subscribe("feedback", function (v) {
+      if (v && JSON.stringify(v) !== JSON.stringify(prefs)) {
+        load();
+        levels();
+      }
+    });
 
   var VIBRATION_SCALE = { off: 0, light: 0.6, medium: 1, strong: 1.5 };
 
