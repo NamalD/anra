@@ -10,12 +10,8 @@
    ========================================================================== */
 
 :root {
-  --icon-plus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E");
-  --icon-minus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M5 12h14'/%3E%3C/svg%3E");
   --icon-chevron-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   --icon-back: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m15 5-7 7 7 7'/%3E%3C/svg%3E");
-  --icon-lock: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='11' width='14' height='9' rx='2'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E");
-  --icon-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E");
   --card-radius: 4.6% / 3.3%;
   --gutter: 16px;
 }
@@ -23,15 +19,14 @@
 /* ---- Page frame --------------------------------------------------------- */
 
 /* Body is the scroll container on these pages */
-body:has(#dataentry),
-body.deck-builder-page {
+body.deck-builder-page:has(#dataentry), body.deck-builder-page {
   overflow-y: auto !important;
   overflow-x: hidden;
   height: auto;
   min-height: 100vh;
 }
 
-#contentcontainer {
+body.deck-builder-page #contentcontainer {
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -40,7 +35,7 @@ body.deck-builder-page {
   padding: 0 max(var(--gutter), env(safe-area-inset-right)) max(32px, env(safe-area-inset-bottom)) max(var(--gutter), env(safe-area-inset-left));
 }
 
-#dataentry {
+body.deck-builder-page #dataentry {
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -48,28 +43,27 @@ body.deck-builder-page {
   padding-top: max(8px, env(safe-area-inset-top));
 }
 
-#dataentry > br,
-.leftrow > br {
+body.deck-builder-page #dataentry > br, body.deck-builder-page .leftrow > br {
   display: none;
 }
 
-.leftrow {
+body.deck-builder-page .leftrow {
   width: 100%;
 }
 
 /* Top bar: back to the menu and the page title */
-.page-bar {
+body.deck-builder-page .page-bar {
   display: flex;
   align-items: center;
   gap: 10px;
   min-height: 52px;
 }
-.page-bar .page-title {
+body.deck-builder-page .page-bar .page-title {
   font-size: 20px;
   font-weight: 700;
   letter-spacing: -0.02em;
 }
-.page-bar #exittomenu {
+body.deck-builder-page .page-bar #exittomenu {
   min-height: 40px;
   padding: 8px 14px 8px 10px;
   gap: 4px;
@@ -77,7 +71,7 @@ body.deck-builder-page {
   font-size: 14px;
   color: var(--text-muted);
 }
-.page-bar #exittomenu::before {
+body.deck-builder-page .page-bar #exittomenu::before {
   content: "";
   width: 18px;
   height: 18px;
@@ -87,8 +81,7 @@ body.deck-builder-page {
 }
 
 /* Small section headings ("Current deck") */
-.deck-heading,
-.section-label {
+body.deck-builder-page .deck-heading, body.deck-builder-page .section-label {
   margin: 0 2px 8px;
   font-size: 13px;
   font-weight: 600;
@@ -97,25 +90,25 @@ body.deck-builder-page {
 
 /* ---- Identity, stats and opponent ---------------------------------------- */
 
-.identity-panel {
+body.deck-builder-page .identity-panel {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
   gap: 12px;
 }
-.identity-panel select {
+body.deck-builder-page .identity-panel select {
   flex: 1 1 100%;
   width: 100%;
   min-height: 48px;
   font-weight: 600;
 }
-#identityselect:disabled {
+body.deck-builder-page #identityselect:disabled {
   opacity: 1;
   color: var(--text-muted);
   cursor: default;
 }
 
-#identity {
+body.deck-builder-page #identity {
   flex: 0 0 auto;
   width: 112px;
   aspect-ratio: 300 / 419;
@@ -127,11 +120,11 @@ body.deck-builder-page {
   cursor: pointer;
   transition: transform var(--fast) var(--ease);
 }
-#identity:active {
+body.deck-builder-page #identity:active {
   transform: scale(0.96);
 }
 
-.rightpart {
+body.deck-builder-page .rightpart {
   flex: 1 1 0;
   min-width: 0;
   display: flex;
@@ -140,20 +133,20 @@ body.deck-builder-page {
 }
 
 /* Problems the deck parser reports land in #output as plain text */
-#output {
+body.deck-builder-page #output {
   font-size: 13px;
   color: var(--danger);
   line-height: 1.45;
 }
 
-.deck-stats {
+body.deck-builder-page .deck-stats {
   padding: 8px 14px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--surface);
   color: var(--text);
 }
-.deck-stat {
+body.deck-builder-page .deck-stat {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
@@ -165,33 +158,31 @@ body.deck-builder-page {
   text-align: right;
   white-space: nowrap;
 }
-.deck-stat + .deck-stat,
-.deck-stat + .collection-stat-wrapper,
-.collection-stat-wrapper + .deck-stat {
+body.deck-builder-page .deck-stat + .deck-stat, body.deck-builder-page .deck-stat + .collection-stat-wrapper, body.deck-builder-page .collection-stat-wrapper + .deck-stat {
   border-top: 1px solid var(--line);
 }
-.deck-stat .stat-label {
+body.deck-builder-page .deck-stat .stat-label {
   font-weight: 500;
   color: var(--text-muted);
   text-align: left;
   white-space: nowrap;
 }
-.deck-stat.bad {
+body.deck-builder-page .deck-stat.bad {
   color: var(--danger);
 }
 
 /* Collection row expands into a per-faction breakdown */
-.collection-stat {
+body.deck-builder-page .collection-stat {
   cursor: pointer;
   user-select: none;
   -webkit-user-select: none;
 }
-.collection-stat .stat-label {
+body.deck-builder-page .collection-stat .stat-label {
   display: inline-flex;
   align-items: center;
   gap: 4px;
 }
-.collection-stat .stat-label::after {
+body.deck-builder-page .collection-stat .stat-label::after {
   content: "";
   width: 14px;
   height: 14px;
@@ -201,20 +192,20 @@ body.deck-builder-page {
   transform: rotate(180deg);
   transition: transform var(--med) var(--ease);
 }
-.collection-stat-wrapper.collapsed .collection-stat .stat-label::after {
+body.deck-builder-page .collection-stat-wrapper.collapsed .collection-stat .stat-label::after {
   transform: none;
 }
-.collection-stat-wrapper.collapsed .collection-details {
+body.deck-builder-page .collection-stat-wrapper.collapsed .collection-details {
   display: none;
 }
-.collection-details {
+body.deck-builder-page .collection-details {
   margin: 0 0 6px;
   padding: 6px 10px;
   border-radius: var(--radius-sm);
   background: var(--surface-2);
   animation: sheet-in var(--med) var(--ease);
 }
-.collection-details > div {
+body.deck-builder-page .collection-details > div {
   display: flex;
   justify-content: space-between;
   padding: 2px 0;
@@ -224,13 +215,13 @@ body.deck-builder-page {
 }
 
 /* Opponent box (deck builder): a header that expands to the identity */
-#opponentid {
+body.deck-builder-page #opponentid {
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--surface);
   overflow: hidden;
 }
-#opponentid .opponent-header {
+body.deck-builder-page #opponentid .opponent-header {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -243,13 +234,13 @@ body.deck-builder-page {
   -webkit-user-select: none;
   transition: background var(--fast) var(--ease);
 }
-#opponentid .opponent-header:active {
+body.deck-builder-page #opponentid .opponent-header:active {
   background: var(--surface-2);
 }
-#opponentid .opponent-title {
+body.deck-builder-page #opponentid .opponent-title {
   flex: 1;
 }
-#opponentid .opponent-arrow {
+body.deck-builder-page #opponentid .opponent-arrow {
   width: 16px;
   height: 16px;
   font-size: 0;
@@ -258,53 +249,52 @@ body.deck-builder-page {
   mask: var(--icon-chevron-down) center / contain no-repeat;
   transition: transform var(--med) var(--ease);
 }
-#opponentid:not(.collapsed) .opponent-arrow {
+body.deck-builder-page #opponentid:not(.collapsed) .opponent-arrow {
   transform: rotate(180deg);
 }
-#opponentid.collapsed .opponent-body {
+body.deck-builder-page #opponentid.collapsed .opponent-body {
   display: none;
 }
-#opponentid .opponent-body {
+body.deck-builder-page #opponentid .opponent-body {
   padding: 2px 14px 14px;
   cursor: pointer;
   animation: sheet-in var(--med) var(--ease);
 }
-#opponentid .opponent-body img {
+body.deck-builder-page #opponentid .opponent-body img {
   display: block;
   width: 88px;
   border-radius: var(--card-radius);
   box-shadow: var(--shadow);
   transition: transform var(--fast) var(--ease);
 }
-#opponentid .opponent-body:active img {
+body.deck-builder-page #opponentid .opponent-body:active img {
   transform: scale(0.96);
 }
 
 /* Gauntlet opponent gallery (legacy, kept in case it is shown) */
-#opponentid .opponent-gallery {
+body.deck-builder-page #opponentid .opponent-gallery {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   padding: 10px 14px 14px;
 }
-#opponentid .opponent-identity-img {
+body.deck-builder-page #opponentid .opponent-identity-img {
   width: 52px;
   border-radius: var(--card-radius);
   cursor: pointer;
   transition: transform var(--fast) var(--ease);
 }
-#opponentid .opponent-identity-img:active {
+body.deck-builder-page #opponentid .opponent-identity-img:active {
   transform: scale(0.94);
 }
-#opponentid .opponent-identity-img.defeated {
+body.deck-builder-page #opponentid .opponent-identity-img.defeated {
   filter: grayscale(1);
   opacity: 0.4;
   pointer-events: none;
 }
 
 /* Pool check messages (gauntlet), inserted after the identity image */
-.pool-verification-alert,
-.pool-verification-warning {
+body.deck-builder-page .pool-verification-alert, body.deck-builder-page .pool-verification-warning {
   order: 10;
   flex: 1 1 100%;
   padding: 12px 14px;
@@ -317,25 +307,25 @@ body.deck-builder-page {
   line-height: 1.5;
   animation: sheet-in var(--slow) var(--ease);
 }
-.pool-verification-warning {
+body.deck-builder-page .pool-verification-warning {
   border-color: rgba(243, 185, 79, 0.42);
   background: var(--warning-soft);
 }
-.pool-verification-alert strong {
+body.deck-builder-page .pool-verification-alert strong {
   color: var(--danger);
 }
-.pool-verification-warning strong {
+body.deck-builder-page .pool-verification-warning strong {
   color: var(--warning);
 }
 
 /* ---- Action buttons ----------------------------------------------------- */
 
-.leftrow.buttons {
+body.deck-builder-page .leftrow.buttons {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 8px;
 }
-.leftrow.buttons .button {
+body.deck-builder-page .leftrow.buttons .button {
   grid-column: span 2;
   min-width: 0;
   min-height: 52px;
@@ -347,24 +337,23 @@ body.deck-builder-page {
   overflow-wrap: anywhere;
 }
 /* Cycling buttons show what they set on top and the current value below */
-.button small {
+body.deck-builder-page .button small {
   display: block;
   font-size: 11px;
   font-weight: 500;
   color: var(--text-muted);
 }
-#launch {
+body.deck-builder-page #launch {
   grid-column: 1 / -1;
   min-height: 54px;
   flex-direction: row;
   font-size: 16px;
   font-weight: 650;
 }
-#buycards,
-#hackopponents {
+body.deck-builder-page #buycards, body.deck-builder-page #hackopponents {
   grid-column: span 3;
 }
-#launch:disabled {
+body.deck-builder-page #launch:disabled {
   background: var(--surface-2);
   border-color: var(--line-strong);
   color: var(--text-muted);
@@ -375,7 +364,7 @@ body.deck-builder-page {
 /* ---- Deck list ---------------------------------------------------------- */
 
 /* Deck builder: editable text list */
-textarea#deck {
+body.deck-builder-page textarea#deck {
   display: block;
   width: 100%;
   min-height: 140px;
@@ -390,7 +379,7 @@ textarea#deck {
 }
 
 /* Gauntlet: read-only list grouped by type */
-div#deck {
+body.deck-builder-page div#deck {
   min-height: 80px;
   padding: 6px;
   border: 1px solid var(--line);
@@ -400,24 +389,24 @@ div#deck {
   color: var(--text-muted);
   white-space: normal;
 }
-div#deck:empty::before {
+body.deck-builder-page div#deck:empty::before {
   content: "No cards yet";
   display: block;
   padding: 24px 0;
   text-align: center;
   color: var(--text-faint);
 }
-.deck-category + .deck-category {
+body.deck-builder-page .deck-category + .deck-category {
   margin-top: 6px;
 }
-.deck-category-header {
+body.deck-builder-page .deck-category-header {
   padding: 10px 10px 4px;
   font-size: 12px;
   font-weight: 650;
   color: var(--text-faint);
   font-variant-numeric: tabular-nums;
 }
-.deck-card-entry {
+body.deck-builder-page .deck-card-entry {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -428,33 +417,33 @@ div#deck:empty::before {
   cursor: pointer;
   transition: background var(--fast) var(--ease), transform var(--fast) var(--ease);
 }
-.deck-card-entry:active {
+body.deck-builder-page .deck-card-entry:active {
   background: var(--surface-3);
   transform: scale(0.98);
 }
 @media (hover: hover) {
-  .deck-card-entry:hover {
+  body.deck-builder-page .deck-card-entry:hover {
     background: var(--surface-2);
   }
 }
-.deck-card-info {
+body.deck-builder-page .deck-card-info {
   display: flex;
   align-items: baseline;
   gap: 6px;
   min-width: 0;
 }
-.deck-card-count {
+body.deck-builder-page .deck-card-count {
   flex: none;
   min-width: 24px;
   color: var(--text-faint);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
-.deck-card-title {
+body.deck-builder-page .deck-card-title {
   color: var(--text);
   font-weight: 500;
 }
-.deck-card-subtype {
+body.deck-builder-page .deck-card-subtype {
   flex: none;
   padding: 2px 8px;
   border-radius: var(--radius-pill);
@@ -465,13 +454,13 @@ div#deck:empty::before {
   white-space: nowrap;
 }
 
-.deck-actions {
+body.deck-builder-page .deck-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 10px;
 }
-.deck-actions .button {
+body.deck-builder-page .deck-actions .button {
   flex: 1 1 0;
   min-width: 120px;
 }
@@ -505,7 +494,7 @@ div#deck:empty::before {
 
 /* ---- Card grid ---------------------------------------------------------- */
 
-#cardcontainer {
+body.deck-builder-page #cardcontainer {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
   gap: 18px 10px;
@@ -513,14 +502,14 @@ div#deck:empty::before {
   min-width: 0;
 }
 
-#cardcontainer .card-item {
+body.deck-builder-page #cardcontainer .card-item {
   position: relative;
   display: flex;
   flex-direction: column;
   gap: 6px;
   min-width: 0;
 }
-#cardcontainer .card-item img.card-image {
+body.deck-builder-page #cardcontainer .card-item img.card-image {
   display: block;
   width: 100%;
   height: auto;
@@ -532,26 +521,26 @@ div#deck:empty::before {
   cursor: pointer;
   transition: opacity var(--med) var(--ease), filter var(--med) var(--ease), transform var(--fast) var(--ease);
 }
-#cardcontainer .card-item img.card-image:active {
+body.deck-builder-page #cardcontainer .card-item img.card-image:active {
   transform: scale(0.96);
 }
-#cardcontainer .card-item.not-in-deck img.card-image {
+body.deck-builder-page #cardcontainer .card-item.not-in-deck img.card-image {
   opacity: 0.42;
   filter: saturate(0.4);
 }
 @media (hover: hover) {
-  #cardcontainer .card-item img.card-image:hover {
+  body.deck-builder-page #cardcontainer .card-item img.card-image:hover {
     transform: translateY(-2px);
     box-shadow: var(--shadow);
   }
-  #cardcontainer .card-item.not-in-deck img.card-image:hover {
+  body.deck-builder-page #cardcontainer .card-item.not-in-deck img.card-image:hover {
     opacity: 0.75;
     filter: none;
   }
 }
 
 /* Copies in the deck (gauntlet: in deck / owned), top right of the art */
-#cardcontainer .count-badge {
+body.deck-builder-page #cardcontainer .count-badge {
   position: absolute;
   top: 6px;
   right: 6px;
@@ -571,17 +560,17 @@ div#deck:empty::before {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
   pointer-events: none;
 }
-#cardcontainer .count-badge.has-copies {
+body.deck-builder-page #cardcontainer .count-badge.has-copies {
   display: inline-flex;
   animation: pop-in var(--med) var(--ease-spring);
 }
-#cardcontainer .card-item.not-in-deck .count-badge {
+body.deck-builder-page #cardcontainer .card-item.not-in-deck .count-badge {
   background: rgba(16, 18, 22, 0.86);
   color: var(--text);
   box-shadow: inset 0 0 0 1px var(--line-strong), 0 2px 8px rgba(0, 0, 0, 0.45);
 }
 
-#cardcontainer .card-title {
+body.deck-builder-page #cardcontainer .card-title {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -595,12 +584,12 @@ div#deck:empty::before {
   color: var(--text);
   overflow-wrap: anywhere;
 }
-#cardcontainer .card-item.not-in-deck .card-title {
+body.deck-builder-page #cardcontainer .card-item.not-in-deck .card-title {
   color: var(--text-faint);
 }
 
 /* [−][+] (gauntlet: [−][sell][+]) as one segmented control */
-#cardcontainer .card-controls {
+body.deck-builder-page #cardcontainer .card-controls {
   margin-top: auto;
   display: flex;
   gap: 2px;
@@ -609,7 +598,7 @@ div#deck:empty::before {
   border-radius: var(--radius);
   background: var(--surface);
 }
-#cardcontainer .card-controls button {
+body.deck-builder-page #cardcontainer .card-controls button {
   flex: 1 1 0;
   min-width: 0;
   height: 40px;
@@ -624,8 +613,7 @@ div#deck:empty::before {
   cursor: pointer;
   transition: background var(--fast) var(--ease), transform var(--fast) var(--ease);
 }
-#cardcontainer .card-controls .add-btn::before,
-#cardcontainer .card-controls .remove-btn::before {
+body.deck-builder-page #cardcontainer .card-controls .add-btn::before, body.deck-builder-page #cardcontainer .card-controls .remove-btn::before {
   content: "";
   width: 18px;
   height: 18px;
@@ -633,27 +621,27 @@ div#deck:empty::before {
   -webkit-mask: var(--icon-plus) center / contain no-repeat;
   mask: var(--icon-plus) center / contain no-repeat;
 }
-#cardcontainer .card-controls .remove-btn::before {
+body.deck-builder-page #cardcontainer .card-controls .remove-btn::before {
   -webkit-mask-image: var(--icon-minus);
   mask-image: var(--icon-minus);
 }
-#cardcontainer .card-controls .remove-btn {
+body.deck-builder-page #cardcontainer .card-controls .remove-btn {
   color: var(--text-muted);
 }
-#cardcontainer .card-controls .add-btn {
+body.deck-builder-page #cardcontainer .card-controls .add-btn {
   color: var(--accent);
 }
-#cardcontainer .card-controls .sell-btn img {
+body.deck-builder-page #cardcontainer .card-controls .sell-btn img {
   height: 18px;
   width: auto;
   opacity: 0.9;
 }
-#cardcontainer .card-controls button:active {
+body.deck-builder-page #cardcontainer .card-controls button:active {
   transform: scale(0.88);
   background: var(--surface-3);
 }
 @media (hover: hover) {
-  #cardcontainer .card-controls button:hover {
+  body.deck-builder-page #cardcontainer .card-controls button:hover {
     background: var(--surface-2);
   }
 }
@@ -721,7 +709,7 @@ div#deck:empty::before {
 }
 
 /* Small coloured tag ("Boss perk", "Disabled") */
-.tag {
+body.deck-builder-page .tag {
   align-self: flex-start;
   display: inline-flex;
   align-items: center;
@@ -733,17 +721,17 @@ div#deck:empty::before {
   font-size: 12px;
   font-weight: 650;
 }
-.tag.danger {
+body.deck-builder-page .tag.danger {
   background: var(--danger-soft);
   color: var(--danger);
 }
-.tag.success {
+body.deck-builder-page .tag.success {
   background: var(--success-soft);
   color: var(--success);
 }
 
 /* Highlighted block: warnings, losses */
-.callout {
+body.deck-builder-page .callout {
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -755,27 +743,27 @@ div#deck:empty::before {
   font-size: 14px;
   line-height: 1.5;
 }
-.callout .callout-title {
+body.deck-builder-page .callout .callout-title {
   color: var(--danger);
   font-weight: 650;
 }
-.callout.warning {
+body.deck-builder-page .callout.warning {
   border-color: rgba(243, 185, 79, 0.42);
   background: var(--warning-soft);
 }
-.callout.warning .callout-title {
+body.deck-builder-page .callout.warning .callout-title {
   color: var(--warning);
 }
 
 /* Credits: a pill with the credit icon */
-.credit-icon {
+body.deck-builder-page .credit-icon {
   display: inline-block;
   width: auto;
   height: 1em;
   vertical-align: -0.14em;
   margin: 0 1px;
 }
-.credits-pill {
+body.deck-builder-page .credits-pill {
   align-self: flex-start;
   display: inline-flex;
   align-items: center;
@@ -788,26 +776,26 @@ div#deck:empty::before {
   font-weight: 650;
   font-variant-numeric: tabular-nums;
 }
-.credits-pill .credits-label {
+body.deck-builder-page .credits-pill .credits-label {
   font-weight: 500;
   color: var(--text-muted);
 }
 
 /* Option buttons with a price/chance on the right */
-.option-list {
+body.deck-builder-page .option-list {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
-.option-list > .button {
+body.deck-builder-page .option-list > .button {
   width: 100%;
 }
-.option-list > .button.option {
+body.deck-builder-page .option-list > .button.option {
   justify-content: space-between;
   text-align: left;
   gap: 12px;
 }
-.option .option-meta {
+body.deck-builder-page .option .option-meta {
   flex: none;
   display: inline-flex;
   align-items: center;
@@ -817,23 +805,23 @@ div#deck:empty::before {
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
-.option .option-cost {
+body.deck-builder-page .option .option-cost {
   display: inline-flex;
   align-items: center;
   gap: 3px;
   color: var(--text);
 }
-.option .option-chance {
+body.deck-builder-page .option .option-chance {
   padding: 2px 8px;
   border-radius: var(--radius-pill);
   background: var(--accent-soft);
   color: var(--accent);
   font-size: 13px;
 }
-.option .tag {
+body.deck-builder-page .option .tag {
   align-self: center;
 }
-.shop-summary {
+body.deck-builder-page .shop-summary {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -841,17 +829,17 @@ div#deck:empty::before {
   font-size: 14px;
   color: var(--text-muted);
 }
-.shop-summary strong {
+body.deck-builder-page .shop-summary strong {
   color: var(--text);
   font-weight: 650;
 }
-.option:disabled .option-chance {
+body.deck-builder-page .option:disabled .option-chance {
   background: var(--surface-3);
   color: var(--text-muted);
 }
 
 /* Credits breakdown after a win */
-.ledger {
+body.deck-builder-page .ledger {
   display: flex;
   flex-direction: column;
   padding: 6px 14px;
@@ -860,7 +848,7 @@ div#deck:empty::before {
   background: var(--surface-2);
   font-variant-numeric: tabular-nums;
 }
-.ledger-row {
+body.deck-builder-page .ledger-row {
   display: flex;
   justify-content: space-between;
   gap: 12px;
@@ -868,17 +856,17 @@ div#deck:empty::before {
   font-size: 14px;
   color: var(--text-muted);
 }
-.ledger-row .ledger-value {
+body.deck-builder-page .ledger-row .ledger-value {
   font-weight: 650;
   color: var(--text);
 }
-.ledger-row .ledger-value.positive {
+body.deck-builder-page .ledger-row .ledger-value.positive {
   color: var(--success);
 }
-.ledger-row .ledger-value.negative {
+body.deck-builder-page .ledger-row .ledger-value.negative {
   color: var(--danger);
 }
-.ledger-total {
+body.deck-builder-page .ledger-total {
   margin-top: 4px;
   padding: 10px 0 6px;
   border-top: 1px solid var(--line-strong);
@@ -886,21 +874,19 @@ div#deck:empty::before {
   font-weight: 700;
   color: var(--text);
 }
-.ledger-note {
+body.deck-builder-page .ledger-note {
   padding-bottom: 6px;
   font-size: 12px;
   color: var(--text-faint);
 }
 
 /* Opponent picker (select next opponent, hack opponent) */
-.select-opponent-gallery,
-.hack-opponent-gallery {
+body.deck-builder-page .select-opponent-gallery, body.deck-builder-page .hack-opponent-gallery {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
   gap: 16px 10px;
 }
-.select-opponent-item,
-.hack-opponent-item {
+body.deck-builder-page .select-opponent-item, body.deck-builder-page .hack-opponent-item {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -911,18 +897,16 @@ div#deck:empty::before {
   animation: pop-in var(--med) var(--ease) backwards;
   transition: transform var(--fast) var(--ease);
 }
-.select-opponent-item:nth-child(2), .hack-opponent-item:nth-child(2) { animation-delay: 25ms; }
-.select-opponent-item:nth-child(3), .hack-opponent-item:nth-child(3) { animation-delay: 50ms; }
-.select-opponent-item:nth-child(4), .hack-opponent-item:nth-child(4) { animation-delay: 75ms; }
-.select-opponent-item:nth-child(5), .hack-opponent-item:nth-child(5) { animation-delay: 100ms; }
-.select-opponent-item:nth-child(6), .hack-opponent-item:nth-child(6) { animation-delay: 125ms; }
-.select-opponent-item:nth-child(n+7), .hack-opponent-item:nth-child(n+7) { animation-delay: 150ms; }
-.select-opponent-item:active,
-.hack-opponent-item:active {
+body.deck-builder-page .select-opponent-item:nth-child(2), body.deck-builder-page .hack-opponent-item:nth-child(2) { animation-delay: 25ms; }
+body.deck-builder-page .select-opponent-item:nth-child(3), body.deck-builder-page .hack-opponent-item:nth-child(3) { animation-delay: 50ms; }
+body.deck-builder-page .select-opponent-item:nth-child(4), body.deck-builder-page .hack-opponent-item:nth-child(4) { animation-delay: 75ms; }
+body.deck-builder-page .select-opponent-item:nth-child(5), body.deck-builder-page .hack-opponent-item:nth-child(5) { animation-delay: 100ms; }
+body.deck-builder-page .select-opponent-item:nth-child(6), body.deck-builder-page .hack-opponent-item:nth-child(6) { animation-delay: 125ms; }
+body.deck-builder-page .select-opponent-item:nth-child(n+7), body.deck-builder-page .hack-opponent-item:nth-child(n+7) { animation-delay: 150ms; }
+body.deck-builder-page .select-opponent-item:active, body.deck-builder-page .hack-opponent-item:active {
   transform: scale(0.95);
 }
-.select-opponent-img,
-.hack-opponent-img {
+body.deck-builder-page .select-opponent-img, body.deck-builder-page .hack-opponent-img {
   display: block;
   width: 100%;
   aspect-ratio: 300 / 419;
@@ -932,8 +916,7 @@ div#deck:empty::before {
   box-shadow: var(--shadow);
   transition: box-shadow var(--fast) var(--ease), filter var(--med) var(--ease);
 }
-.select-opponent-name,
-.hack-opponent-name {
+body.deck-builder-page .select-opponent-name, body.deck-builder-page .hack-opponent-name {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -946,28 +929,23 @@ div#deck:empty::before {
   color: var(--text);
 }
 @media (hover: hover) {
-  .select-opponent-item:not(.defeated):not(.locked):hover .select-opponent-img,
-  .hack-opponent-item:not(.defeated):not(.locked):hover .hack-opponent-img {
+  body.deck-builder-page .select-opponent-item:not(.defeated):not(.locked):hover .select-opponent-img, body.deck-builder-page .hack-opponent-item:not(.defeated):not(.locked):hover .hack-opponent-img {
     box-shadow: 0 0 0 2px var(--accent), var(--shadow);
   }
-  .select-opponent-item.boss:not(.defeated):not(.locked):hover .select-opponent-img,
-  .hack-opponent-item.boss:not(.defeated):not(.locked):hover .hack-opponent-img {
+  body.deck-builder-page .select-opponent-item.boss:not(.defeated):not(.locked):hover .select-opponent-img, body.deck-builder-page .hack-opponent-item.boss:not(.defeated):not(.locked):hover .hack-opponent-img {
     box-shadow: 0 0 0 2px var(--danger), var(--shadow);
   }
 }
 
 /* Bosses: red ring and name, plus a tag */
-.select-opponent-item.boss .select-opponent-img,
-.hack-opponent-item.boss .hack-opponent-img {
+body.deck-builder-page .select-opponent-item.boss .select-opponent-img, body.deck-builder-page .hack-opponent-item.boss .hack-opponent-img {
   box-shadow: 0 0 0 2px var(--danger-line), var(--shadow);
 }
-.select-opponent-item.boss .select-opponent-name,
-.hack-opponent-item.boss .hack-opponent-name {
+body.deck-builder-page .select-opponent-item.boss .select-opponent-name, body.deck-builder-page .hack-opponent-item.boss .hack-opponent-name {
   color: var(--danger);
 }
 /* State tag over the art: Boss / Beaten / Locked */
-.select-opponent-item::before,
-.hack-opponent-item::before {
+body.deck-builder-page .select-opponent-item::before, body.deck-builder-page .hack-opponent-item::before {
   position: absolute;
   top: 6px;
   left: 50%;
@@ -980,58 +958,45 @@ div#deck:empty::before {
   white-space: nowrap;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
 }
-.select-opponent-item.boss::before,
-.hack-opponent-item.boss::before {
+body.deck-builder-page .select-opponent-item.boss::before, body.deck-builder-page .hack-opponent-item.boss::before {
   content: "Boss";
   background: var(--danger);
   color: #22070a;
 }
-.select-opponent-item.defeated::before,
-.hack-opponent-item.defeated::before {
+body.deck-builder-page .select-opponent-item.defeated::before, body.deck-builder-page .hack-opponent-item.defeated::before {
   content: "Beaten";
   background: var(--success);
   color: #04180f;
 }
-.select-opponent-item.locked::before,
-.hack-opponent-item.locked::before {
+body.deck-builder-page .select-opponent-item.locked::before, body.deck-builder-page .hack-opponent-item.locked::before {
   content: "Locked";
   background: var(--surface-4);
   color: var(--text);
 }
-.select-opponent-item.boss.locked::before,
-.hack-opponent-item.boss.locked::before {
+body.deck-builder-page .select-opponent-item.boss.locked::before, body.deck-builder-page .hack-opponent-item.boss.locked::before {
   content: "Locked boss";
 }
-.select-opponent-item.defeated,
-.select-opponent-item.locked,
-.hack-opponent-item.defeated,
-.hack-opponent-item.locked {
+body.deck-builder-page .select-opponent-item.defeated, body.deck-builder-page .select-opponent-item.locked, body.deck-builder-page .hack-opponent-item.defeated, body.deck-builder-page .hack-opponent-item.locked {
   cursor: default;
   pointer-events: none;
 }
-.select-opponent-item.defeated .select-opponent-img,
-.select-opponent-item.locked .select-opponent-img,
-.hack-opponent-item.defeated .hack-opponent-img,
-.hack-opponent-item.locked .hack-opponent-img {
+body.deck-builder-page .select-opponent-item.defeated .select-opponent-img, body.deck-builder-page .select-opponent-item.locked .select-opponent-img, body.deck-builder-page .hack-opponent-item.defeated .hack-opponent-img, body.deck-builder-page .hack-opponent-item.locked .hack-opponent-img {
   filter: grayscale(1) brightness(0.55);
 }
-.select-opponent-item.defeated .select-opponent-name,
-.select-opponent-item.locked .select-opponent-name,
-.hack-opponent-item.defeated .hack-opponent-name,
-.hack-opponent-item.locked .hack-opponent-name {
+body.deck-builder-page .select-opponent-item.defeated .select-opponent-name, body.deck-builder-page .select-opponent-item.locked .select-opponent-name, body.deck-builder-page .hack-opponent-item.defeated .hack-opponent-name, body.deck-builder-page .hack-opponent-item.locked .hack-opponent-name {
   color: var(--text-faint);
 }
 
 /* Card thumbnails inside dialogs (pack contents, lost cards) */
-.thumb-grid {
+body.deck-builder-page .thumb-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
   gap: 10px;
 }
-.thumb-grid.large {
+body.deck-builder-page .thumb-grid.large {
   grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
 }
-.thumb {
+body.deck-builder-page .thumb {
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -1039,12 +1004,12 @@ div#deck:empty::before {
   cursor: pointer;
   animation: pop-in var(--med) var(--ease) backwards;
 }
-.thumb:nth-child(2) { animation-delay: 30ms; }
-.thumb:nth-child(3) { animation-delay: 60ms; }
-.thumb:nth-child(4) { animation-delay: 90ms; }
-.thumb:nth-child(5) { animation-delay: 120ms; }
-.thumb:nth-child(n+6) { animation-delay: 150ms; }
-.thumb img {
+body.deck-builder-page .thumb:nth-child(2) { animation-delay: 30ms; }
+body.deck-builder-page .thumb:nth-child(3) { animation-delay: 60ms; }
+body.deck-builder-page .thumb:nth-child(4) { animation-delay: 90ms; }
+body.deck-builder-page .thumb:nth-child(5) { animation-delay: 120ms; }
+body.deck-builder-page .thumb:nth-child(n+6) { animation-delay: 150ms; }
+body.deck-builder-page .thumb img {
   display: block;
   width: 100%;
   aspect-ratio: 300 / 419;
@@ -1054,10 +1019,10 @@ div#deck:empty::before {
   box-shadow: var(--shadow);
   transition: transform var(--fast) var(--ease);
 }
-.thumb:active img {
+body.deck-builder-page .thumb:active img {
   transform: scale(0.95);
 }
-.thumb span {
+body.deck-builder-page .thumb span {
   font-size: 11px;
   font-weight: 500;
   line-height: 1.25;
@@ -1065,12 +1030,12 @@ div#deck:empty::before {
   color: var(--text-muted);
   overflow-wrap: anywhere;
 }
-.callout .thumb img {
+body.deck-builder-page .callout .thumb img {
   box-shadow: 0 0 0 2px var(--danger-line), var(--shadow);
 }
 
 /* Opponent decklist (after a successful hack) */
-.decklist-container {
+body.deck-builder-page .decklist-container {
   max-height: min(50dvh, 420px);
   overflow-y: auto;
   padding: 4px 14px 10px;
@@ -1080,18 +1045,18 @@ div#deck:empty::before {
   font-size: 14px;
   color: var(--text);
 }
-.decklist-type {
+body.deck-builder-page .decklist-type {
   padding: 10px 0 4px;
   font-size: 12px;
   font-weight: 650;
   color: var(--text-faint);
 }
-.decklist-line {
+body.deck-builder-page .decklist-line {
   display: flex;
   gap: 8px;
   padding: 3px 0;
 }
-.decklist-line .decklist-count {
+body.deck-builder-page .decklist-line .decklist-count {
   min-width: 24px;
   color: var(--text-faint);
   font-weight: 600;
@@ -1099,7 +1064,7 @@ div#deck:empty::before {
 }
 
 /* Plain list (sold cards) */
-.plain-list {
+body.deck-builder-page .plain-list {
   margin: 0;
   padding: 6px 14px;
   border: 1px solid var(--line);
@@ -1109,12 +1074,12 @@ div#deck:empty::before {
   font-size: 14px;
   color: var(--text);
 }
-.plain-list li {
+body.deck-builder-page .plain-list li {
   padding: 4px 0;
 }
 
 /* Sell card dialog */
-.sell-modal-card {
+body.deck-builder-page .sell-modal-card {
   display: block;
   width: 132px;
   margin: 0 auto;
@@ -1122,23 +1087,23 @@ div#deck:empty::before {
   box-shadow: var(--shadow-lg);
   animation: pop-in var(--slow) var(--ease);
 }
-.sell-modal-name {
+body.deck-builder-page .sell-modal-name {
   font-size: 17px;
   font-weight: 650;
   color: var(--text);
   text-align: center;
 }
-.sell-modal-text {
+body.deck-builder-page .sell-modal-text {
   text-align: center;
 }
-.sell-modal-stepper {
+body.deck-builder-page .sell-modal-stepper {
   align-self: center;
 }
-.sell-modal-qty {
+body.deck-builder-page .sell-modal-qty {
   min-width: 44px;
   font-size: 18px;
 }
-.sell-modal-credit {
+body.deck-builder-page .sell-modal-credit {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1146,7 +1111,7 @@ div#deck:empty::before {
   font-size: 14px;
   color: var(--text-muted);
 }
-.sell-modal-credit-value {
+body.deck-builder-page .sell-modal-credit-value {
   font-weight: 700;
   color: var(--text);
   font-variant-numeric: tabular-nums;
@@ -1221,8 +1186,7 @@ div#deck:empty::before {
     padding: 0 4px;
     overflow: visible;
   }
-  #lightbox-prev,
-  #lightbox-next {
+  #lightbox-prev, #lightbox-next {
     top: min(45vw, 188px);
     width: 44px;
     height: 44px;
@@ -1249,13 +1213,13 @@ div#deck:empty::before {
 /* ---- Wider screens: sidebar + grid -------------------------------------- */
 
 @media (min-width: 769px) {
-  #contentcontainer {
+  body.deck-builder-page #contentcontainer {
     flex-direction: row;
     align-items: flex-start;
     gap: 0;
     padding: 0;
   }
-  #dataentry {
+  body.deck-builder-page #dataentry {
     position: sticky;
     top: 0;
     flex: 0 0 340px;
@@ -1269,38 +1233,38 @@ div#deck:empty::before {
     background: var(--bg-raised);
     border-right: 1px solid var(--line);
   }
-  #cardcontainer {
+  body.deck-builder-page #cardcontainer {
     flex: 1 1 0;
     padding: 16px max(16px, env(safe-area-inset-right)) 32px 16px;
     grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
   }
-  .leftrow.buttons .button {
+  body.deck-builder-page .leftrow.buttons .button {
     min-height: 48px;
     font-size: 13px;
   }
-  #launch {
+  body.deck-builder-page #launch {
     min-height: 50px;
     font-size: 15px;
   }
-  #identity {
+  body.deck-builder-page #identity {
     width: 100px;
   }
-  textarea#deck {
+  body.deck-builder-page textarea#deck {
     max-height: none;
   }
 }
 
 @media (min-width: 1200px) {
-  #dataentry {
+  body.deck-builder-page #dataentry {
     flex-basis: 380px;
     width: 380px;
   }
-  #cardcontainer {
+  body.deck-builder-page #cardcontainer {
     gap: 22px 14px;
     padding: 24px 24px 40px;
     grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   }
-  #cardcontainer .card-title {
+  body.deck-builder-page #cardcontainer .card-title {
     font-size: 13px;
   }
 }
@@ -1320,34 +1284,114 @@ div#deck:empty::before {
     overflow-y: auto;
     max-height: calc(100dvh - 110px);
   }
-  #lightbox-prev,
-  #lightbox-next {
+  #lightbox-prev, #lightbox-next {
     top: 50%;
   }
 }
 @media (min-width: 769px) and (max-height: 500px) {
-  #dataentry {
+  body.deck-builder-page #dataentry {
     flex-basis: 320px;
     width: 320px;
     gap: 12px;
   }
-  .page-bar {
+  body.deck-builder-page .page-bar {
     min-height: 44px;
   }
-  .page-bar .page-title {
+  body.deck-builder-page .page-bar .page-title {
     font-size: 18px;
   }
-  #identity {
+  body.deck-builder-page #identity {
     width: 88px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  body.deck-builder-page *, body.deck-builder-page *::before, body.deck-builder-page *::after {
     animation-duration: 1ms !important;
     animation-delay: 0ms !important;
     transition-duration: 1ms !important;
   }
+}
+
+/* ==========================================================================
+   Deck page (docs/design.md §6 Deck builder): the deck builder and the
+   gauntlet's deck tuning share this layout. Built from style.css components.
+   ========================================================================== */
+
+body.deck-page{margin:0;background:var(--field);color:var(--text);overflow-x:hidden}
+.deck-bg{position:fixed;inset:0;z-index:0;pointer-events:none}
+.deck-bg .atmo{opacity:.35}
+body.deck-page #contentcontainer{position:relative;z-index:1;display:block;max-width:560px;margin:0 auto;padding:0 0 calc(24px + env(safe-area-inset-bottom))}
+body.deck-page #dataentry{display:block;width:auto;max-width:none;padding:0;margin:0;overflow:visible;position:static;height:auto;background:none;border:0}
+
+/* Top bar: back, deck name, actions. */
+.topnav{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:4px;height:52px;padding:env(safe-area-inset-top) 4px 0;background:linear-gradient(180deg,rgba(11,16,23,.97),rgba(11,16,23,.86));border-bottom:1px solid var(--line)}
+.topnav .ttl{flex:1;min-width:0;margin:0;font-family:var(--font-display);font-size:17px;font-weight:400;letter-spacing:.02em;color:var(--text);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-synthesis:none}
+.topnav .chip{margin-right:6px}
+
+/* Identity hero: art cropped to the illustration under a scrim; the
+   transparent select over it opens the native identity picker. */
+.dhero{position:relative;height:180px;overflow:hidden;background:var(--surface)}
+.dhero img{position:absolute;width:200%;left:-50%;top:-84%;filter:saturate(.85);max-width:none}
+.dhero img[src=""]{display:none}
+.dhero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,16,23,.35),rgba(11,16,23,.15) 35%,rgba(11,16,23,.78) 72%,var(--field) 100%)}
+.dhero .txt{position:absolute;left:16px;right:16px;bottom:10px;z-index:1;pointer-events:none}
+.dhero .nm{display:flex;align-items:center;gap:8px;margin-top:6px;font-family:var(--font-display);font-size:26px;line-height:1.05;color:var(--ink);font-synthesis:none}
+.dhero .nm .glyph{color:var(--text-3)}
+.dhero .sub{margin-top:5px;font-size:13px;line-height:1.35;color:var(--text-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dhero .hero-select{position:absolute;inset:0;z-index:2;width:100%;height:100%;opacity:0;cursor:pointer;-webkit-appearance:none;appearance:none}
+.dhero .hero-select:disabled{cursor:default}
+.dhero:has(.hero-select:disabled) .nm .glyph{display:none}
+.dhero:has(.hero-select:focus-visible){outline:2px solid var(--accent-line);outline-offset:-2px}
+
+/* Stats panel with the bar ledger, tag and primary. */
+.deck-page .stats{margin:-6px 16px 0;padding:14px 16px 16px}
+.deck-page .stats .hd{display:flex;align-items:center;justify-content:space-between;height:26px}
+.deck-page #output{display:block;margin:6px 0 0;padding:0;background:none;border:0;min-height:0}
+.deck-page .stats .ledger .lr{min-height:30px;padding:2px 0;align-items:center}
+.deck-page .stats .ledger .k{width:98px;flex:none;font-size:12.5px}
+.deck-page .stats .ledger .barw{flex:1;margin:0 12px}
+.deck-page .stats .ledger .bar{display:block}
+.deck-page .stats .ledger .v{min-width:44px;font-size:13px;text-align:right}
+.deck-page #launch{min-height:48px;margin-top:12px;width:100%}
+.deck-page #launch:disabled{opacity:.38}
+
+.deck-page .textrow{margin:12px 16px 0;height:40px}
+.deck-page .textrow .btn.text{min-height:40px;font-size:12px;letter-spacing:.14em}
+.deck-page .sect{margin:16px 16px 0}
+.deck-page .sect .label{color:var(--text-2)}
+.deck-page #type-seg{margin:12px 16px 0}
+
+/* The collection grid: three .gcard tiles per row with 44px steppers. */
+body.deck-page #cardcontainer{display:grid;grid-template-columns:repeat(3,120px);justify-content:space-between;gap:12px 0;margin:12px 16px 0;padding:0;width:auto;height:auto;overflow:visible;background:none}
+.deck-page .gcard .art img{cursor:zoom-in}
+.deck-page .gcard .cnt{transition:background var(--t-release)}
+@media (max-width:399px){body.deck-page #cardcontainer{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.deck-page .gcard{width:auto}}
+
+/* Deck sheet: precon, sort, set, list, opponent. */
+.deck-scrim{position:fixed;inset:0;z-index:29;background:var(--scrim);opacity:0;pointer-events:none;transition:opacity var(--t-exit) var(--ease-exit)}
+.deck-scrim.on{opacity:1;pointer-events:auto;transition:opacity var(--t-enter) var(--ease-enter)}
+.deck-sheet{flex-direction:column;overflow:hidden;max-width:560px;margin:0 auto}
+.deck-sheet .sheet-title{margin:0 0 4px;font-family:var(--font-display);font-size:22px;font-weight:400;color:var(--text);font-synthesis:none}
+.deck-sheet .sheet-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0 -16px;padding:0 16px 8px}
+.deck-sheet .sheet-group{display:flex;flex-direction:column;gap:8px;padding:12px 0;border-top:1px solid var(--line-faint)}
+.deck-sheet .sheet-group:first-child{border-top:0}
+.deck-sheet .sheet-group>.btn{align-self:flex-start}
+.deck-sheet select{min-height:44px}
+.deck-sheet textarea#deck{width:100%;box-sizing:border-box;min-height:180px;resize:vertical;padding:10px 12px;font:13px/1.5 var(--font);color:var(--text);background:var(--ghost-fill);border:1px solid var(--line);border-radius:0}
+.deck-sheet textarea#deck:focus{outline:none;border-color:var(--accent-line)}
+.deck-sheet .problem{font-size:13px;color:var(--ember)}
+.deck-sheet .opp{display:flex;align-items:center;gap:12px;min-height:56px;padding:0;margin:0;border:0;background:none;color:var(--text-2);font:15px var(--font);text-align:left;cursor:pointer}
+.deck-sheet .opp img{width:40px;height:56px;object-fit:cover;object-position:50% 20%;border-radius:var(--r-card);box-shadow:var(--shadow-contact)}
+.deck-sheet .opp .glyph{margin-left:auto;color:var(--text-off)}
+.deck-sheet .foot{flex:none;border-top:1px solid var(--line-faint);padding-top:4px}
+.deck-sheet .foot .btn:first-child{flex:0 0 auto;min-width:110px}
+
+/* Landscape: hero and stats on the left, the collection on the right. */
+@media (orientation:landscape) and (max-height:600px){
+  body.deck-page #contentcontainer{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);grid-template-rows:auto 1fr;max-width:none;height:100dvh;padding:0;overflow:hidden}
+  .deck-page .topnav{grid-column:1 / -1}
+  body.deck-page #dataentry{overflow-y:auto;padding-bottom:16px}
+  body.deck-page #cardcontainer{overflow-y:auto;align-content:start;grid-auto-rows:max-content;margin:0;padding:12px 16px 24px;grid-template-columns:repeat(auto-fill,120px);gap:12px}
+  .dhero{height:150px}
 }

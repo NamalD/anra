@@ -108,11 +108,8 @@
 				$('#lightbox-text').html(html);
 				$('#lightbox').addClass('active');
 			}
-			$(document).on('click','#opponentid .opponent-body', function(){
+			$(document).on('click','#opponentid .opp', function(){
 				ShowOpponentDeckLightbox();
-			});
-			$(document).on('click','#opponentid .opponent-header', function(){
-				var box = $('#opponentid'); box.toggleClass('collapsed');
 			});
 		})();
 		</script>
@@ -246,6 +243,9 @@
 			// Load card data from JSON
 			$.getJSON('carddata/carddata.json', function(data) {
 				cardData = data;
+				// Stats and the hero read card text; refresh them if the deck is already up.
+				window.cardInfoByCode = null;
+				if (typeof json !== 'undefined' && json && json.identity && typeof Parse === 'function') Parse();
 				// Build quick lookup by code for import
 				try {
 					window.cardCodeLookup = {};
@@ -457,20 +457,16 @@
 			function CycleSort() {
 				if (currentSort === 'id') {
 					currentSort = 'name';
-					$('#sortdeck').html('<small>Sort</small>Name');
-				} else if (currentSort === 'name') {
+									} else if (currentSort === 'name') {
 					currentSort = 'influence';
-					$('#sortdeck').html('<small>Sort</small>Influence');
-				} else if (currentSort === 'influence') {
+									} else if (currentSort === 'influence') {
 					currentSort = 'type';
-					$('#sortdeck').html('<small>Sort</small>Type');
-				} else if (currentSort === 'type') {
+									} else if (currentSort === 'type') {
 					currentSort = 'faction';
-					$('#sortdeck').html('<small>Sort</small>Faction');
-				} else {
+									} else {
 					currentSort = 'id';
-					$('#sortdeck').html('<small>Sort</small>ID');
-				}
+									}
+				RenderSortSeg();
 				SortCardContainer();
 				UpdateDeckTextareaFromCounts();
 			}
@@ -501,30 +497,112 @@
 				UpdateCardCountsUI();
 			}
 
+			// Faction of a card as the design token for its stripe and type tint.
+			var FACTION_TOKENS = { 'anarch':'anarch', 'criminal':'criminal', 'shaper':'shaper', 'haas-bioroid':'hb', 'jinteki':'jinteki', 'nbn':'nbn', 'weyland consortium':'weyland', 'weyland-consortium':'weyland' };
+			function FactionToken(card) { return FACTION_TOKENS[((card && card.faction) || '').toLowerCase()] || 'neutral'; }
+			function CardMaxCopies(id) {
+				var info = CardInfo(id);
+				return (info && info.deck_limit) || 3;
+			}
+			// carddata.json entry for a card id, indexed once.
+			var cardInfoByCode = null;
+			function CardInfo(id) {
+				if (!cardInfoByCode) {
+					cardInfoByCode = {};
+					if (cardData && cardData.data) for (var i = 0; i < cardData.data.length; i++) cardInfoByCode[cardData.data[i].code] = cardData.data[i];
+				}
+				return cardInfoByCode[String(id)] || null;
+			}
+			function EscapeHtml(str) { return String(str).replace(/[&<>"]/g, function (c) { return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); }
+			function CardCost(card) {
+				if (typeof card.playCost !== 'undefined') return card.playCost;
+				if (typeof card.installCost !== 'undefined') return card.installCost;
+				if (typeof card.rezCost !== 'undefined') return card.rezCost;
+				if (typeof card.advancementRequirement !== 'undefined') return card.advancementRequirement;
+				return '';
+			}
+			function CardTypeLine(card) {
+				var type = (card.cardType || '').charAt(0).toUpperCase() + (card.cardType || '').slice(1);
+				var sub = (card.subTypes && card.subTypes.length) ? card.subTypes.filter(function (t) { return t !== 'Icebreaker'; }).join(' · ') : '';
+				return '<b>' + EscapeHtml(type) + '</b>' + (sub ? ' · ' + EscapeHtml(sub) : '');
+			}
+
 			function RenderAllCardsList() {
 				$("#cardcontainer").empty();
 				allCardIdsForPlayer = [];
+				var html = [];
 				for (var i=0;i<cardSet.length;i++) {
 					if (typeof cardSet[i] !== 'undefined' && cardSet[i].player == deckPlayer && cardSet[i].cardType !== 'identity') {
 						allCardIdsForPlayer.push(i);
-						var imgSrc = 'images/'+ChangeImageFileToJPG(cardSet[i].imageFile);
-						var cardHtml = '<div class="card-item" data-id="'+i+'">'
-							+'<div class="count-badge" data-id="'+i+'">0</div>'
-							+'<img class="card-image" loading="lazy" src="'+imgSrc+'" alt="'+cardSet[i].title+'" />'
-							+'<div class="card-title">'+cardSet[i].title+'</div>'
-							+'<div class="card-controls">'
-								+'<button type="button" class="remove-btn" data-id="'+i+'">-</button>'
-								+'<button type="button" class="add-btn" data-id="'+i+'">+</button>'
-							+'</div>'
-						+'</div>';
-						$("#cardcontainer").append(cardHtml);
+						var card = cardSet[i];
+						var imgSrc = 'images/'+ChangeImageFileToJPG(card.imageFile);
+						var cost = CardCost(card);
+						html.push('<div class="gcard card-item ' + FactionToken(card) + '" data-id="'+i+'">'
+							+'<div class="art"><img class="card-image" loading="lazy" src="'+imgSrc+'" alt="'+EscapeHtml(card.title)+'" />'
+							+(cost !== '' ? '<div class="badge sm cost">'+cost+'</div>' : '')
+							+'<div class="cnt count-badge" data-id="'+i+'">0</div></div>'
+							+'<div class="nm card-title">'+EscapeHtml(card.title)+'</div>'
+							+'<div class="ty">'+CardTypeLine(card)+'</div>'
+							+'<div class="pm"><button type="button" class="m remove-btn" data-id="'+i+'" aria-label="Remove one '+EscapeHtml(card.title)+'"><i class="glyph m" style="--icon:var(--icon-minus)"></i></button>'
+							+'<div class="n"><span class="ct">0</span><small>/'+CardMaxCopies(i)+'</small></div>'
+							+'<button type="button" class="p add-btn" data-id="'+i+'" aria-label="Add one '+EscapeHtml(card.title)+'"><i class="glyph m" style="--icon:var(--icon-plus)"></i></button></div>'
+						+'</div>');
 					}
 				}
+				$("#cardcontainer").html(html.join(''));
 				AttachCardListEvents();
+				RenderTypeFilter();
 				UpdateCardCountsUI();
 				// Apply current sort after rendering
 				SortCardContainer();
 			}
+
+			// Type filter: a segmented control whose segments depend on the side.
+			var currentTypeFilter = 'all';
+			function TypeFilterOptions() {
+				if (deckPlayer === runner) return [['all','All'],['program','Programs'],['icebreaker','Icebreakers'],['hardware','Hardware'],['resource','Resources'],['event','Events']];
+				return [['all','All'],['ice','Ice'],['agenda','Agendas'],['asset','Assets'],['operation','Operations'],['upgrade','Upgrades']];
+			}
+			function CardMatchesType(card, filter) {
+				if (filter === 'all') return true;
+				if (filter === 'icebreaker') return !!(card.subTypes && card.subTypes.indexOf('Icebreaker') !== -1);
+				return card.cardType === filter;
+			}
+			function RenderSeg(el, options, current, onPick) {
+				var $el = $(el).empty();
+				options.forEach(function (o) {
+					$('<button type="button" role="tab"></button>').text(o[1]).toggleClass('on', o[0] === current)
+						.attr('aria-selected', o[0] === current ? 'true' : 'false')
+						.on('click', function () { onPick(o[0]); }).appendTo($el);
+				});
+			}
+			function RenderTypeFilter() {
+				RenderSeg('#type-seg', TypeFilterOptions(), currentTypeFilter, function (key) { currentTypeFilter = key; RenderTypeFilter(); ApplyFilter(); });
+			}
+			var SORT_OPTIONS = [['id','Set'],['name','Name'],['type','Type'],['faction','Faction'],['influence','Influence']];
+			function RenderSortSeg() {
+				RenderSeg('#sort-seg', SORT_OPTIONS, currentSort, function (key) { currentSort = key; RenderSortSeg(); SortCardContainer(); UpdateDeckTextareaFromCounts(); });
+			}
+			function RenderSetSeg() {
+				RenderSeg('#set-seg', filterOptions.map(function (k) { return [k, k === 'all' ? 'All' : (filterLabels[k] || k.toUpperCase())]; }), currentFilter, function (key) {
+					currentFilter = key; filterIndex = Math.max(0, filterOptions.indexOf(key)); RenderSetSeg(); ApplyFilter();
+				});
+			}
+
+			// The deck sheet holds the less frequent tools: precon, sort, set, list.
+			function OpenDeckSheet() {
+				RenderSortSeg(); RenderSetSeg();
+				$('#deck-sheet').removeClass('closing').css('display', 'flex');
+				$('#deck-scrim').addClass('on');
+			}
+			function CloseDeckSheet() {
+				var sheet = $('#deck-sheet');
+				if (sheet.css('display') === 'none') return;
+				$('#deck-scrim').removeClass('on');
+				sheet.addClass('closing');
+				setTimeout(function () { if (sheet.hasClass('closing')) sheet.removeClass('closing').hide(); }, 200);
+			}
+			document.addEventListener('keydown', function (e) { if (e.key === 'Escape') CloseDeckSheet(); });
 
 			function AttachCardListEvents() {
 				$("#cardcontainer .add-btn").off('click').on('click',function(){ AddCardToDeck(parseInt($(this).attr('data-id'))); });
@@ -537,27 +615,18 @@
 			}
 
 			function UpdateCardCountsUI() {
-				$("#cardcontainer .count-badge").each(function(){
+				$("#cardcontainer .card-item").each(function(){
 					var id = parseInt($(this).attr('data-id'));
 					var ct = deckCounts[id] || 0;
-					$(this).text(ct);
-					$(this).toggleClass('has-copies', ct>0);
-					// Apply darkening to cards not in deck
-					$(this).closest('.card-item').toggleClass('not-in-deck', ct === 0);
+					var max = CardMaxCopies(id);
+					$(this).toggleClass('out not-in-deck', ct === 0);
+					$(this).find('.cnt').text(ct).toggleClass('zero', ct === 0);
+					$(this).find('.pm .ct').text(ct);
+					$(this).find('.pm .m').toggleClass('off', ct === 0);
+					$(this).find('.pm .p').toggleClass('off', ct >= max);
 				});
-				// Keep filters in sync after counts change
-				if (showingOnlySelected) {
-					// Re-apply current pack filter first
-					ApplyFilter();
-					// Then hide any visible cards that have count 0
-					$('#cardcontainer .card-item').each(function(){
-						if ($(this).is(':visible')) {
-							var id = parseInt($(this).find('.count-badge').attr('data-id'));
-							var ct = deckCounts[id] || 0;
-							if (ct === 0) $(this).hide();
-						}
-					});
-				}
+				// Keep "hide unselected" in sync after counts change
+				if (showingOnlySelected) ApplyFilter();
 			}
 
 			function ShowLightbox(cardId) {
@@ -692,17 +761,6 @@
 				else if (e.key === 'Escape') { e.preventDefault(); HideLightbox(); }
 			});
 			
-			// Right-click handlers for sort and filter buttons
-			$(document).on('contextmenu','#sortdeck', function(e){
-				e.preventDefault();
-				CycleSortReverse();
-				return false;
-			});
-			$(document).on('contextmenu','#filterdeck', function(e){
-				e.preventDefault();
-				CycleFilterReverse();
-				return false;
-			});
 
 			var showingOnlySelected = false;
 			var currentFilter = 'all'; // Will cycle through 'all' and set codes from setRegistry
@@ -785,7 +843,7 @@
 				filterIndex = (filterIndex + 1) % filterOptions.length;
 				currentFilter = filterOptions[filterIndex];
 				var label = filterLabels[currentFilter] || currentFilter.toUpperCase();
-				$('#filterdeck').html('<small>Filter</small>' + label);
+				RenderSetSeg();
 				ApplyFilter();
 			}
 
@@ -793,94 +851,47 @@
 				filterIndex = (filterIndex - 1 + filterOptions.length) % filterOptions.length;
 				currentFilter = filterOptions[filterIndex];
 				var label = filterLabels[currentFilter] || currentFilter.toUpperCase();
-				$('#filterdeck').html('<small>Filter</small>' + label);
+				RenderSetSeg();
 				ApplyFilter();
 			}
 
 			function CycleSortReverse() {
 				if (currentSort === 'id') {
 					currentSort = 'faction';
-					$('#sortdeck').html('<small>Sort</small>Faction');
-				} else if (currentSort === 'faction') {
+									} else if (currentSort === 'faction') {
 					currentSort = 'type';
-					$('#sortdeck').html('<small>Sort</small>Type');
-				} else if (currentSort === 'type') {
+									} else if (currentSort === 'type') {
 					currentSort = 'influence';
-					$('#sortdeck').html('<small>Sort</small>Influence');
-				} else if (currentSort === 'influence') {
+									} else if (currentSort === 'influence') {
 					currentSort = 'name';
-					$('#sortdeck').html('<small>Sort</small>Name');
-				} else {
+									} else {
 					currentSort = 'id';
-					$('#sortdeck').html('<small>Sort</small>ID');
-				}
+									}
 				SortCardContainer();
 				UpdateDeckTextareaFromCounts();
 			}
 
+		// A card shows when it passes the set filter, the type filter and, if
+		// on, "hide unselected".
 		function ApplyFilter() {
 			$('#cardcontainer .card-item').each(function(){
-				var cardId = parseInt($(this).find('.count-badge').attr('data-id'));
+				var cardId = parseInt($(this).attr('data-id'));
 				var card = cardSet[cardId];
 				if (!card) return;
-				
-				if (currentFilter === 'all') {
-					$(this).show();
-				} else {
-					// Look up the card in cardData by code (cardId is the code)
-					var cardCode = String(cardId);
-					var cardInfo = null;
-					if (cardData && cardData.data) {
-						for (var i = 0; i < cardData.data.length; i++) {
-							if (cardData.data[i].code === cardCode) {
-								cardInfo = cardData.data[i];
-								break;
-							}
-						}
-					}
-					
-					if (cardInfo) {
-						var packCode = cardInfo.pack_code || '';
-						// currentFilter is now a set code (e.g., 'sg', 'su21', 'elev', 'ms', 'ph')
-						if (packCode === currentFilter) {
-							$(this).show();
-						} else {
-							$(this).hide();
-						}
-					} else {
-						// If not found in cardData, hide it when filtering
-						$(this).hide();
-					}
+				var show = CardMatchesType(card, currentTypeFilter);
+				if (show && currentFilter !== 'all') {
+					var info = CardInfo(cardId);
+					show = !!info && info.pack_code === currentFilter;
 				}
-			});				// If also showing only selected cards, re-apply that filter
-				if (showingOnlySelected) {
-					$('#cardcontainer .card-item').each(function(){
-						if ($(this).is(':visible')) {
-							var id = parseInt($(this).find('.count-badge').attr('data-id'));
-							var ct = deckCounts[id] || 0;
-							if (ct === 0) $(this).hide();
-						}
-					});
-				}
-			}
+				if (show && showingOnlySelected) show = (deckCounts[cardId] || 0) > 0;
+				$(this).toggle(show);
+			});
+		}
 
 			function ToggleOtherCards() {
-				if (!showingOnlySelected) {
-					// Hide cards with count 0 (respect current pack filter)
-					ApplyFilter();
-					$('#cardcontainer .card-item').each(function(){
-						var id = parseInt($(this).find('.count-badge').attr('data-id'));
-						var ct = deckCounts[id] || 0;
-						if (ct === 0) $(this).hide();
-					});
-					$('#togglecards').text('Show unselected');
-					showingOnlySelected = true;
-				} else {
-					// Show all cards allowed by current pack filter
-					showingOnlySelected = false; // update flag BEFORE applying filter so UpdateCardCountsUI won't re-hide
-					ApplyFilter(); // Re-apply the current filter
-					$('#togglecards').text('Hide unselected');
-				}
+				showingOnlySelected = !showingOnlySelected;
+				$('#togglecards').text(showingOnlySelected ? 'Show unselected' : 'Hide unselected');
+				ApplyFilter();
 			}
 
 			function IdentityImageFromDeckString(compressed) {
@@ -1841,10 +1852,10 @@
 						  }
 
 					  // Bind Save Deck button
-					  $('#savedeck').off('click').on('click', SaveDeck);
+					  $('#savedeck').off('click').on('click', function () { CloseDeckSheet(); SaveDeck(); });
 					  
 					  // Bind Load Deck button
-					  $('#loaddeck').off('click').on('click', LoadDeck);
+					  $('#loaddeck').off('click').on('click', function () { CloseDeckSheet(); LoadDeck(); });
 					  
 					  // Bind NRDB import to the unified id used in UI
 						  $('#importnrdb, #importdeckfromNRDB').off('click').on('click', ImportDeckFromNRDB);
@@ -2151,8 +2162,9 @@
 			function Parse() {
 			  //disable launch while checking
 			  $("#launch").prop("disabled", "disabled");
-			  $("#launch").html("Checking...");
+			  $("#launch span").text("Checking…");
 			  $("#output").html("");
+			  $("#deck-problems").html("");
 			  //visual deck preview retired
 
 			  //read the textarea and create the deck
@@ -2194,54 +2206,100 @@
 								if (deckPlayer == corp && typeof cardSet[id].agendaPoints !== 'undefined') totalAgendaPoints += cardSet[id].agendaPoints;
 							}
 						} else {
-							if (deckPlayer == runner) $("#output").append(cardTitle + " is not a Runner card<br/>");
-							else $("#output").append(cardTitle + " is not a Corp card<br/>");
+							$("#deck-problems").append($('<div class="problem"></div>').text(cardTitle + (deckPlayer == runner ? " is not a Runner card" : " is not a Corp card")));
 							validDeck = false;
 						}
 					} else {
-						$("#output").append(cardTitle + " not found<br/>");
+						$("#deck-problems").append($('<div class="problem"></div>').text(cardTitle + " not found"));
 						validDeck = false;
 					}
 				}
 			  }
 			  UpdateCardCountsUI();
-			  //done checking, permit launch if valid
-			  if (validDeck) {
-				var deckSizeTarget = cardSet[json.identity].deckSize;
-				var influenceLimit = cardSet[json.identity].influenceLimit;
-				var validityOutput = '<div class="deck-stats">';
-				// Cards stat
-				var cardsClass = 'deck-stat';
-				if (totalCards < deckSizeTarget) cardsClass += ' bad';
-				validityOutput += '<div class="'+cardsClass+'"><span class="stat-label">Cards:</span> '+totalCards+' / '+deckSizeTarget+'</div>';
-				// Influence stat
-				var infClass = 'deck-stat';
-				if (totalInfluence > influenceLimit) infClass += ' bad';
-				validityOutput += '<div class="'+infClass+'"><span class="stat-label">Influence:</span> '+totalInfluence+' / '+influenceLimit+'</div>';
-				// Corp agenda points
-				if (deckPlayer == corp) {
-				  var agendaMin = 2 * Math.floor(Math.max(totalCards,deckSizeTarget) / 5) + 2;
-				  var agendaMax = agendaMin + 1;
-				  var agClass = 'deck-stat';
-				  if (totalAgendaPoints < agendaMin || totalAgendaPoints > agendaMax) agClass += ' bad';
-				  validityOutput += '<div class="'+agClass+'"><span class="stat-label">Agenda Pts:</span> '+totalAgendaPoints+' ('+agendaMin+'-'+agendaMax+' required)</div>';
-				}
-				validityOutput += '</div>';
-				$("#output").html(validityOutput);
-				$("#launch").prop("disabled", false);
+			  RenderDeckStats(validDeck, totalCards, totalInfluence, totalAgendaPoints);
+			  $("#launch span").text("Play deck");
+			  UpdateLaunchStrings();
+			  UpdateDeckHero();
+			  if (opponentdeckimg != "") {
+				  $("#opponentid").html('<span class="label">Opponent</span><button type="button" class="opp"><img src="'+opponentdeckimg+'" alt=""><span>View the opponent&rsquo;s deck</span><i class="glyph m" style="--icon:var(--icon-chev)"></i></button>').show();
+			  } else {
+				  $("#opponentid").hide();
 			  }
-		  $("#launch").html("Play deck");
-		  UpdateLaunchStrings();
-		  //update opponent image (accordion restored)
-		  if (opponentdeckimg != "") {
-			  var oppHTML = '' +
-				'<div class="opponent-header"><span class="opponent-title">Opponent Deck</span><span class="opponent-arrow" aria-hidden="true">&#9660;</span></div>' +
-				'<div class="opponent-body"><img src="'+opponentdeckimg+'"/></div>';
-			  $("#opponentid").html(oppHTML).addClass('collapsed').show();
-		  } else {
-			  $("#opponentid").hide();
-		  }
-		}
+			}
+
+			// One ledger row: key, a bar with its target marker, value and hint.
+			function LedgerRow(key, value, frac, target, barClass, hint, hintClass) {
+				var pct = function (x) { return Math.max(0, Math.min(1, x)) * 100 + '%'; };
+				return '<div class="lr"><span class="k">' + key + '</span><span class="barw"><span class="bar"><i class="' + (barClass || '') + '" style="width:' + pct(frac) + '"></i>'
+					+ (target === null ? '' : '<b style="left:' + pct(target) + '"></b>') + '</span></span>'
+					+ '<span class="v">' + value + (hint ? '<span class="hint ' + (hintClass || '') + '">' + hint + '</span>' : '') + '</span></div>';
+			}
+			// Counts the deck's icebreakers (with kinds) and economy cards.
+			function DeckProfile() {
+				var p = { breakers: 0, kinds: {}, economy: 0, ice: 0 };
+				for (var i = 0; i < json.cards.length; i++) {
+					var card = cardSet[json.cards[i]];
+					if (!card) continue;
+					var sub = card.subTypes || [];
+					if (sub.indexOf('Icebreaker') !== -1) {
+						p.breakers++;
+						['Fracter', 'Decoder', 'Killer', 'AI'].forEach(function (k) { if (sub.indexOf(k) !== -1) p.kinds[k] = true; });
+					}
+					if (card.cardType === 'ice') p.ice++;
+					var info = CardInfo(json.cards[i]);
+					if (info && /\b(gain|take|place|load)\s+(\d+|X)\s*credits?\b/i.test(info.stripped_text || '')) p.economy++;
+				}
+				return p;
+			}
+			function RenderDeckStats(validDeck, totalCards, totalInfluence, totalAgendaPoints) {
+				var id = cardSet[json.identity];
+				var tag = $('#deck-tag');
+				$('#deck-count').text(totalCards);
+				if (!id) { $('#output').html(''); tag.attr('class', 'tag').html(''); return; }
+				var size = id.deckSize, inf = id.influenceLimit;
+				var rows = '';
+				rows += LedgerRow('Cards', totalCards + ' / ' + size, totalCards / size, 1, totalCards >= size ? 'ok' : '');
+				rows += LedgerRow('Influence', totalInfluence + ' / ' + inf, totalInfluence / inf, 1, totalInfluence > inf ? 'ember' : '');
+				var profile = DeckProfile();
+				var agendaMin = 0, agendaMax = 0;
+				if (deckPlayer == corp) {
+					agendaMin = 2 * Math.floor(Math.max(totalCards, size) / 5) + 2;
+					agendaMax = agendaMin + 1;
+					var agOk = totalAgendaPoints >= agendaMin && totalAgendaPoints <= agendaMax;
+					rows += LedgerRow('Agendas', totalAgendaPoints + ' / ' + agendaMin + '–' + agendaMax, totalAgendaPoints / agendaMax, agendaMin / agendaMax, agOk ? 'ok' : (totalAgendaPoints > agendaMax ? 'ember' : ''), 'points');
+					rows += LedgerRow('Ice', profile.ice, profile.ice / 30, 15 / 30, '', '');
+				} else {
+					var kinds = Object.keys(profile.kinds).length;
+					rows += LedgerRow('Icebreakers', profile.breakers, profile.breakers / 10, 6 / 10, '', kinds ? kinds + (kinds === 1 ? ' kind' : ' kinds') : 'none', kinds < 3 && profile.breakers ? 'ember' : '');
+					rows += LedgerRow('Economy', profile.economy, profile.economy / 20, 10 / 20, '', '');
+				}
+				$('#output').html('<div class="ledger">' + rows + '</div>');
+				// The tag names the one thing that most needs fixing.
+				var cls = 'ok', text = 'Ready to play';
+				if (!validDeck) { cls = 'ember'; text = 'Check the list'; }
+				else if (totalCards < size) { cls = 'warn'; text = (size - totalCards) + (size - totalCards === 1 ? ' card short' : ' cards short'); }
+				else if (totalInfluence > inf) { cls = 'ember'; text = 'Over influence'; }
+				else if (deckPlayer == corp && totalAgendaPoints < agendaMin) { cls = 'warn'; text = 'Agendas short'; }
+				else if (deckPlayer == corp && totalAgendaPoints > agendaMax) { cls = 'ember'; text = 'Too many agendas'; }
+				tag.attr('class', 'tag ' + cls).html('<i></i>' + text);
+				$('#launch').prop('disabled', !validDeck);
+			}
+			// Identity art, side · faction · minimum, name and first ability line.
+			function UpdateDeckHero() {
+				var id = cardSet[json.identity];
+				if (!id) return;
+				var parts = (id.title || '').split(':');
+				var isCorp = deckPlayer == corp;
+				var name = (isCorp && parts.length > 1 ? parts[1] : parts[0]).trim();
+				var tagline = isCorp ? '' : parts.slice(1).join(':').trim();
+				var info = CardInfo(json.identity);
+				var ability = info && info.stripped_text ? info.stripped_text.split(/(?<=\.)\s/)[0] : '';
+				var faction = (id.faction || 'Neutral').replace(' Consortium', '');
+				$('#hero-eyebrow').text((isCorp ? 'Corp' : 'Runner') + ' · ' + faction + ' · ' + id.deckSize + ' cards min').attr('class', 'eyebrow ' + (isCorp ? 'corp' : 'runner'));
+				$('#hero-name').text(name);
+				$('#hero-sub').text([tagline, ability].filter(Boolean).join(' · '));
+				$('#deck-title').text(json.name || name);
+			}
 
 			//function for testing and debugging
 			function TestGeneration(seed=0) {
@@ -2269,7 +2327,7 @@
 	</head>
 
 
-	<body onload="Init();">
+	<body class="deck-page" onload="Init();">
 		<!-- Loading Overlay - hidden when page is ready -->
 		<div id="loading-overlay">
 			<div class="loading-text">Loading<span class="loading-dots"></span></div>
@@ -2288,44 +2346,74 @@
 				}
 			})();
 		</script>
+		<div class="deck-bg" aria-hidden="true"><div class="field"></div><div class="atmo"></div><div class="noise"></div><div class="vignette"></div></div>
 		<div id="contentcontainer">
+			<header class="topnav">
+				<button id="exittomenu" class="ibtn" type="button" onclick="window.location.href='index.html';" aria-label="Main menu" style="--icon:var(--icon-chevl)"></button>
+				<h1 class="ttl" id="deck-title">Deck builder</h1>
+				<button id="deckmenu-btn" class="ibtn" type="button" onclick="OpenDeckSheet();" aria-label="Deck options" style="--icon:var(--icon-menu)"></button>
+			</header>
 			<div id="dataentry">
-				<header class="page-bar">
-					<button id="exittomenu" onclick="window.location.href='index.html';" class="button" type="button">Menu</button>
-					<h1 class="page-title">Deck builder</h1>
-				</header>
-				<div class="leftrow toprow identity-panel">
-					<select id="identityselect" aria-label="Identity"></select>
+				<section class="dhero" id="deck-hero">
+					<img id="identity" src="" alt="">
+					<div class="txt">
+						<span class="eyebrow" id="hero-eyebrow"></span>
+						<div class="nm"><span id="hero-name"></span><i class="glyph s" style="--icon:var(--icon-chevd)"></i></div>
+						<div class="sub" id="hero-sub"></div>
+					</div>
+					<select id="identityselect" class="hero-select" aria-label="Identity"></select>
+				</section>
+				<section class="panel stats blur strong">
+					<div class="ticks"></div>
+					<div class="hd"><span class="label lg strong">Deck</span><span class="tag" id="deck-tag"></span></div>
+					<div id="output"></div>
+					<button id="launch" class="btn primary block" type="button" onclick="window.location.href=$(this).prop('href');"><i class="glyph l" style="--icon:var(--icon-run)"></i><span>Play deck</span></button>
+				</section>
+				<div class="btnrow textrow">
+					<button id="opponent" class="btn text" type="button" onclick="window.location.href=$(this).prop('href');" title="Make this deck the opponent and build the other side">Opponent</button>
+					<button id="randomdeck" class="btn text" type="button" onclick="GenerateRandomDeck();">Random</button>
+					<button id="cleardeck" class="btn text" type="button" onclick="ClearDeck();">Clear</button>
+					<button id="importdeckfromNRDB" class="btn text" type="button">Import</button>
+				</div>
+				<div class="rule strong sect"><span class="label lg strong">Cards · <span id="deck-count">0</span></span></div>
+				<div class="seg fade" id="type-seg" role="tablist" aria-label="Card type"></div>
+			</div>
+			<div id="cardcontainer" class="ggrid">
+			</div>
+		</div>
+		<div class="deck-scrim" id="deck-scrim" onclick="CloseDeckSheet();"></div>
+		<div class="sheet tall panel sheetfill deck-sheet" id="deck-sheet" role="dialog" aria-labelledby="deck-sheet-title" style="display:none;">
+			<div class="handle"></div>
+			<h2 class="sheet-title" id="deck-sheet-title">Deck</h2>
+			<div class="sheet-body">
+				<div class="sheet-group">
+					<label class="label" for="preconselect">Precon deck</label>
 					<select id="preconselect" aria-label="Precon deck">
 						<option value="-1">Load precon deck</option>
 					</select>
-					<img id="identity" src="images/glow_outline.png" alt="Identity">
-					<div class="rightpart">
-						<div id="output">
-						</div>
-						<div id="opponentid"></div>
-					</div>
 				</div>
-				<div class="leftrow buttons">
-					<button id="launch" class="button button-red" onclick="window.location.href=$(this).prop('href');">Play deck</button>
-					<button id="opponent" class="button" onclick="window.location.href=$(this).prop('href');">Set as opponent</button>
-					<button id="randomdeck" onclick="GenerateRandomDeck();" class="button">Random deck</button>
-					<button id="cleardeck" onclick="ClearDeck();" class="button">Clear deck</button>
-					<button id="sortdeck" onclick="CycleSort();" class="button"><small>Sort</small>ID</button>
-					<button id="filterdeck" onclick="CycleFilter();" class="button"><small>Filter</small>All cards</button>
-					<button id="togglecards" onclick="ToggleOtherCards();" class="button">Hide unselected</button>
+				<div class="sheet-group">
+					<span class="label">Sort</span>
+					<div class="seg" id="sort-seg"></div>
 				</div>
-				<div class="leftrow toprow deck-panel">
-					<div class="deck-heading">Current deck</div>
+				<div class="sheet-group">
+					<span class="label">Card set</span>
+					<div class="seg fade" id="set-seg"></div>
+				</div>
+				<div class="sheet-group">
+					<button id="togglecards" class="btn ghost sm" type="button" onclick="ToggleOtherCards();">Hide unselected</button>
+				</div>
+				<div class="sheet-group" id="opponentid"></div>
+				<div class="sheet-group deck-panel">
+					<label class="label" for="deck">Deck list</label>
 					<textarea id="deck" spellcheck="false" cols="30" aria-label="Current deck"></textarea>
-					<div class="deck-actions">
-						<button id="savedeck" class="button" type="button">Save deck</button>
-						<button id="loaddeck" class="button" type="button" style="display:none;">Load deck</button>
-						<button id="importdeckfromNRDB" class="button" type="button">Import from NRDB</button>
-					</div>
+					<div id="deck-problems"></div>
 				</div>
 			</div>
-			<div id="cardcontainer">
+			<div class="foot">
+				<button class="btn ghost" type="button" onclick="CloseDeckSheet();">Close</button>
+				<button id="loaddeck" class="btn ghost" type="button" style="display:none;">Load</button>
+				<button id="savedeck" class="btn ghost accentline" type="button">Save</button>
 			</div>
 		</div>
 		<!-- Lightbox container for enlarged card view -->

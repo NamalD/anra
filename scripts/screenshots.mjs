@@ -89,7 +89,7 @@ const SCENES = [
   ["deckbuilder", async (p) => { await p.goto(base + "decklauncher.html?p=r", { waitUntil: "networkidle" }); await sleep(2000); await shot(p, "deckbuilder"); }],
   ["deckbuilder-land", async (p) => { await p.goto(base + "decklauncher.html?p=r", { waitUntil: "networkidle" }); await sleep(2000); await shot(p, "deckbuilder-land"); }, true],
   ["deckbuilder-lightbox", async (p) => { await p.goto(base + "decklauncher.html?p=c", { waitUntil: "networkidle" }); await sleep(2000); await p.locator("#cardcontainer .card-item .card-image").first().click(); await sleep(700); await shot(p, "deckbuilder-lightbox"); }],
-  ["deckbuilder-save", async (p) => { await p.goto(base + "decklauncher.html?p=r", { waitUntil: "networkidle" }); await sleep(1500); await p.locator("#savedeck").click(); await sleep(400); await shot(p, "deckbuilder-save"); }],
+  ["deckbuilder-save", async (p) => { await p.goto(base + "decklauncher.html?p=r", { waitUntil: "networkidle" }); await sleep(1500); await p.locator("#deckmenu-btn").click(); await sleep(300); await p.locator("#savedeck").click(); await sleep(400); await shot(p, "deckbuilder-save"); }],
   ["gauntlet-welcome", async (p) => { await openGauntlet(p); await shot(p, "gauntlet-welcome"); }],
   ["gauntlet", async (p) => { await openGauntlet(p); await dismissModal(p); await shot(p, "gauntlet"); }],
   ["gauntlet-land", async (p) => { await openGauntlet(p); await dismissModal(p); await shot(p, "gauntlet-land"); }, true],
