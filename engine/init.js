@@ -1067,10 +1067,10 @@ function Render() {
     var h = window.innerHeight;
     cardRenderer.app.view.style.width = w + "px";
     cardRenderer.app.view.style.height = h + "px";
-    cardRenderer.app.stage.pivot.x = w * 0.5;
-    cardRenderer.app.stage.pivot.y = h * 0.5;
-    cardRenderer.app.stage.x = w * 0.5;
-    cardRenderer.app.stage.y = h * 0.5;
+    cardRenderer.world.pivot.x = w * 0.5;
+    cardRenderer.world.pivot.y = h * 0.5;
+    cardRenderer.world.x = w * 0.5;
+    cardRenderer.world.y = h * 0.5;
     //zoom the field out if there is too much on it
     fieldZoom = 1.0;
     var interfaceScale = 1.0;
@@ -1097,8 +1097,8 @@ function Render() {
     cardRenderer.app.renderer.resize(w, h);
     //correct stage positioning after zoom
     if (viewingPlayer == corp) {
-      cardRenderer.app.stage.x += w - oldW;
-      cardRenderer.app.stage.y += h - oldH;
+      cardRenderer.world.x += w - oldW;
+      cardRenderer.world.y += h - oldH;
     }
     w -= arbitraryHistorySpacer; //leave space for history sidebar
     if (viewingPlayer == corp) {
@@ -1357,10 +1357,10 @@ function Render() {
     }
   
     //put server labels and tutorial text on top (but under hand, resolving cards, viewing grid and gui)
-    cardRenderer.app.stage.addChild(cardRenderer.serverText);
+    cardRenderer.layers.cards.addChild(cardRenderer.serverText);
     // Only add tutorialText to stage if t=1 parameter is present
     if (URIParameter("t") === "1") {
-      cardRenderer.app.stage.addChild(cardRenderer.tutorialText);
+      cardRenderer.layers.cards.addChild(cardRenderer.tutorialText);
     }
   
     //runner resolving cards and hand

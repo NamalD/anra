@@ -139,10 +139,10 @@ function ApplyPortraitLayout(L) {
   cardRenderer.app.view.style.width = cssW + "px";
   cardRenderer.app.view.style.height = cssH + "px";
   cardRenderer.app.renderer.resize(w, h);
-  cardRenderer.app.stage.pivot.x = w * 0.5;
-  cardRenderer.app.stage.pivot.y = h * 0.5;
-  cardRenderer.app.stage.x = w * 0.5;
-  cardRenderer.app.stage.y = h * 0.5;
+  cardRenderer.world.pivot.x = w * 0.5;
+  cardRenderer.world.pivot.y = h * 0.5;
+  cardRenderer.world.x = w * 0.5;
+  cardRenderer.world.y = h * 0.5;
 
   var left = resLeft * fieldZoom;
   var right = w - resRight * fieldZoom;
@@ -234,12 +234,12 @@ function ApplyPortraitLayout(L) {
 
   //server labels and tutorial text above the field but under hands and resolving cards
   cardRenderer.serverText.rotation = corpView ? Math.PI : 0;
-  cardRenderer.app.stage.addChild(cardRenderer.serverText);
+  cardRenderer.layers.cards.addChild(cardRenderer.serverText);
   cardRenderer.tutorialText.x = left + 15;
   cardRenderer.tutorialText.y = 0.5 * (corpBottom + rigBottom);
   cardRenderer.tutorialText.rotation = corpView ? Math.PI : 0;
   if (corpView) cardRenderer.tutorialText.x = right - 15;
-  if (URIParameter("t") === "1") cardRenderer.app.stage.addChild(cardRenderer.tutorialText);
+  if (URIParameter("t") === "1") cardRenderer.layers.cards.addChild(cardRenderer.tutorialText);
 
   //resolving cards in the open space between the two sides
   var middleY = 0.5 * (corpBottom + rigBottom);

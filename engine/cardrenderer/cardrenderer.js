@@ -102,9 +102,21 @@ var CardRenderer = {
       if (typeof anchorY !== "undefined")
         yOffset -= this.height * anchorY + this.extents.t;
 
+      //re-adding moves each card to the top of its layer, so the cascade's
+      //order is the draw order: glow under its card, hosted cards over the host.
+      //A zoomed card stays in ui; its dummy takes its slot in the cascade, so
+      //it unzooms back into the right place.
+      var place = function (sprite, glow) {
+        var renderer = sprite.card;
+        var layer = app.layers.cards;
+        if (renderer && renderer.zoomed) {
+          if (renderer.dummy.parent) layer.addChild(renderer.dummy);
+          layer = app.layers.ui;
+        }
+        if (glow) layer.addChild(glow);
+        layer.addChild(sprite);
+      };
       for (var i = 0; i < this.cards.length; i++) {
-        app.stage.removeChild(this.cards[i].sprite);
-        app.stage.removeChild(this.cards[i].glowSprite);
         this.cards[i].destinationPosition.x = xOffset;
         var extraOffset = 0;
         if (!this.cards[i].faceUp) extraOffset = faceDownOffset;
@@ -124,17 +136,16 @@ var CardRenderer = {
             xOffset = storedXOffset + setAsideTotalXOffset - (setAsideX*j);
 			yOffset = storedYOffset + setAsideTotalYOffset - (setAsideY*j);
 			
-            app.stage.removeChild(card.setAsideCards[j].renderer.sprite);
+            var setAsideSprite = card.setAsideCards[j].renderer.sprite;
             card.setAsideCards[j].renderer.destinationPosition.x = xOffset;
             card.setAsideCards[j].renderer.destinationPosition.y = yOffset;
-            app.stage.addChild(card.setAsideCards[j].renderer.sprite);
+            place(setAsideSprite);
           }
 		  
 		  xOffset = storedXOffset;
 		  yOffset = storedYOffset;
         }
-        app.stage.addChild(this.cards[i].glowSprite); //glow immediately under this card
-        app.stage.addChild(this.cards[i].sprite);
+        place(this.cards[i].sprite, this.cards[i].glowSprite); //glow immediately under this card
         //also include hostedCards
         if (typeof card.hostedCards !== "undefined") {
 		  var storedXOffset = xOffset;
@@ -147,10 +158,10 @@ var CardRenderer = {
               xOffset += hostingX;
               yOffset -= hostingX;
             }
-            app.stage.removeChild(card.hostedCards[j].renderer.sprite);
+            var hostedSprite = card.hostedCards[j].renderer.sprite;
             card.hostedCards[j].renderer.destinationPosition.x = xOffset;
             card.hostedCards[j].renderer.destinationPosition.y = yOffset;
-            app.stage.addChild(card.hostedCards[j].renderer.sprite);
+            place(hostedSprite);
           }
 		  xOffset = storedXOffset;
 		  //yOffset = storedYOffset;
@@ -187,7 +198,7 @@ var CardRenderer = {
       // Each kind of counter has its own colour; the number is drawn on top in white
       this.sprite.tint = BoardPalette.CounterTint(key);
       this.sprite.renderer = this;
-      this.app.stage.addChild(this.sprite); //add sprite to the stage container (so it renders)
+      this.app.layers.ui.addChild(this.sprite); //counters draw over the cards
       //include a particle container for effects
       this.particleContainer = cardRenderer.CreateParticleContainer();
       this.sprite.addChild(this.particleContainer);
@@ -199,7 +210,7 @@ var CardRenderer = {
 
       this.richText = new PIXI.Text(this.address[this.key], style);
       this.richText.anchor.set(0.5, 0.5);
-      this.app.stage.addChild(this.richText);
+      this.app.layers.ui.addChild(this.richText);
 
       //set scale (baseScale is kept so a change can briefly pop the number)
       this.baseScale = scale;
@@ -227,7 +238,7 @@ var CardRenderer = {
 
       //add a glow (even if not used right away - might be used later)
       this.glowSprite = new PIXI.Sprite(cardRenderer.counterGlow);
-      this.app.stage.addChild(this.glowSprite); //add sprite to the stage container (so it renders)
+      this.app.layers.zones.addChild(this.glowSprite); //under the cards, as it always drew
       //set scale and anchor
       this.glowSprite.scale.x = this.glowSprite.scale.y = 0.5;
       this.glowSprite.anchor.set(0.5, 0.5);
@@ -357,7 +368,7 @@ var CardRenderer = {
       //sprite (main image)
       this.sprite = new PIXI.Sprite(this.backTexture);
       this.sprite.card = this;
-      this.app.stage.addChild(this.sprite); //add sprite to the stage container (so it renders)
+      this.app.layers.cards.addChild(this.sprite);
       this.sprite.scale.x = this.sprite.scale.y = 0.5;
       this.sprite.anchor.set(0.5, 0.5);
       this.sprite.interactive = true; //for hover and click
@@ -629,7 +640,7 @@ var CardRenderer = {
       }
       this.glowSprite = new PIXI.Sprite(this.glowTextures.zoomed);
       this.sprite.glow = this.glowSprite; //for reference in interactive callbacks
-      this.app.stage.addChild(this.glowSprite); //add sprite to the stage container (so it renders)
+      this.app.layers.cards.addChild(this.glowSprite);
       this.glowSprite.scale.x = this.glowSprite.scale.y = 0.5;
       this.glowSprite.anchor.set(0.5, 0.5);
       this.glowSprite.visible = false;
@@ -1050,7 +1061,7 @@ var CardRenderer = {
             this.sprite.interactive = false;
             //the previous implementation of mouse position didn't support touch
             //var mousePosition = this.app.renderer.plugins.interaction.mouse.global;
-            var mousePosition = this.app.stage.toGlobal(
+            var mousePosition = this.app.world.toGlobal(
               cardRenderer.MousePosition()
             );
             var isHit =
@@ -1402,19 +1413,15 @@ var CardRenderer = {
         this.card === GetMostRelevantIce()
       ) {
         //stay zoomed
-        this.glowSprite.parent.addChild(this.glowSprite);
-        this.sprite.parent.addChild(this.sprite); //keep it on top!
+        this.app.layers.ui.addChild(this.glowSprite);
+        this.app.layers.ui.addChild(this.sprite); //keep it on top!
       } else if (this.zoomed === true) {
-        //unzoom
-        this.sprite.parent.setChildIndex(
-          this.sprite,
-          this.sprite.originalIndex
-        );
-        this.glowSprite.parent.setChildIndex(
-          this.glowSprite,
-          this.glowSprite.originalIndex
-        );
-        this.dummy.parent.removeChild(this.dummy);
+        //unzoom: back into the cards layer where the dummy kept its place
+        var cards = this.app.layers.cards;
+        var slot = this.dummy.parent === cards ? cards.getChildIndex(this.dummy) : cards.children.length;
+        if (this.dummy.parent) this.dummy.parent.removeChild(this.dummy);
+        cards.addChildAt(this.glowSprite, Math.min(slot, cards.children.length));
+        cards.addChildAt(this.sprite, cards.getChildIndex(this.glowSprite) + 1);
         this.zoomed = false;
         //some properties need to immediately change back when zooming out (rather than animating)
         if (this == pixi_holdCard && pixi_holdZoom) {
@@ -1434,16 +1441,11 @@ var CardRenderer = {
         this.storedPosition.y = this.sprite.y;
         this.storedRotation = this.sprite.rotation;
 
-        this.sprite.originalIndex = this.sprite.parent.getChildIndex(
-          this.sprite
-        );
-        this.glowSprite.originalIndex = this.glowSprite.parent.getChildIndex(
-          this.glowSprite
-        );
-        this.sprite.parent.addChild(this.dummy); //make sure the dummy is in the stage
-        this.dummy.parent.setChildIndex(this.dummy, this.sprite.originalIndex); //put the dummy where the card was
-        this.glowSprite.parent.addChild(this.glowSprite);
-        this.sprite.parent.addChild(this.sprite); //because the card is going on top!
+        //the dummy holds the card's place (and hit area) in the cards layer
+        var home = this.sprite.parent;
+        home.addChildAt(this.dummy, home.getChildIndex(this.sprite));
+        this.app.layers.ui.addChild(this.glowSprite);
+        this.app.layers.ui.addChild(this.sprite); //over the counters while zoomed
         this.zoomed = true;
         if (this.canView) this.flipProgress = 1.0;
       }
@@ -1592,7 +1594,27 @@ var CardRenderer = {
       var w = window.innerWidth;
       var h = window.innerHeight;
       this.app = new PIXI.Application(w, h, { transparent: true });
-      var container = this.app.stage;
+      //Everything on the board lives in `world`, which carries the field's
+      //pivot and the corp view's half turn (ChangeSide). Its fixed layers set
+      //the draw order, bottom to top:
+      //  bg     backdrop art
+      //  zones  server and run indicators, pile counts, counter glows
+      //  cards  every card (Cascade.Apply orders them), server labels
+      //  fx     effects over the cards; chosen-server markers
+      //  ui     counters, then any zoomed card
+      //The app carries them too, since cards and counters only get the app.
+      this.world = new PIXI.Container();
+      this.app.stage.addChild(this.world);
+      this.layers = {};
+      ["bg", "zones", "cards", "fx", "ui"].forEach(function (name) {
+        var layer = new PIXI.Container();
+        layer.name = name;
+        this.layers[name] = layer;
+        this.world.addChild(layer);
+      }, this);
+      this.app.world = this.world;
+      this.app.layers = this.layers;
+      var container = this.world;
       container.pivot.x = w / 2;
       container.pivot.y = h / 2;
       container.x = w / 2;
@@ -1661,7 +1683,7 @@ var CardRenderer = {
       this.iceGlow.scale.x = this.iceGlow.scale.y = 0.5;
       this.iceGlow.anchor.set(0.5, 0.5);
       this.iceGlow.visible = false;
-      this.app.stage.addChild(this.iceGlow); //add sprite to the stage container (so it renders)
+      this.layers.zones.addChild(this.iceGlow);
       this.UpdateGlow = function (card, glow, x = null, y = null) {
         //card is a CardRenderer.Card
         this.iceGlow.rotation = 0;
@@ -1711,12 +1733,12 @@ var CardRenderer = {
       this.archivesIndicator.scale.x = this.archivesIndicator.scale.y = 0.5;
       this.archivesIndicator.anchor.set(0.5, 0.5);
       this.archivesIndicator.visible = false;
-      this.app.stage.addChild(this.archivesIndicator); //add sprite to the stage container (so it renders)
+      this.layers.zones.addChild(this.archivesIndicator);
       this.newRemoteIndicator = new PIXI.Sprite(indicatorsTexture);
       this.newRemoteIndicator.scale.x = this.newRemoteIndicator.scale.y = 0.5;
       this.newRemoteIndicator.anchor.set(0.5, 0.5);
       this.newRemoteIndicator.visible = false;
-      this.app.stage.addChild(this.newRemoteIndicator); //add sprite to the stage container (so it renders)
+      this.layers.zones.addChild(this.newRemoteIndicator);
 
       var serverSelectorTexture = PIXI.Texture.fromImage("images/particle.png");
       this.serverSelector = new PIXI.Sprite(serverSelectorTexture);
@@ -1724,9 +1746,9 @@ var CardRenderer = {
       this.serverSelector.scale.y = 10; //will be changed realtime to match server heights
       this.serverSelector.anchor.set(0.5, 0.5);
       this.serverSelector.visible = false;
-      this.app.stage.addChild(this.serverSelector); //add sprite to the stage container (so it renders)
+      this.layers.zones.addChild(this.serverSelector);
       this.serverText = new PIXI.Text(0, this.counterStyle);
-      this.app.stage.addChild(this.serverText);
+      this.layers.cards.addChild(this.serverText);
       this.serverText.anchor.set(0.5, 0.5);
       this.serverText.scale.x = this.serverText.scale.y = 0.5;
 
@@ -1960,7 +1982,7 @@ var CardRenderer = {
 	    }
 		
 		//update counter rotations each frame (but not text, the true here skips that)
-		this.UpdateCounters(true); //doing this every frame might cost us a millisecond or so, that's worth it
+		this.UpdateCounters(true);
 		
 		//update auto-continue timer (and proc, if appropriate)
 		if ($('#timerbar').is(":visible")) {
@@ -1991,7 +2013,7 @@ var CardRenderer = {
         alpha: true,
       });
       this.interfacer.currentBreakerIdx = -1;
-      this.app.stage.addChild(this.interfacer);
+      this.layers.zones.addChild(this.interfacer);
       this.interfacer.x = 0;
       this.interfacer.y = 0;
       this.app.ticker.add(function (delta) {
@@ -2076,10 +2098,10 @@ var CardRenderer = {
       //pile size texts
       this.pileRnDText = new PIXI.Text("", this.counterStyle);
       this.pileRnDText.scale.x = this.pileRnDText.scale.y = 0.3;
-      this.app.stage.addChild(this.pileRnDText); //add sprite to the stage container (so it renders)
+      this.layers.zones.addChild(this.pileRnDText);
       this.pileStackText = new PIXI.Text("", this.counterStyle);
       this.pileStackText.scale.x = this.pileStackText.scale.y = 0.3;
-      this.app.stage.addChild(this.pileStackText); //add sprite to the stage container (so it renders)
+      this.layers.zones.addChild(this.pileStackText);
 
       //global click callbacks
       this.closingView = false;
@@ -2088,14 +2110,14 @@ var CardRenderer = {
       this.app.renderer.plugins.interaction.on("pointerdown", function (event) {
         this.globalMouseIsDown = true;
         pixi_mousePosition = event.data.getLocalPosition(
-          cardRenderer.app.stage
+          cardRenderer.world
         );
         if (viewingPile !== null) this.closingView = true;
       });
       this.app.renderer.plugins.interaction.on("pointerup", function (event) {
         this.globalMouseIsDown = false;
         pixi_mousePosition = event.data.getLocalPosition(
-          cardRenderer.app.stage
+          cardRenderer.world
         );
         //close any viewing pile and restore any viewing grid
         if (this.closingView) {
@@ -2126,7 +2148,7 @@ var CardRenderer = {
     }
 
     ChangeSide() {
-      this.app.stage.rotation += Math.PI;
+      this.world.rotation += Math.PI;
     }
 
     /**
@@ -2180,15 +2202,22 @@ var CardRenderer = {
 
     UpdateCounters(skipUpdate=false) {
       for (var i = 0; i < this.counters.length; i++) {
-		if (this.counters[i].sprite.parent) {
-			var unrotation = this.app.stage.rotation;
-			if (this.counters[i].sprite.parent != this.app.stage)
-			  unrotation += this.counters[i].sprite.parent.rotation;
+		var parent = this.counters[i].sprite.parent;
+		if (parent) {
+			//keep the number upright whichever way the board (and card) faces
+			var unrotation = this.world.rotation;
+			if (parent != this.layers.ui) unrotation += parent.rotation;
 			this.counters[i].sprite.rotation = -unrotation;
 			this.counters[i].richText.rotation = -unrotation;
-			if (!skipUpdate) this.counters[i].Update();
-			this.counters[i].sprite.parent.addChild(this.counters[i].sprite);
-			this.counters[i].richText.parent.addChild(this.counters[i].richText);
+			if (!skipUpdate) {
+				this.counters[i].Update();
+				//a counter on a card stays over what the card gains later
+				//(subroutine choices, chosen markers); ui counters need no raise
+				if (parent != this.layers.ui) {
+					parent.addChild(this.counters[i].sprite);
+					this.counters[i].richText.parent.addChild(this.counters[i].richText);
+				}
+			}
 		}
 		else {
 			//sprite parent has been destroyed, clean up
@@ -2197,15 +2226,6 @@ var CardRenderer = {
 			this.counters.splice(i,1);
 			i--;
 		}
-      }
-      //counters were just raised to the top, so put any zoomed card back above them
-      var zoomedSprites = this.app.stage.children.filter(function (child) {
-        return child.card && child.card.zoomed;
-      });
-      for (var i = 0; i < zoomedSprites.length; i++) {
-        var zoomedCard = zoomedSprites[i].card;
-        if (zoomedCard.glowSprite.parent) zoomedCard.glowSprite.parent.addChild(zoomedCard.glowSprite);
-        zoomedSprites[i].parent.addChild(zoomedSprites[i]);
       }
     }
 
@@ -2291,7 +2311,7 @@ var CardRenderer = {
 						}
 					}
 					if (serverExists) {
-						this.app.stage.addChild(src.renderer.chosenSprite);
+						this.layers.fx.addChild(src.renderer.chosenSprite);
 						src.renderer.chosenSprite.x = src.chosenServer.xEnd - 100;
 						src.renderer.chosenSprite.y = src.chosenServer.yCards + 190;
 					} else {

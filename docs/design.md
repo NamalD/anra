@@ -78,6 +78,10 @@ This is the final `:root` for `engine/style.css`. It replaces the current block 
 body.run-active{--accent:var(--ember);--accent-strong:var(--ember-strong);--accent-soft:var(--ember-soft);--accent-line:var(--ember-line);--accent-glow:var(--ember-glow);--primary:var(--ember);--primary-press:#f4826a;--on-primary:#1a0806}
 ```
 
+### Board layers (PixiJS)
+
+Everything on the board is a child of `cardRenderer.world`, which carries the field pivot and the corp view's half turn. Its fixed layers, `cardRenderer.layers`, set the draw order from the bottom: `bg` (backdrop art), `zones` (server and run indicators, pile counts, counter glows), `cards` (every card in cascade order, glow under its card, hosted cards over the host; server labels), `fx` (effects that play over the cards; chosen-server markers), `ui` (counters, then a zoomed card). New board art goes in the layer it belongs to rather than straight on `app.stage`, so it keeps its place when `Render()` re-orders the cards.
+
 ### BoardPalette (PixiJS)
 
 `BoardPalette` (cardrenderer.js:8-33) is rebuilt from the CSS tokens at startup and re-read when `body.run-active` is toggled (mechanics.js:25 on run start, phase.js:1683 on run end), so the canvas follows the ember swap. Hex equivalents, used when a value must be a number before CSS is readable:
