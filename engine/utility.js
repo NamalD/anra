@@ -495,14 +495,13 @@ function ReproductionCode(full=false) {
 }
 
 //Helper for rendering auto-continue button
+//the dock draws the on/off state as a diamond (hud.js, .autocontinue.on)
 function AutoContinueButtonStr() {
-	var boxChar = "☑";
-	if (!autoContinue) boxChar = "☐";
-	return "Auto skip "+boxChar;
+	return "Auto skip";
 }
 function AutoContinueButtonHTML(showEvenIfOff=false) {
 	if ( (!autoContinue && !showEvenIfOff) || (runner.AI && corp.AI) || (specifiedMentor != "") ) return "";
-	return '<button style="font-size:80%; position:fixed; left:100%; top:-6px; height:67px;" id="autocontinue" title="Automatically continue" class="button autocontinue" onclick="autoContinue = !autoContinue; autoContinueTimer=0.0; $(\'#autocontinue\').html(AutoContinueButtonStr());">'+AutoContinueButtonStr()+'</button>';
+	return '<button style="font-size:80%; position:fixed; left:100%; top:-6px; height:67px;" id="autocontinue" title="Automatically continue" class="button autocontinue" onclick="autoContinue = !autoContinue; autoContinueTimer=0.0; $(\'#autocontinue\').toggleClass(\'on\', autoContinue);">'+AutoContinueButtonStr()+'</button>';
 }
 
 // Function to download capturedlog to a file
@@ -1434,18 +1433,15 @@ function ShowGauntletLostModal(gauntletState) {
  * @param {Player} player whose turn is starting
  */
 function AnnounceTurn(player) {
-  var mine = player == viewingPlayer;
-  var banner = document.getElementById("turn-banner");
-  if (!banner) {
-    banner = document.createElement("div");
-    banner.id = "turn-banner";
-    document.body.appendChild(banner);
+  //design.md motion table, turn start: the status strip's phase line crossfades (Hud.Update) and a parchment line
+  //sweeps the dock top; nothing covers the board
+  var dock = document.getElementById("dock");
+  if (dock) {
+    dock.classList.remove("turn-sweep");
+    void dock.offsetWidth; //restart the animation
+    dock.classList.add("turn-sweep");
   }
-  banner.textContent = mine ? "Your turn" : (player == corp ? "Corp's turn" : "Runner's turn");
-  banner.className = mine ? "mine" : "";
-  void banner.offsetWidth; //restart the animation
-  banner.classList.add("show");
-  if (mine) PlayFeedback("confirm");
+  if (player == viewingPlayer) PlayFeedback("confirm");
 }
 
 /**
@@ -1821,6 +1817,7 @@ function PlayerWin(player, msgstr) {
   
   ChangePhase(winPhase);
   Render();
+  Hud.ShowResults(winner, msgstr);
   SetHistoryThumbnail("", "Game Over");
   $("#history").children().first().css({ opacity: "1" });
   Log(msgstr);

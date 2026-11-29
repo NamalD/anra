@@ -67,16 +67,12 @@ var PortraitSpec = {
   hand: { w: 104, h: 145, room: 155, lower: 16, maxStep: 56, spread: 300, maxTilt: 5, totalTilt: 24 },
 };
 
-//The HUD is drawn at its natural size (mobile.css sizes it), so measure it to keep cards clear of it. CSS px.
+//The status strip and dock (hud.js, style.css) keep cards clear of the screen edges. CSS px.
 function MeasureHud() {
-  $("#footer, #header, #menubar, #history-wrapper, .historycontents").css("transform", "none");
-  $("#history-wrapper").css({ width: "", top: "" });
-  $("#history").css("width", "");
-  $(".historyentry").css({ height: "", width: "" });
   return {
-    top: Math.max($("#menubar").outerHeight() || 0, $("#header").outerHeight() || 0),
-    bottom: $("#footer").outerHeight() || 0,
-    side: $("#history-wrapper").is(":visible") ? $("#history-wrapper").outerWidth() || 0 : 0,
+    top: $("#status").outerHeight() || 0,
+    bottom: $("#dock").outerHeight() || 0,
+    side: 0,
   };
 }
 
@@ -365,9 +361,8 @@ function ApplyPortraitLayout() {
   if (corpView) cardRenderer.newRemoteIndicator.y = corp.newRemoteSlot.yCentre;
   cardRenderer.serverSelector.scale.y = corp.archives.selectorScaleY;
 
-  //DIVIDER (shortened on the right while the corp's pool counters sit on it)
-  var poolRoom = 125;
-  Board.Divider(BX(S.margin), BX(S.width - S.margin - poolRoom), BY(dividerY));
+  //DIVIDER
+  Board.Divider(BX(S.margin), BX(S.width - S.margin), BY(dividerY));
 
   //RUNNER ZONE
   var rx = R.rigX;
@@ -453,17 +448,9 @@ function ApplyPortraitLayout() {
   //runner and from the top for the corp, in field units)
   pixi_playY = h - fy(handTop - 12);
 
-  //pool counters until the status strip carries them: corp's along the right of the divider, runner's beside the
-  //grip label
-  var corpPoolX = fx(S.width - S.margin);
-  var corpPoolY = fy(dividerY);
-  var runnerPoolX = fx(150);
-  var runnerPoolY = fy(handLabelY + 6);
   return {
     w: w,
     h: h,
-    corpCounters: corpView ? { right: w - fx(S.width - S.margin - poolRoom), y: h - corpPoolY } : { right: corpPoolX, y: corpPoolY },
-    runnerCounters: corpView ? { left: w - runnerPoolX - 0, y: h - fy(runnerTop + 8) } : { left: runnerPoolX, y: runnerPoolY },
     attackedServerGlow: attackedServerGlow,
   };
 }
@@ -692,12 +679,9 @@ function ApplyLandscapeLayout() {
 
   pixi_playY = h - fy(handTop - 12);
 
-  //pool counters until the status strip carries them: under the grip label, the corp's at the bottom right
   return {
     w: w,
     h: h,
-    corpCounters: corpView ? { right: w - fx(S.width - S.margin - 130), y: h - fy(handTop + 30) } : { right: fx(S.width - S.margin), y: fy(handTop + 30) },
-    runnerCounters: corpView ? { left: w - fx(S.margin + 130), y: h - fy(handTop + 30) } : { left: fx(S.margin + 10), y: fy(handTop + 30) },
     attackedServerGlow: attackedServerGlow,
   };
 }

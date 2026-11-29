@@ -1,0 +1,227 @@
+//HUD (docs/design.md §6 HUD): the status strip across the top and the dock along the bottom.
+//
+//The status strip (#status) shows both sides: identity portrait with its faction stripe, name, credits and click pips,
+//with the side whose turn it isn't at .62; the centre carries the agenda score and the phase line, and opens the log.
+//Tags, bad publicity, core damage and an over-full hand appear as chips only when they matter. Credits and tags are
+//controls as well as readouts: tapping your credits takes the click-for-a-credit action and tapping tags removes one,
+//where the board's pool counters used to do it.
+//
+//The dock (#dock) holds the prompt row (#header, which phase.js fills with the phase or instruction, plus the
+//auto-continue toggle) and the action row (#menubar's menu button, then #footer's buttons, which command.js writes).
+//A MutationObserver styles whatever lands in #footer: one primary (Continue, else the first button that isn't Cancel
+//or Jack out), the rest ghosts, Jack out as danger, and moves the auto-continue toggle and timer into the dock frame.
+//It never reorders #footer's buttons (that would retrigger it); CSS puts the primary first.
+var Hud = {
+  built: false,
+  last: {},
+
+  Build: function () {
+    if (this.built) return;
+    this.built = true;
+    var side = function (who) {
+      return (
+        '<div class="side ' + who + (who === "runner" ? " r" : "") + '">' +
+        '<div class="port"><img alt=""><i></i></div>' +
+        '<div class="stats"><div class="nm"></div><div class="res"></div></div>' +
+        "</div>"
+      );
+    };
+    $("#status").html(
+      side("corp") +
+        '<button class="centre" aria-label="Game log" onclick="Hud.ToggleLog();">' +
+        '<span class="score"><span class="cp"></span><i class="glyph" style="--icon:var(--icon-agenda)"></i><span class="rp"></span></span>' +
+        '<span class="phase"></span></button>' +
+        side("runner")
+    );
+    var self = this;
+    $("#status").on("click", ".res .c.tap", function () {
+      if (GetAvailability(viewingPlayer == corp ? countersUI.credits.corp : countersUI.credits.runner) > 0) ExecuteChosen("gain");
+    });
+    $("#status").on("click", ".chip.tag.tap", function () {
+      if (GetAvailability(countersUI.tag.runner) > 0) ExecuteChosen("remove");
+    });
+    this.footerObserver = new MutationObserver(function () {
+      self.DressFooter();
+    });
+    this.footerObserver.observe(document.getElementById("footer"), { childList: true });
+    this.DressFooter();
+  },
+
+  //one side's resources, in reading order for its end of the strip
+  SideHtml: function (player) {
+    var isCorp = player == corp;
+    var id = player.identityCard;
+    var hide = runner.identityCard || {};
+    var parts = [];
+    var mine = player == viewingPlayer;
+    var canGain = mine && GetAvailability(isCorp ? countersUI.credits.corp : countersUI.credits.runner) > 0;
+    if (!hide.hideCredits)
+      parts.push(
+        '<span class="c' + (canGain ? " tap" : "") + '"><i class="glyph" style="--icon:var(--icon-credit)"></i>' + player.creditPool + "</span>"
+      );
+    if (!hide.hideClicks) {
+      var base = isCorp ? 3 : 4;
+      var clicks = player.clickTracker || 0;
+      var pips = "";
+      if (playerTurn == player) for (var i = 0; i < Math.max(base, clicks); i++) pips += i < clicks ? "<i></i>" : '<i class="off"></i>';
+      parts.push('<span class="k"><span class="pips sm">' + pips + "</span>" + (playerTurn == player ? clicks : "") + "</span>");
+    }
+    //chips only when they matter
+    if (!isCorp && runner.tags > 0 && !hide.hideTags) {
+      var canRemove = mine && GetAvailability(countersUI.tag.runner) > 0;
+      parts.push('<span class="chip warn tag' + (canRemove ? " tap" : "") + '"><i class="glyph" style="--icon:var(--icon-tag)"></i><span>' + runner.tags + "</span></span>");
+    }
+    if (isCorp && corp.badPublicity > 0 && !hide.hideBadPublicity)
+      parts.push('<span class="chip warn"><span>BP ' + corp.badPublicity + "</span></span>");
+    if (!isCorp && runner.coreDamage > 0 && !hide.hideCoreDamage)
+      parts.push('<span class="chip ember"><i class="glyph" style="--icon:var(--icon-damage)"></i><span>' + runner.coreDamage + "</span></span>");
+    var hand = isCorp ? corp.HQ.cards.length : runner.grip.length;
+    var max = MaxHandSize(player);
+    if (hand > max && !hide.hideHandSize)
+      parts.push('<span class="chip warn"><i class="glyph" style="--icon:var(--icon-hand)"></i><span>' + hand + "/" + max + "</span></span>");
+    //the runner's end of the strip reads right to left
+    if (!isCorp) parts.reverse();
+    return { id: id, html: parts.join("") };
+  },
+
+  PhaseLine: function () {
+    if (document.body.classList.contains("game-over")) return { text: "Game over", ember: false };
+    if (attackedServer) return { text: "Run · " + ServerName(attackedServer), ember: true };
+    if (currentPhase && /mulligan/i.test(currentPhase.identifier)) return { text: "Mulligan", ember: false };
+    if (playerTurn == viewingPlayer) return { text: "Your turn", ember: false };
+    return { text: playerTurn == corp ? "Corp turn" : "Runner turn", ember: false };
+  },
+
+  //called at the end of Render(); only touches the DOM where something changed
+  Update: function () {
+    if (!currentPhase || !corp.identityCard || !runner.identityCard) return;
+    this.Build();
+    var sides = [
+      { player: corp, el: $("#status .side.corp") },
+      { player: runner, el: $("#status .side.runner") },
+    ];
+    for (var i = 0; i < sides.length; i++) {
+      var p = sides[i].player;
+      var el = sides[i].el;
+      var info = this.SideHtml(p);
+      var key = p == corp ? "corp" : "runner";
+      if (this.last[key + "Id"] !== info.id) {
+        this.last[key + "Id"] = info.id;
+        el.find(".port img").attr("src", "images/" + ChangeImageFileToJPG(info.id.imageFile));
+        el.find(".port i").css("background", Board.FactionColour(info.id));
+        el.find(".nm").text(info.id.title);
+      }
+      if (this.last[key + "Res"] !== info.html) {
+        this.last[key + "Res"] = info.html;
+        el.find(".res").html(info.html);
+      }
+      el.toggleClass("inactive", playerTurn != p);
+    }
+    var score = AgendaPoints(corp) + "|" + AgendaPoints(runner);
+    if (this.last.score !== score) {
+      this.last.score = score;
+      $("#status .score .cp").text(AgendaPoints(corp));
+      $("#status .score .rp").text(AgendaPoints(runner));
+    }
+    var phase = this.PhaseLine();
+    if (this.last.phase !== phase.text) {
+      this.last.phase = phase.text;
+      var el = $("#status .phase").text(phase.text).toggleClass("ember", phase.ember).removeClass("swap");
+      void el[0].offsetWidth; //restart the crossfade
+      el.addClass("swap");
+    }
+  },
+
+  //style the buttons command.js and init.js write into #footer
+  DressFooter: function () {
+    var footer = document.getElementById("footer");
+    var aside = document.getElementById("dock-aside");
+    var dock = document.getElementById("dock");
+    //auto-continue toggle and timer live in the dock frame; drop the ones from the previous footer
+    $(aside).children("#autocontinue").remove();
+    $(dock).children("#timerbar").remove();
+    var auto = footer.querySelector("#autocontinue");
+    if (auto) {
+      auto.removeAttribute("style");
+      auto.className = "autocontinue" + (autoContinue ? " on" : "");
+      aside.appendChild(auto);
+    }
+    var timer = footer.querySelector("#timerbar");
+    if (timer) {
+      timer.removeAttribute("style");
+      timer.style.width = "0%";
+      dock.appendChild(timer);
+    }
+    var buttons = Array.prototype.slice.call(footer.querySelectorAll("button"));
+    var primary = null;
+    for (var i = 0; i < buttons.length; i++) {
+      if (buttons[i].id === "footerbutton-n" || buttons[i].id === "footerbutton-continue") primary = buttons[i];
+    }
+    if (!primary) {
+      for (var i = 0; i < buttons.length; i++) {
+        if (!/^(cancel|jack out)$/i.test(buttons[i].textContent.trim())) {
+          primary = buttons[i];
+          break;
+        }
+      }
+    }
+    for (var i = 0; i < buttons.length; i++) {
+      var b = buttons[i];
+      var danger = b.id === "footerbutton-jack" || /^jack out$/i.test(b.textContent.trim());
+      b.className = "btn " + (b === primary ? "primary" : "ghost") + (danger ? " danger" : "");
+    }
+    //at game over the results panel carries the actions
+    var foot = document.querySelector("#results .foot");
+    if (foot) {
+      foot.innerHTML = "";
+      for (var i = 0; i < buttons.length; i++) foot.appendChild(buttons[i].cloneNode(true));
+    }
+    var thinking = footer.querySelector("#thinking");
+    if (thinking && activePlayer) thinking.textContent = (activePlayer == corp ? "Corp" : "Runner") + " is thinking";
+    dock.classList.toggle("thinking", !!thinking);
+    //the footer changes when the options are enumerated, which can be after the last Render; refresh what they affect
+    this.Update();
+    //our own moves out of #footer are mutations too; drop them so they don't dress it again
+    if (this.footerObserver) this.footerObserver.takeRecords();
+  },
+
+  //the choice dialog's heading: the question (the dock's instruction, else the phase title) and the card asking it
+  ChoiceHead: function () {
+    var question = $("#footer h2").first().text() || $("#header").text();
+    var card = currentPhase && currentPhase.context;
+    var thumb = "";
+    if (card && card.imageFile && card.title && (card.renderer ? card.renderer.faceUp || card.renderer.canView : true))
+      thumb = '<img alt="" src="images/' + ChangeImageFileToJPG(card.imageFile) + '">';
+    var esc = $("<div>").text(question).html();
+    return '<div class="choice-head">' + thumb + "<h3>" + esc + "</h3></div>";
+  },
+
+  //Game over (design.md §6 Game over): after a 1s hold, a scrim and the results panel with the winner's identity as an
+  //art strip, the verdict and the reason. Its actions are the game-over phase's footer buttons, mirrored into the
+  //panel by DressFooter; #20 adds the match ledger.
+  ShowResults: function (winner, reason) {
+    var won = winner == viewingPlayer;
+    var id = winner.identityCard;
+    var tone = won ? "gold" : "ember";
+    $("#results").remove();
+    var esc = function (t) {
+      return $("<div>").text(t || "").html();
+    };
+    $("body").append(
+      '<div id="results" class="' + (won ? "won" : "lost") + '"><div class="panel strong sheetfill ' + tone + '">' +
+        '<i class="ticks ' + tone + '"></i>' +
+        (id && id.imageFile ? '<div class="art"><img alt="" src="images/' + ChangeImageFileToJPG(id.imageFile) + '"></div>' : "") +
+        '<div class="body"><div class="rule ' + tone + '">Game over</div>' +
+        '<h2 class="verdict">' + (won ? "Victory" : "Defeat") + "</h2>" +
+        '<p class="reason">' + esc(reason) + "</p>" +
+        '<div class="foot"></div></div></div></div>'
+    );
+    document.body.classList.add("results-open");
+    this.DressFooter();
+  },
+
+  ToggleLog: function (open) {
+    if (typeof open === "undefined") open = !document.body.classList.contains("log-open");
+    document.body.classList.toggle("log-open", open);
+  },
+};

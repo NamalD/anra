@@ -57,10 +57,10 @@ async function openGame(page, extra = "") {
   await page.waitForFunction(() => { const l = document.getElementById("loading"); return !l || getComputedStyle(l).display === "none"; }, null, { timeout: 60000 }).catch(() => {});
   await sleep(2500);
 }
-// Screen position of the centre of a card in the runner's grip.
-const gripCard = (page, i) => page.evaluate((i) => { const c = runner.grip[i]; if (!c || !c.renderer) return null; const b = c.renderer.sprite.getBounds(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; }, i);
+// Screen position (CSS px) of the centre of a card in the runner's grip; Pixi bounds are in field units.
+const gripCard = (page, i) => page.evaluate((i) => { const c = runner.grip[i]; if (!c || !c.renderer) return null; const b = c.renderer.sprite.getBounds(); return { x: (b.x + b.width / 2) / fieldZoom, y: (b.y + b.height / 2) / fieldZoom }; }, i);
 async function keepHand(page) {
-  const keep = page.locator('#footer .button:has-text("Keep")');
+  const keep = page.locator('#footer button:has-text("Keep")');
   if (await keep.count()) await keep.first().click();
   await sleep(9000); // the corp takes its first turn
 }
@@ -100,7 +100,7 @@ const SCENES = [
   ["board-turn-land", async (p) => { await openGame(p); await keepHand(p); await shot(p, "board-turn-land"); }, true],
   ["board-reader", async (p) => { await openGame(p); const pos = await gripCard(p, 2); if (pos) { await p.touchscreen.tap(pos.x, pos.y); await sleep(900); } await shot(p, "board-reader"); }],
   ["board-menu", async (p) => { await openGame(p); await p.locator("#menubar .menu-trigger").click(); await sleep(500); await shot(p, "board-menu"); }],
-  ["board-deckinfo", async (p) => { await openGame(p); await p.locator("#menubar .deck-info-button").click(); await sleep(500); await shot(p, "board-deckinfo"); }],
+  ["board-deckinfo", async (p) => { await openGame(p); await p.locator("#menubar .menu-trigger").click(); await sleep(400); await p.locator('#menu .row:has-text("Deck info")').click(); await sleep(500); await shot(p, "board-deckinfo"); }],
   ["board-start", async (p) => { await openGame(p, "&showdeck=1"); await shot(p, "board-start"); }],
 ];
 

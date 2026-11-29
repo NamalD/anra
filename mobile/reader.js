@@ -115,7 +115,8 @@
         '<div class="anra-reader-stats">' + stats(c) + "</div>" +
         '<div class="anra-reader-text">' + formatText(c.text) + "</div>" +
         (c.flavor ? '<div class="anra-reader-flavor">' + formatText(c.flavor) + "</div>" : "") +
-        '<div class="anra-reader-faction">' + escapeHtml((c.faction_code || "").replace(/-/g, " ")) + "</div>";
+        '<div class="anra-reader-faction">' + escapeHtml((c.faction_code || "").replace(/-/g, " ")) + "</div>" +
+        '<button class="btn ghost anra-reader-done">Close</button>';
     });
   };
 })();

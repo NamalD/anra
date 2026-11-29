@@ -29,38 +29,37 @@ html.anra-installed .fullscreen-button {
   }
 }
 
-/* ---- Card reader (mobile/reader.js) ---- */
+/* ---- Card reader (mobile/reader.js; design.md §6 Card reader) ---- */
 
 .anra-reader {
   position: fixed;
   inset: 0;
   z-index: 100000;
   overflow-y: auto;
-  background: rgba(8, 9, 12, 0.94);
+  background: var(--scrim);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
   color: var(--text);
-  padding: calc(16px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
-  animation: scrim-in var(--med) var(--ease);
+  padding: calc(16px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));
+  animation: scrim-in var(--t-enter) var(--ease-enter);
   -webkit-user-select: text;
   user-select: text;
 }
 .anra-reader.closing {
-  animation: anra-reader-out var(--med) var(--ease) forwards;
+  animation: anra-reader-out var(--t-exit) var(--ease-exit) forwards;
 }
 @keyframes anra-reader-out {
   to { opacity: 0; }
 }
 .anra-reader-close {
   position: fixed;
-  top: calc(12px + env(safe-area-inset-top));
-  right: 12px;
+  top: calc(8px + env(safe-area-inset-top));
+  right: 8px;
   z-index: 1;
   width: 44px;
   height: 44px;
   border: 0;
-  border-radius: 50%;
-  background: var(--surface-3);
+  background: none;
   color: transparent;
   font-size: 0;
   display: grid;
@@ -68,9 +67,9 @@ html.anra-installed .fullscreen-button {
 }
 .anra-reader-close::before {
   content: "";
-  width: 16px;
-  height: 16px;
-  background: var(--text);
+  width: 18px;
+  height: 18px;
+  background: var(--text-2);
   -webkit-mask: var(--icon-close) center / contain no-repeat;
   mask: var(--icon-close) center / contain no-repeat;
 }
@@ -80,33 +79,40 @@ html.anra-installed .fullscreen-button {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 20px;
+  gap: 18px;
 }
 .anra-reader-image {
-  width: min(78vw, 46vh * 300 / 419, 360px);
-  aspect-ratio: 300 / 419;
+  width: min(300px, 78vw, 46vh * 300 / 418);
+  aspect-ratio: 300 / 418;
   border-radius: 4.5% / 3.2%;
-  box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  box-shadow: var(--shadow-lift), 0 0 0 1px rgba(236, 230, 214, 0.08);
   background: var(--surface-2);
-  animation: anra-card-in 420ms var(--ease-spring);
+  animation: anra-card-in var(--t-hero) var(--ease-travel);
 }
 @keyframes anra-card-in {
-  from { opacity: 0; transform: translateY(24px) scale(0.92) rotate(-2deg); }
+  from { opacity: 0; transform: translateY(24px) scale(0.94); }
 }
 .anra-reader-info {
   width: 100%;
-  animation: sheet-in var(--slow) var(--ease) 60ms backwards;
+  animation: sheet-in var(--t-travel) var(--ease-enter) 60ms backwards;
 }
 .anra-reader-info h2 {
-  margin: 0 0 2px;
-  font-size: 24px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  color: var(--text);
+  font-synthesis: none;
 }
 .anra-reader-type {
   margin-bottom: 14px;
-  color: var(--text-muted);
-  text-transform: capitalize;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-3);
 }
 .anra-reader-stats {
   display: flex;
@@ -118,27 +124,29 @@ html.anra-installed .fullscreen-button {
   display: flex;
   flex-direction: column;
   align-items: center;
-  min-width: 60px;
-  padding: 8px 10px;
-  border-radius: var(--radius);
-  background: var(--surface-2);
+  min-width: 56px;
+  padding: 6px 10px;
   border: 1px solid var(--line);
+  border-radius: var(--r-tile);
+  background: var(--surface);
 }
 .anra-reader-stat b {
-  font-size: 20px;
-  font-weight: 700;
+  font-size: 17px;
+  font-weight: 650;
   font-variant-numeric: tabular-nums;
+  color: var(--gold-bright);
 }
 .anra-reader-stat span {
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 600;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--text-muted);
+  color: var(--text-3);
 }
 .anra-reader-text {
-  font-size: 17px;
+  font-size: 15px;
   line-height: 1.55;
+  color: var(--text);
 }
 .anra-reader-symbol {
   color: var(--accent);
@@ -148,22 +156,25 @@ html.anra-installed .fullscreen-button {
   display: block;
   margin-top: 8px;
   color: var(--warning);
-  font-size: 14px;
+  font-size: 13px;
 }
 .anra-reader-flavor {
   margin-top: 16px;
   padding-top: 14px;
   border-top: 1px solid var(--line);
   font-style: italic;
-  color: var(--text-muted);
+  color: var(--text-3);
 }
 .anra-reader-faction {
   margin-top: 16px;
-  font-size: 12px;
-  font-weight: 650;
-  letter-spacing: 0.08em;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--text-faint);
+  color: var(--text-off);
+}
+.anra-reader-done {
+  margin-top: 22px;
 }
 
 /* Landscape phones: card beside its text. */
@@ -174,31 +185,36 @@ html.anra-installed .fullscreen-button {
     align-items: flex-start;
   }
   .anra-reader-image {
-    width: min(40vw, 80vh * 300 / 419);
+    width: min(40vw, 80vh * 300 / 418);
     flex: none;
   }
 }
 
-/* ---- Update notice (mobile/mobile.js) ---- */
+/* ---- Update notice (mobile/mobile.js; design.md §6 Update toast) ---- */
 
 .anra-update {
   position: fixed;
-  left: 50%;
-  top: calc(72px + env(safe-area-inset-top));
-  transform: translateX(-50%);
+  left: 12px;
+  right: 12px;
+  top: calc(12px + env(safe-area-inset-top));
   z-index: 100001;
-  max-width: calc(100vw - 32px);
-  padding: 10px 16px;
-  border-radius: var(--radius-pill);
-  background: var(--surface-3);
-  border: 1px solid var(--line-strong);
-  box-shadow: var(--shadow);
-  color: var(--text);
-  font-size: 14px;
-  font-weight: 550;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 16px;
+  color: var(--text-2);
+  font-size: 13px;
   pointer-events: none;
-  animation: anra-toast-in var(--slow) var(--ease);
+  animation: anra-toast-in var(--t-enter) var(--ease-enter);
+}
+.anra-update b {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: var(--text);
+  font-synthesis: none;
 }
 @keyframes anra-toast-in {
-  from { opacity: 0; transform: translate(-50%, -8px); }
+  from { opacity: 0; transform: translateY(-8px); }
 }

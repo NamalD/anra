@@ -1976,18 +1976,8 @@ function ChangePhase(src, skipInit = false) {
   } else {
     $("body").removeClass("run");
   }
-  var headerstyle = "";
-  var tpstr = TurnPhaseStr();
-  // Rough estimate: allow up to 2 lines (~60 chars per line at default size)
-  // Reduce font size if text would need more than 2 lines
-  if (tpstr.length > 120) {
-	headerstyle = ' style="font-size:120% !important;"';
-  } else if (tpstr.length > 100) {
-	headerstyle = ' style="font-size:130% !important;"';
-  } else {
-	headerstyle = ' style="font-size:150% !important;"';
-  }
-  $("#header").html('<h2' + headerstyle + '>' + tpstr + '</h2>');
+  //the dock's prompt row (hud.js) sets the size; long titles ellipsize
+  $("#header").html("<h2>" + Iconify(TurnPhaseStr()) + "</h2>");
   if (skipInit !== true) {
     /*
 		var previous = "";

@@ -133,6 +133,7 @@ function GetAvailability(renderer) {
         if (
           typeof phaseOptions.remove !== 'undefined' &&
           executingCommand == "n" &&
+          typeof currentPhase.Enumerate.remove === "function" && //phaseOptions can still be the previous phase's
           currentPhase.Enumerate.remove().length > 0
         )
           return 1; //available when listed and not mid-decision
@@ -1038,5 +1039,5 @@ function MakeChoice() {
 		  "</p>\n";
 	}
   }
-  $("#modalcontent").html(modalText);
+  $("#modalcontent").html(Hud.ChoiceHead() + modalText);
 }

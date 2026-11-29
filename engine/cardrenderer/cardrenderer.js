@@ -2010,7 +2010,7 @@ var CardRenderer = {
             (100 * (this.loadingMax - this.loadingTextures.length)) /
               this.loadingMax
           );
-          $("#loading-text").html("Loading " + loadingPercent + "%");
+          $("#loading-text").text("Loading cards · " + (this.loadingMax - this.loadingTextures.length) + " / " + this.loadingMax);
           $("#loading").css("--progress", loadingPercent / 100); //drives the progress bar
         }
 

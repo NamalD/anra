@@ -734,10 +734,6 @@ function Render() {
     removedFromGame[i].renderer.destinationPosition.x = -1000;
   }
 
-  //the HUD's header and footer panels (restyled by workstream 5)
-  $("#header").css("width", "480px");
-  $("#footer").css("width", "480px");
-
   //reset every card's face, rotation and tint for this render; the layout then places them
   RenderCards(runner.rig.resources, NoTint);
   RenderCards(runner.rig.hardware, NoTint);
@@ -844,64 +840,10 @@ function Render() {
     viewingGrid = null;
   }
 
-  //Field rendered, now overlay the pool counters where the layout put them
-  var hideCredits = runner.identityCard.hideCredits;
-  var hideClicks = runner.identityCard.hideClicks;
-  var hideTags = runner.identityCard.hideTags;
-  var hideMU = runner.identityCard.hideMU;
-  var hideCoreDamage = runner.identityCard.hideCoreDamage;
-  var hideHandSize = runner.identityCard.hideHandSize;
-  var hideBadPublicity = runner.identityCard.hideBadPublicity;
-  
-  var counterPositionings = [];
-  //e is element, rw is width when viewing as runner, cw is that but as corp, h is height, s is whether to show it
-  counterPositionings.push({ e: countersUI.credits.corp, rw: 40, cw: 40, h: 40, s: !hideCredits });
-  counterPositionings.push({ e: countersUI.click.corp, rw: 74, cw: 74, h: 40, s: !hideClicks });
-  counterPositionings.push({ e: countersUI.hand_size.corp, rw: 90, cw: 90, h: 40, s: !hideHandSize });
-  counterPositionings.push({ e: countersUI.bad_publicity.corp, rw: 100, cw: 95, h: 38, s: (!hideBadPublicity && globalProperties.agendaPointsToWin == 7 && corp.badPublicity > 0) });
-  var counterUIWOffset = 0;
-  for (var i=0; i<counterPositionings.length; i++) {
-	  if (!counterPositionings[i].s) {
-		counterPositionings[i].e.SetPosition(-100, -100); //moved off-screen for basic tutorial game  //hide offscreen
-	  }
-	  else {
-		  if (viewingPlayer == runner) counterUIWOffset += counterPositionings[i].rw;
-		  else counterUIWOffset += counterPositionings[i].cw;
-		  counterPositionings[i].e.SetPosition(layoutResult.corpCounters.right - counterUIWOffset, layoutResult.corpCounters.y);
-	  }
-  }
-  corp._renderOnlyHandSize = MaxHandSize(corp);
-  countersUI.hand_size.corp.prefix = corp.HQ.cards.length + "/";
-  countersUI.hand_size.corp.richText.text =
-    countersUI.hand_size.corp.prefix + corp._renderOnlyHandSize;
-  
-  counterPositionings = [];
-  //e is element, rw is width when viewing as runner, cw is that but as corp, h is height, s is whether to show it
-  counterPositionings.push({ e: countersUI.credits.runner, rw: 32, cw: 40, h: 40, s: !hideCredits });
-  counterPositionings.push({ e: countersUI.click.runner, rw: 65, cw: 68, h: 40, s: !hideClicks });
-  counterPositionings.push({ e: countersUI.hand_size.runner, rw: 80, cw: 78, h: 38, s: !hideHandSize });
-  counterPositionings.push({ e: countersUI.mu.runner, rw: 78, cw: 95, h: 38, s: !hideMU });
-  counterPositionings.push({ e: countersUI.tag.runner, rw: 90, cw: 86, h: 39, s: (!hideTags && globalProperties.agendaPointsToWin == 7 && runner.tags > 0) }); //hide for tutorial deck or if zero
-  counterPositionings.push({ e: countersUI.core_damage.runner, rw: 85, cw: 90, h: 39, s: (!hideCoreDamage && runner.coreDamage > 0) });
-  counterUIWOffset = 0;
-  for (var i=0; i<counterPositionings.length; i++) {
-	  if (!counterPositionings[i].s) {
-		counterPositionings[i].e.SetPosition(-100, -100); //moved off-screen for basic tutorial game  //hide offscreen
-	  }
-	  else {
-		  if (viewingPlayer == runner) counterUIWOffset += counterPositionings[i].rw;
-		  else counterUIWOffset += counterPositionings[i].cw;
-		  counterPositionings[i].e.SetPosition(layoutResult.runnerCounters.left + counterUIWOffset, layoutResult.runnerCounters.y);
-	  }
-  }
-  runner._renderOnlyMU = InstalledMemoryCost();
-  countersUI.mu.runner.postfix = "/" + MemoryUnits();
-  countersUI.mu.runner.richText.text = runner._renderOnlyMU + countersUI.mu.runner.postfix;
-  runner._renderOnlyHandSize = MaxHandSize(runner);
-  countersUI.hand_size.runner.prefix = runner.grip.length + "/";
-  countersUI.hand_size.runner.richText.text =
-    countersUI.hand_size.runner.prefix + runner._renderOnlyHandSize;
-	
+  //the click, credit, tag and hand pools are in the status strip (hud.js), not on the board
+  var pools = [countersUI.credits.corp, countersUI.click.corp, countersUI.hand_size.corp, countersUI.bad_publicity.corp, countersUI.credits.runner, countersUI.click.runner, countersUI.hand_size.runner, countersUI.mu.runner, countersUI.tag.runner, countersUI.core_damage.runner];
+  for (var i = 0; i < pools.length; i++) pools[i].SetPosition(-1000, -1000);
+
   cardRenderer.ShowParticleContainers();
 
   //keep installing card where it was dropped by storing it here and restoring it after apply of cascades
@@ -1008,6 +950,8 @@ function Render() {
   
   //update counter colors based on run state
   UpdateCounterColors();
+
+  Hud.Update();
 }
 
 //Keep counters in their per-type colours (BoardPalette in cardrenderer.js).

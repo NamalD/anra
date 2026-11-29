@@ -32,8 +32,8 @@
 
   function showUpdateNotice() {
     var notice = document.createElement("div");
-    notice.className = "anra-update";
-    notice.textContent = "Update installed. It will load after this game.";
+    notice.className = "anra-update panel xs solid";
+    notice.innerHTML = '<i class="ticks"></i><b>Update ready</b><span>It loads after this game.</span>';
     document.body.appendChild(notice);
     setTimeout(function () { notice.remove(); }, 6000);
   }

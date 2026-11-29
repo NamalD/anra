@@ -30,6 +30,7 @@
 		<script>var accessibilityMode="default";</script>
 		<script src="init.js"></script>
 		<script src="portrait.js"></script>
+		<script src="hud.js"></script>
 		<script src="phase.js"></script>
 		<script src="command.js"></script>
 		<script src="checks.js"></script>
@@ -533,16 +534,20 @@
 				<input id="command" type="text" value="">
 			</form>
 		</div>
-	<div id="menubar">
-		<button class="menu-trigger" aria-label="Menu" title="Menu" onclick="$('#menu').css('display','flex'); $('.fullscreen-button').show();">MENU</button>
-		<button class="deck-info-button" aria-label="Deck info" title="Deck info" onclick="ShowDeckInfo(); $('#help-modal').css('display','flex');"></button>
-		<button class="rulebook-button" aria-label="Rules" title="Rules" onclick="window.open('https://nullsignal.games/players/learn-to-play/', '_blank');"></button>
-		<button class="debug-menu-button" aria-label="Debug menu" title="Debug menu" style="display:none;" onclick="debugPopulateCardDropdown(); $('#debug-modal').css('display','flex');"></button>
+	<!-- status strip (engine/hud.js fills it) and the dock: the prompt row carries #header, the action row the menu and #footer -->
+	<div id="status" class="topbar"></div>
+	<div id="dock">
+		<div class="prompt"><div id="header"></div><div id="dock-aside"></div></div>
+		<div class="acts">
+			<div id="menubar">
+				<button class="menu-trigger" aria-label="Menu" title="Menu" onclick="$('#menu').css('display','flex');">MENU</button>
+				<button class="debug-menu-button" aria-label="Debug menu" title="Debug menu" style="display:none;" onclick="debugPopulateCardDropdown(); $('#debug-modal').css('display','flex');"></button>
+			</div>
+			<div id="footer"></div>
+		</div>
 	</div>
-	<div id="header"></div>
-	<button class="fullscreen-button" aria-label="Full screen" onclick="document.getElementById('body').requestFullscreen({ navigationUI: 'hide' });"></button>
+	<div id="log-scrim" onclick="Hud.ToggleLog(false);"></div>
 		<div id="fps"></div>
-		<div id="footer"></div>
 		<div id="modal" class="modal">
 			<div id="modalcontent" class="modal-content"></div>
 		</div>
@@ -550,21 +555,25 @@
 			<div id="history"></div>
 		</div>
 		<div id="loading" class="modal" style="display:flex;">
-			<div class="modal-content-inactive"><h1 id="loading-text">Building decks…</h1></div>
+			<div class="modal-content-inactive"><div class="wordmark">Anra</div><i class="bar"></i><h1 id="loading-text">Building decks</h1></div>
 		</div>
 		<div id="menu" class="modal">
 			<div id="menucontent" class="solo-menu">
+				<div class="handle"></div>
 				<span id="menu-close" class="menu-close" onclick="$('#menu').css('display','none');">✕</span>
-				<div class="solo-logo">
-					<h1 class="logo-text">Paused</h1>
-					<div class="subtitle-line"><span class="subtitle-text">Netrunner solo mode</span></div>
-				</div>
+				<h1 class="title">Paused</h1>
 				<div class="menu-options">
-					<select id="rewind-select" disabled class="button">
-						<option value="">Undo</option>
-					</select>
-					<button id="exittomenu" onclick="window.location.href='index.html';" class="button">Exit to main menu</button>
-					<button onclick="DownloadCapturedLog();" class="button">Download debug log</button>
+					<button class="row" onclick="$('#menu').css('display','none');"><i class="glyph" style="--icon:var(--icon-run)"></i><span class="t">Resume</span></button>
+					<button class="row" onclick="$('#menu').css('display','none'); ShowDeckInfo(); $('#help-modal').css('display','flex');"><i class="glyph" style="--icon:var(--icon-deck)"></i><span class="t">Deck info</span><i class="chev"></i></button>
+					<label class="row"><i class="glyph" style="--icon:var(--icon-swap)"></i><span class="t">Undo to</span>
+						<select id="rewind-select" disabled class="button">
+							<option value="">Undo</option>
+						</select>
+					</label>
+					<button class="row" onclick="window.open('https://nullsignal.games/players/learn-to-play/', '_blank');"><i class="glyph" style="--icon:var(--icon-book)"></i><span class="t">Rules</span><i class="chev"></i></button>
+					<button class="row fullscreen-button" onclick="document.getElementById('body').requestFullscreen({ navigationUI: 'hide' }); $('#menu').css('display','none');"><i class="glyph" style="--icon:var(--icon-expand)"></i><span class="t">Full screen</span></button>
+					<button class="row" onclick="DownloadCapturedLog();"><i class="glyph" style="--icon:var(--icon-bug)"></i><span class="t">Download debug log</span></button>
+					<button id="exittomenu" class="row danger" onclick="window.location.href='index.html';"><i class="glyph" style="--icon:var(--icon-close)"></i><span class="t">Main menu</span></button>
 				</div>
 				<div class="toggle-options">
 					<div class="toggle-grid">
@@ -587,10 +596,9 @@
 		</div>
 		<div id="help-modal" class="modal">
 			<div class="solo-menu">
+				<div class="handle"></div>
 				<span class="menu-close" onclick="$('#help-modal').css('display','none');">✕</span>
-				<div class="solo-logo">
-					<h1 class="logo-text">Deck info</h1>
-				</div>
+				<h1 class="title">Deck info</h1>
 				<div id="help-content">
 					<p>Loading deck information…</p>
 				</div>
