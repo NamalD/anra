@@ -36,6 +36,7 @@
     tapTolerance: { def: "32", values: ["20", "32", "48"] },
     soundAsked: { def: false },
     feedback: { def: null }, //mobile/feedback.js keeps its object here
+    showHints: { def: true }, //the results sheet's "What happened" line (#20); #24 adds its Settings row
     runHints: { def: 0 }, //runs that have shown the run strip's hints (engine/hud.js RunStrip); they stop after three
   };
 

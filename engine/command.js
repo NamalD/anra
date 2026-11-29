@@ -690,7 +690,7 @@ function EnumeratePhase() {
       if (!noButton.includes(id)) {
 	    buttoned.push(id);
         footerHtml +=
-          '<button id="footerbutton-'+id+'" class="button" onclick="ExecuteChosen(\'' +
+          '<button id="footerbutton-'+id.replace(/\s+/g, "-")+'" class="button" onclick="ExecuteChosen(\'' + //ids without spaces: #footerbutton-play-again
           id +
           "');\"" +
           titleText +

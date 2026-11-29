@@ -396,7 +396,7 @@ var Hud = {
     var buttons = Array.prototype.slice.call(footer.querySelectorAll("button"));
     var primary = null;
     for (var i = 0; i < buttons.length; i++) {
-      if (buttons[i].id === "footerbutton-n" || buttons[i].id === "footerbutton-continue") primary = buttons[i];
+      if (/^footerbutton-(n|continue|play-again|Continue-Gauntlet)$/.test(buttons[i].id)) primary = buttons[i];
     }
     if (!primary) {
       for (var i = 0; i < buttons.length; i++) {
@@ -471,25 +471,191 @@ var Hud = {
     this.resultsTimer = setTimeout(show, Math.max(1000, typeof Feel !== "undefined" ? Feel.holdRemaining() : 0));
   },
 
+  //RESULTS (#20, docs/design.md §6 Game over): the verdict and a reason that says what happened ("Out-scored 7–4",
+  //"Flatlined by Neural Katana", "R&D ran dry"), both identities, a "What happened" lesson while hints are on, the
+  //match in a ledger (agenda points with each agenda's art, turns, runs, accesses, damage, credits earned, ice rezzed,
+  //duration, from MatchStats), and in the gauntlet this match's credit rows and the score formula. The eye button
+  //lifts the sheet so the board can be read; the pill brings it back.
   BuildResults: function (winner, reason) {
     var won = winner == viewingPlayer;
     var id = winner.identityCard;
     var tone = won ? "gold" : "ember";
+    var st = typeof MatchStats !== "undefined" ? MatchStats.Summary(winner, reason) : null;
+    if (st) MatchStats.Save(st);
     $("#results").remove();
     var esc = function (t) {
-      return $("<div>").text(t || "").html();
+      return $("<div>").text(t == null ? "" : String(t)).html();
     };
+    var img = function (c) {
+      return c && c.imageFile ? "images/" + ChangeImageFileToJPG(c.imageFile) : "";
+    };
+    var row = function (k, v, hint, cls) {
+      return '<div class="lr"><span class="k">' + esc(k) + '</span><span class="leader"></span><span class="v' + (cls ? " " + cls : "") + '">' + v + (hint || "") + "</span></div>";
+    };
+    var html = ""; //under the reason, in the main column
+    var side = ""; //the ledgers: under it in portrait, a second column in landscape
+    var me = viewingPlayer;
+    var them = me == corp ? runner : corp;
+    //both identities, the winner's name in the verdict's tone
+    var who = function (p) {
+      var c = p.identityCard || {};
+      return '<span class="who' + (p == winner ? " win" : "") + '"><i class="port"' + (img(c) ? ' style="background-image:url(&quot;' + img(c) + '&quot;)"' : "") + "></i><span>" + esc(c.title) + "</span></span>";
+    };
+    html += '<div class="vs">' + who(corp) + '<i class="sep">vs</i>' + who(runner) + "</div>";
+    var lesson = st && AnraPrefs.get("showHints") ? this.Lesson(st) : null;
+    if (lesson) html += '<p class="moment"><b>What happened</b> · <span data-term="' + esc(lesson.term) + '">' + esc(lesson.text) + "</span></p>";
+    if (st) {
+      var thumbs = function (p, mine) {
+        return p.scoreArea
+          .map(function (c) {
+            return '<i class="ag ' + (mine ? "mine" : "theirs") + '" title="' + esc(c.title + " · " + c.agendaPoints) + '"' + (img(c) ? ' style="background-image:url(&quot;' + img(c) + '&quot;)"' : "") + "><b>" + (c.agendaPoints || 0) + "</b></i>";
+          })
+          .join("");
+      };
+      var dmg = [];
+      ["net", "meat", "core"].forEach(function (k) {
+        if (st.damage[k]) dmg.push(st.damage[k] + " " + k);
+      });
+      var mins = Math.floor(st.durationMs / 60000);
+      var dur = (mins >= 60 ? Math.floor(mins / 60) + ":" + ("0" + (mins % 60)).slice(-2) : mins) + ":" + ("0" + Math.floor((st.durationMs % 60000) / 1000)).slice(-2);
+      side +=
+        '<div class="ledger stats">' +
+        row("Agenda points", AgendaPoints(me) + " · " + AgendaPoints(them), '<span class="hint">you · ' + (them == corp ? "corp" : "runner") + "</span>", "gold") +
+        (me.scoreArea.length + them.scoreArea.length ? '<div class="agendas">' + thumbs(me, true) + '<i class="gap"></i>' + thumbs(them, false) + "</div>" : "") +
+        row("Turns", st.turns) +
+        row("Runs", st.runs, st.runs ? '<span class="hint ok">' + st.successful + " successful</span>" : "") +
+        row("Cards accessed", st.accessed) +
+        row(me == runner ? "Damage taken" : "Damage dealt", st.damage.total, dmg.length ? '<span class="hint ember">' + dmg.join(" · ") + "</span>" : "") +
+        row("Credits earned", st.credits[me == corp ? "corp" : "runner"]) +
+        row("Ice rezzed", st.iceRezzed) +
+        row("Duration", dur) +
+        "</div>";
+      if (st.mode === "gauntlet") side += this.GauntletLedger(won, row, esc);
+    }
     $("body").append(
       '<div id="results" class="' + (won ? "won" : "lost") + '"><div class="panel strong sheetfill ' + tone + '">' +
         '<i class="ticks ' + tone + '"></i>' +
-        (id && id.imageFile ? '<div class="art"><img alt="" src="images/' + ChangeImageFileToJPG(id.imageFile) + '"></div>' : "") +
-        '<div class="body"><div class="rule ' + tone + '">Game over</div>' +
+        '<button type="button" class="peek" aria-label="View the board" title="View the board" onclick="Hud.PeekResults(true);"><i class="glyph" style="--icon:var(--icon-eye)"></i></button>' +
+        (id && id.imageFile ? '<div class="art"><img alt="" src="' + img(id) + '"></div>' : "") +
+        '<div class="body"><div class="main"><div class="rule ' + tone + '">Game over · Turn ' + (st ? st.turns : Math.max(1, turnNumber)) + "</div>" +
         '<h2 class="verdict">' + (won ? "Victory" : "Defeat") + "</h2>" +
-        '<p class="reason">' + esc(reason) + "</p>" +
-        '<div class="foot"></div></div></div></div>'
+        '<p class="reason">' + esc(this.ResultReason(winner, reason, st)) + "</p>" +
+        html +
+        '</div><div class="side">' + side + '</div><div class="foot"></div></div></div>' +
+        '<button type="button" class="unpeek btn ghost" onclick="Hud.PeekResults(false);">Results</button></div>'
     );
     document.body.classList.add("results-open");
     this.DressFooter();
+    //the sheet ends where the dock begins: the dock keeps the menu (Main menu, Undo) in reach
+    var fit = function () {
+      var dock = document.getElementById("dock");
+      var r = document.getElementById("results");
+      if (r && dock) r.style.bottom = Math.max(0, window.innerHeight - dock.getBoundingClientRect().top) + "px";
+    };
+    fit();
+    if (!this.resultsFit) window.addEventListener("resize", (this.resultsFit = fit));
+  },
+
+  //the sheet steps aside so the board can be read (held cards still zoom), and comes back from its pill
+  PeekResults: function (on) {
+    $("#results").toggleClass("peeking", !!on);
+    var back = document.querySelector(on ? "#results .unpeek" : "#results .peek");
+    if (back) back.focus();
+  },
+
+  //the reason line: what happened, in the viewer's terms
+  ResultReason: function (winner, reason, st) {
+    var won = winner == viewingPlayer;
+    var r = reason || "";
+    var src = st && st.lastDamage && st.lastDamage.source;
+    if (/flatline/i.test(r)) return won ? "Flatlined the Runner" + (src ? " with " + src : "") : "Flatlined" + (src ? " by " + src : "");
+    if (/empty R&D/i.test(r)) return "R&D ran dry";
+    if (/agenda points/i.test(r)) {
+      var w = AgendaPoints(winner);
+      var l = AgendaPoints(winner == corp ? runner : corp);
+      if (!won) return "Out-scored " + w + "–" + l;
+      return (winner == corp ? "Scored out " : "Stole out ") + w + "–" + l;
+    }
+    return r;
+  },
+
+  //"What happened" (#20): one keyed line for the common endings; term names the glossary entry it explains (#55)
+  Lesson: function (st) {
+    var me = st.side;
+    var reason = st.reason;
+    var top = function (o) {
+      var best = null;
+      for (var k in o) if (!best || o[k] > o[best]) best = k;
+      return best ? { where: best, n: o[best] } : null;
+    };
+    var plural = function (n, w) {
+      return n + " " + w + (n === 1 ? "" : "s");
+    };
+    if (/^Debug/.test(reason)) return null;
+    if (/flatline/i.test(reason) && me === "runner") {
+      var d = st.lastDamage || { kind: "net", amount: 0, grip: 0 };
+      var from = d.source ? d.source + "'s " : "";
+      var hit = from + d.amount + " " + d.kind + " damage against " + plural(d.grip, "card") + " in your grip. ";
+      if (d.kind === "meat") return { term: "tag", text: hit + "Meat damage needs a tag: clear tags before you end your turn when the Corp has the credits." };
+      if (d.kind === "core") return { term: "core damage", text: hit + "Core damage shrinks your hand for good: break or avoid what deals it." };
+      return { term: "net damage", text: hit + "Keep more cards in hand than an unbroken sentry could take before you run." };
+    }
+    if (/flatline/i.test(reason)) return { term: "net damage", text: "Damage won it: the Runner ran with fewer cards in hand than your ice could take." };
+    if (/empty R&D/i.test(reason))
+      return me === "corp"
+        ? { term: "R&D", text: "The Corp loses when it must draw from an empty R&D: late in the game, skip extra draws." }
+        : { term: "R&D", text: "The Corp ran out of cards to draw. Ready for more? Try the Gauntlet." };
+    if (/agenda points/i.test(reason)) {
+      if (!st.won && me === "runner") {
+        var sc = top(st.scoredFrom);
+        if (st.runs < st.turns / 2) return { term: "run", text: "You made " + plural(st.runs, "run") + " in " + plural(st.turns, "turn") + ". Agendas sit in HQ and R&D too: run early and often." };
+        if (sc) return { term: "advance", text: "The Corp scored " + sc.n + " of its " + st.points.corp + " points from " + sc.where + ". Run a server as soon as the Corp advances a card in it." };
+        return { term: "agenda", text: "The Corp scored " + st.points.corp + " points before you reached " + AgendaPointsToWin() + ". Run where it installs." };
+      }
+      if (!st.won && me === "corp") {
+        var sf = top(st.stolenFrom);
+        if (sf) return { term: "ice", text: "The Runner stole " + sf.n + " of " + st.points.runner + " points from " + sf.where + ". Ice " + sf.where + " before you keep agendas there." };
+        return { term: "ice", text: "The Runner stole " + st.points.runner + " points. Ice your central servers before you score." };
+      }
+    }
+    if (st.won && st.mode === "gauntlet") return { term: "gauntlet", text: "Continue to face the next opponent in the Gauntlet." };
+    if (st.won) return { term: "gauntlet", text: "Ready for more? Try the Gauntlet: a run of opponents, one after another." };
+    return null;
+  },
+
+  //the gauntlet's part of the sheet: this match's credits as rows and the score formula (utility.js GauntletMatchLedger
+  //and GauntletScore, the same functions Continue and the recap count with)
+  GauntletLedger: function (won, row, esc) {
+    var state = {};
+    try {
+      state = JSON.parse(LZString.decompressFromEncodedURIComponent(URIParameter("g"))) || {};
+    } catch (e) {}
+    var ledger = GauntletMatchLedger(state);
+    var lines = won
+      ? ledger.lines
+      : ledger.lines.filter(function (l) {
+          return l.label !== "Victory" && l.label !== "Boss Defeated";
+        });
+    var gained = won
+      ? ledger.total
+      : lines.reduce(function (a, l) {
+          return a + l.value;
+        }, 0);
+    var sign = function (n) {
+      return (n >= 0 ? "+" : "−") + Math.abs(n) + "¢";
+    };
+    var tally = won
+      ? GauntletScore((state.agendaStolen || 0) + AgendaPoints(runner), (state.agendaScored || 0) + AgendaPoints(corp), (state.credits || 0) + (state.creditsWon || 0) + ledger.total, state.strictPacks)
+      : GauntletScore((state.agendaStolen || 0) + AgendaPoints(runner), (state.agendaScored || 0) + GauntletCorpPoints(), (state.credits || 0) + gained, state.strictPacks);
+    var out = '<div class="rule">Gauntlet</div><div class="ledger stats gauntlet">';
+    lines.forEach(function (l) {
+      out += row(l.label, sign(l.value), "", l.value < 0 ? "ember" : "");
+    });
+    if (won && ledger.floorApplied) out += row("Minimum applied", sign(ledger.minimal));
+    out += row(won ? "Credits this match" : "Agenda credits", sign(gained), "", "gold");
+    out += row(won ? "Score so far" : "Final score", tally.score, "", "gold");
+    out += '</div><p class="formula">' + esc(tally.formula) + "</p>";
+    return out;
   },
 
   //Android back on the choice sheet cancels when the choice can be cancelled, and otherwise keeps it open

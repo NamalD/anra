@@ -1037,7 +1037,9 @@ function Damage(damageType, num, canBePrevented, afterTrashing, context) {
   intended.damage = num;
   var applyDamage = function() {
 	//opportunity for prevention has passed, intended.damage will now be done
-    Emit("damage", { kind: intended.damageType, amount: intended.damage });
+    //grip: the cards it can take before a flatline; source: the ice being encountered, if any (results, #20)
+    var dmgIce = typeof attackedServer !== "undefined" && attackedServer && approachIce > -1 && CheckEncounter() ? attackedServer.ice[approachIce] : null;
+    Emit("damage", { kind: intended.damageType, amount: intended.damage, grip: runner.grip.length, source: dmgIce ? EventCard(dmgIce) : null });
     Log("Runner takes " + intended.damage + " " + intended.damageType + " damage"); //sound: the damage event, by kind
 	if (intended.damageType == "core") {
 		runner.coreDamage++;
@@ -1355,7 +1357,10 @@ function GainCredits(player, num, temporary = "", sourceCard = null) {
   if (temporary != "") {
     runner.temporaryCredits += num;
     bpcStr = " from " + temporary;
-  } else player.creditPool += num;
+  } else {
+    player.creditPool += num;
+    Emit("credits", { player: EventSide(player), amount: num }); //credits earned in the results (#20)
+  }
   if (num == 1) Log(PlayerName(player) + " gained one credit" + bpcStr);
   else Log(PlayerName(player) + " gained " + num + " credits" + bpcStr);
   UpdateCounters();
@@ -1655,6 +1660,7 @@ function Score(card, afterScore, context) {
   intended.score = card; //if callback sets this to null, the score will not happen
   OpportunityForAvoidPrevent(runner, "responsePreventableScore", [], function () {
     if (intended.score == null) return;
+    var scoredFrom = GetServer(intended.score) ? CardServerName(intended.score) : null; //before it leaves (results, #20)
     MoveCard(intended.score, corp.scoreArea);
     intended.score.faceUp = true;
     PlayFeedback(viewingPlayer == corp ? "score" : "conceded"); //your points, or theirs (#15)
@@ -1677,7 +1683,7 @@ function Score(card, afterScore, context) {
 	$("#history").children().first().removeClass("historyentry-corp").addClass("historyentry-corp-small");
 	//but then restore normal icon afterwards
 	if (historyBreak && currentPhase.historyBreak) historyBreak.style = currentPhase.historyBreak.style;
-    Emit("score", { card: EventCard(intended.score), points: AgendaPoints(corp), agendaPoints: intended.score.agendaPoints , image: EventImage(intended.score) });
+    Emit("score", { card: EventCard(intended.score), points: AgendaPoints(corp), agendaPoints: intended.score.agendaPoints , image: EventImage(intended.score), server: scoredFrom });
     Log(GetTitle(intended.score, true) + " scored");
     SetHistoryThumbnail(intended.score.imageFile, "Score");
 	//currently giving whoever's turn it is priority...not sure this is always going to be right
@@ -1711,7 +1717,7 @@ function Steal() {
     MoveCard(intended.steal, runner.scoreArea);
     intended.steal.faceUp = true;
     if (runner.AI != null) runner.AI.LoseInfoAboutHQCards(intended.steal);
-    Emit("steal", { card: EventCard(intended.steal), points: AgendaPoints(runner), agendaPoints: intended.steal.agendaPoints , image: EventImage(intended.steal) });
+    Emit("steal", { card: EventCard(intended.steal), points: AgendaPoints(runner), agendaPoints: intended.steal.agendaPoints , image: EventImage(intended.steal), server: stolenFromString });
     Log(GetTitle(intended.steal, true) + " stolen");
 	//currently giving whoever's turn it is priority...not sure this is always going to be right
     TriggeredResponsePhase(playerTurn, "responseOnStolen", [], function () {

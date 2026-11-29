@@ -359,6 +359,54 @@ html[data-motion="reduced"] #status .score .ap i.new { animation: chip-fade 160m
 #match-head li .art { flex: none; width: 22px; height: 22px; border-radius: 3px; background: var(--surface-2) center/cover; box-shadow: inset 2px 0 0 var(--gold); }
 #match-head .none { margin: 0; font-size: 12px; color: var(--text-3); }
 
+/* Results (#20; engine/hud.js BuildResults): the sheet scrolls under a fixed art strip; landscape puts the ledgers in a
+   second column. The eye button lifts it to read the board; the pill brings it back. */
+#results > .panel { position: relative; }
+#results .art { flex: none; height: 120px; }
+#results .body { flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: none; gap: 8px; padding-bottom: 0; }
+/* the actions stay in reach however long the ledger runs */
+#results .foot { position: sticky; bottom: 0; z-index: 1; margin-top: 4px; padding: 12px 0 18px; background: linear-gradient(180deg, rgba(12, 17, 24, 0), rgb(12, 17, 24) 14px); }
+#results .main { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; }
+#results .side { width: 100%; }
+#results .side:empty { display: none; }
+#results .rule { width: 100%; }
+#results .vs { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; font-size: 12.5px; color: var(--text-2); }
+#results .vs .who { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+#results .vs .who span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 120px; }
+#results .vs .who.win span { color: var(--gold-bright); }
+#results.lost .vs .who.win span { color: var(--text); }
+#results .vs .port { flex: none; width: 24px; height: 24px; border-radius: 3px; background: var(--surface-2) center 20% / 180% no-repeat; box-shadow: inset 0 0 0 1px rgba(236, 230, 214, 0.14); }
+#results .vs .sep { font-style: normal; font-family: var(--font-display); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-3); }
+#results .moment { margin: 0; font-size: 12.5px; line-height: 1.4; color: var(--text-3); }
+#results .moment b { color: var(--text-2); font-weight: 500; }
+#results .ledger.stats { width: 100%; text-align: left; }
+#results .ledger.stats .lr { min-height: 30px; padding: 3px 0; }
+#results .ledger .v.ember { color: var(--ember); }
+#results .agendas { display: flex; flex-wrap: wrap; gap: 4px; padding: 2px 0 6px; }
+#results .agendas .gap { flex: 1; }
+#results .agendas .ag { position: relative; width: 26px; height: 26px; border-radius: 3px; background: var(--surface-2) center / cover; box-shadow: inset 0 0 0 1px var(--gold); }
+#results .agendas .ag.theirs { box-shadow: inset 0 0 0 1px var(--ember); opacity: 0.85; }
+#results .agendas .ag b { position: absolute; right: -3px; bottom: -3px; min-width: 13px; height: 13px; border-radius: 7px; font: 700 9px/13px var(--font); text-align: center; color: #0b1017; background: var(--gold-bright); }
+#results .agendas .ag.theirs b { background: var(--ember); }
+#results .side .rule { margin: 10px 0 2px; }
+#results .formula { margin: 4px 0 0; font-size: 11.5px; color: var(--text-3); font-variant-numeric: tabular-nums; text-align: right; }
+#results .peek { position: absolute; top: 10px; right: 10px; z-index: 2; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; background: rgba(9, 13, 18, 0.55); color: var(--text-2); }
+#results .peek .glyph { width: 18px; height: 18px; }
+#results .unpeek { display: none; }
+#results.peeking { background: none; pointer-events: none; }
+#results.peeking > .panel { display: none; }
+#results.peeking .unpeek { display: inline-flex; position: absolute; left: 50%; top: 12px; transform: translateX(-50%); pointer-events: auto; min-height: 44px; padding: 0 22px; }
+.gauntlet-score small.formula { color: var(--text-3); font-variant-numeric: tabular-nums; }
+@media (orientation: landscape) and (max-height: 600px) {
+  #results > .panel { width: min(860px, 100%); }
+  #results .art { display: none; }
+  #results .body { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0, 1fr) auto; column-gap: 22px; align-items: start; padding-top: 18px; overflow: hidden; }
+  #results .main { grid-column: 1; grid-row: 1; }
+  #results .side { grid-column: 2; grid-row: 1 / span 2; align-self: stretch; overflow-y: auto; scrollbar-width: none; padding-bottom: 16px; }
+  #results .foot { grid-column: 1; grid-row: 2; position: static; background: none; }
+  #results .peek { top: 6px; right: auto; left: 6px; }
+}
+
 /* The encounter strip (mobile/encounter.js, #18): above the dock while the runner encounters rezzed ice. It takes no
    taps except its lines while the game asks which subroutine to break. In landscape it keeps to the corp's half so it
    never covers the rig's breakers. */

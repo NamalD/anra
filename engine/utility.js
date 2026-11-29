@@ -1079,6 +1079,58 @@ function PlayerName(player) {
  * @method ShowGauntletRecap
  * @param {Object} gauntletState the gauntlet state object
  */
+//GAUNTLET SCORING (#20): one source for the match's credit ledger and the run's score formula, used by Continue
+//Gauntlet, the recap, the lost summary and the results sheet (hud.js), so what the player reads is what is counted.
+//
+//The corp's points that count against the runner leave out the perk agendas (Holdover Directive 10, Subsidiary Gains 11).
+function GauntletCorpPoints() {
+  var pts = 0;
+  for (var i = 0; i < corp.scoreArea.length; i++) {
+    var a = corp.scoreArea[i];
+    if (a.setNumber !== 10 && a.setNumber !== 11) pts += a.agendaPoints || 0;
+  }
+  return pts;
+}
+//this match's credits, as rows: {lines: [{label, value}], total, floorApplied, minimal}
+function GauntletMatchLedger(gauntletState) {
+  var rewards = typeof gauntletConfig !== "undefined" && gauntletConfig && gauntletConfig.matchRewards ? gauntletConfig.matchRewards : null;
+  if (!rewards) return { lines: [{ label: "Victory", value: 5 }], total: 5, floorApplied: false, minimal: 0 };
+  var get = function (k, d) {
+    return typeof rewards[k] !== "undefined" ? rewards[k] : d;
+  };
+  var victory = get("victory", 5), stolen = get("agendaPointStolen", 0), scored = get("agendaPointScored", 0);
+  var boss = get("bossBeaten", 0), minimal = get("minimalCredits", 0);
+  //bosses are every fourth opponent (index 3, 7, 11)
+  var n = typeof gauntletState.currentOpponentIndex === "number" ? gauntletState.currentOpponentIndex + 1 : 0;
+  var isBoss = n > 0 && n % 4 === 0;
+  var lines = [{ label: "Victory", value: victory }];
+  if (isBoss && boss > 0) lines.push({ label: "Boss Defeated", value: boss });
+  for (var i = 0; i < runner.scoreArea.length; i++) lines.push({ label: runner.scoreArea[i].title + " stolen", value: runner.scoreArea[i].agendaPoints * stolen });
+  for (var i = 0; i < corp.scoreArea.length; i++) {
+    var a = corp.scoreArea[i];
+    if (a.setNumber !== 10 && a.setNumber !== 11) lines.push({ label: a.title + " scored", value: a.agendaPoints * scored });
+  }
+  var total = victory + stolen * AgendaPoints(runner) + scored * GauntletCorpPoints() + (isBoss ? boss : 0);
+  var floorApplied = total < minimal;
+  return { lines: lines, total: floorApplied ? minimal : total, floorApplied: floorApplied, minimal: minimal };
+}
+//the run's score: agenda points stolen, less those scored against you, plus a credit bonus; Strict packs takes 20%
+function GauntletScore(stolen, scored, credits, strictPacks) {
+  var divisor = typeof gauntletConfig !== "undefined" && gauntletConfig.matchRewards && gauntletConfig.matchRewards.creditScoreDivisor ? gauntletConfig.matchRewards.creditScoreDivisor : 10;
+  var creditBonus = Math.round(credits / divisor);
+  var raw = stolen - scored + creditBonus;
+  var score = Math.max(0, raw);
+  var penalty = 0;
+  if (strictPacks) {
+    penalty = Math.round(score * 0.2);
+    score = Math.max(0, score - penalty);
+  }
+  //"9 stolen − 4 scored + 42¢ ÷ 10 (4) = 9", with the floor at 0 and the Strict packs cut when they apply
+  var formula = stolen + " stolen − " + scored + " scored + " + credits + "¢ ÷ " + divisor + " (" + creditBonus + ")";
+  if (raw < 0 || penalty) formula += " = " + raw + (raw < 0 ? ", at least 0" : "") + (penalty ? ", − " + penalty + " Strict packs" : "");
+  return { stolen: stolen, scored: scored, credits: credits, divisor: divisor, creditBonus: creditBonus, raw: raw, penalty: penalty, score: score, formula: formula + " = " + score };
+}
+
 function ShowGauntletRecap(gauntletState) {
   // Calculate score:
   // +1 for each agenda point runner stole (all games including this one)
@@ -1088,35 +1140,10 @@ function ShowGauntletRecap(gauntletState) {
   var baseCredits = gauntletState.credits || 0;
   var creditsWon = gauntletState.creditsWon || 0;
   var totalCredits = baseCredits + creditsWon;
-  var creditScoreDivisor = (typeof gauntletConfig !== 'undefined' && gauntletConfig.matchRewards && gauntletConfig.matchRewards.creditScoreDivisor) 
-    ? gauntletConfig.matchRewards.creditScoreDivisor 
-    : 10;
-  var creditBonus = Math.round(totalCredits / creditScoreDivisor);
-  
   // Agenda points across all games (already includes current game since state was updated)
-  var agendaStolen = gauntletState.agendaStolen || 0;
-  var agendaScored = gauntletState.agendaScored || 0;
-  
-  var rawScore = agendaStolen - agendaScored + creditBonus;
-  var score = Math.max(0, rawScore);
-  
-  // Apply Strict Packs penalty (20% reduction)
-  var strictPacksPenalty = 0;
-  if (gauntletState.strictPacks) {
-    strictPacksPenalty = Math.round(score * 0.2);
-    score = Math.max(0, score - strictPacksPenalty);
-  }
-  
-  console.log("=== GAUNTLET COMPLETE SCORE CALCULATION ===");
-  console.log("agendaStolen (all games): +" + agendaStolen);
-  console.log("agendaScored (all games): -" + agendaScored);
-  console.log("credits: " + baseCredits + " + creditsWon (all games): " + creditsWon + " = " + totalCredits);
-  console.log("creditBonus: round(" + totalCredits + " / " + creditScoreDivisor + ") = " + creditBonus);
-  console.log("rawScore: " + agendaStolen + " - " + agendaScored + " + " + creditBonus + " = " + rawScore);
-  if (gauntletState.strictPacks) {
-    console.log("strictPacksPenalty: -" + strictPacksPenalty + " (20% of " + (score + strictPacksPenalty) + ")");
-  }
-  console.log("FINAL SCORE: " + score);
+  var tally = GauntletScore(gauntletState.agendaStolen || 0, gauntletState.agendaScored || 0, totalCredits, gauntletState.strictPacks);
+  var score = tally.score;
+  var strictPacksPenalty = tally.penalty;
   
   // Update achievements and high scores
   var gauntletLength = gauntletState.opponents ? gauntletState.opponents.length : 0;
@@ -1205,6 +1232,7 @@ function ShowGauntletRecap(gauntletState) {
   if (gauntletState.strictPacks && strictPacksPenalty > 0) {
     recapHtml += '<small>Strict packs −' + strictPacksPenalty + '</small>';
   }
+  recapHtml += '<small class="formula">' + tally.formula + '</small>';
   recapHtml += '</div>';
   recapHtml += '<button class="button primary gauntlet-summary-done" onclick="window.location.href=\'index.php\';">Back to menu</button>';
   recapHtml += '</div>';
@@ -1215,7 +1243,8 @@ function ShowGauntletRecap(gauntletState) {
   if (!recapModal) {
     recapModal = document.createElement('div');
     recapModal.id = 'gauntlet-recap-modal';
-    recapModal.className = 'modal';
+    recapModal.className = 'modal';
+
     document.body.appendChild(recapModal);
   }
   
@@ -1284,32 +1313,9 @@ function ShowGauntletLostModal(gauntletState) {
   
   // Total credits includes base credits plus agenda rewards from this game (but not victory/bossBeaten)
   var totalCredits = baseCredits + agendaCreditsThisGame;
-  var creditBonus = Math.round(totalCredits / creditScoreDivisor);
-  
-  // Total agenda points for score calculation
-  var totalAgendaStolen = agendaStolenPrev + agendaStolenThisGame;
-  var totalAgendaScored = agendaScoredPrev + agendaScoredThisGame;
-  
-  var rawScore = totalAgendaStolen - totalAgendaScored + creditBonus;
-  var score = Math.max(0, rawScore);
-  
-  // Apply Strict Packs penalty (20% reduction)
-  var strictPacksPenalty = 0;
-  if (gauntletState.strictPacks) {
-    strictPacksPenalty = Math.round(score * 0.2);
-    score = Math.max(0, score - strictPacksPenalty);
-  }
-  
-  console.log("=== GAUNTLET LOST SCORE CALCULATION ===");
-  console.log("agendaStolen (previous): " + agendaStolenPrev + " + (this game): " + agendaStolenThisGame + " = +" + totalAgendaStolen);
-  console.log("agendaScored (previous): " + agendaScoredPrev + " + (this game): " + agendaScoredThisGame + " = -" + totalAgendaScored);
-  console.log("credits: " + baseCredits + " + agendaCredits: (" + agendaStolenThisGame + " × " + agendaPointStolenReward + ") + (" + agendaScoredThisGame + " × " + agendaPointScoredReward + ") = " + baseCredits + " + " + agendaCreditsThisGame + " = " + totalCredits);
-  console.log("creditBonus: round(" + totalCredits + " / " + creditScoreDivisor + ") = " + creditBonus);
-  console.log("rawScore: " + totalAgendaStolen + " - " + totalAgendaScored + " + " + creditBonus + " = " + rawScore);
-  if (gauntletState.strictPacks) {
-    console.log("strictPacksPenalty: -" + strictPacksPenalty + " (20% of " + (score + strictPacksPenalty) + ")");
-  }
-  console.log("FINAL SCORE: " + score);
+  var tally = GauntletScore(agendaStolenPrev + agendaStolenThisGame, agendaScoredPrev + agendaScoredThisGame, totalCredits, gauntletState.strictPacks);
+  var score = tally.score;
+  var strictPacksPenalty = tally.penalty;
   
   // Update high scores (but not achievements since gauntlet was not completed)
   var runnerIdentity = gauntletState.runnerIdentity || null;
@@ -1406,6 +1412,7 @@ function ShowGauntletLostModal(gauntletState) {
   if (gauntletState.strictPacks && strictPacksPenalty > 0) {
     lostHtml += '<small>Strict packs −' + strictPacksPenalty + '</small>';
   }
+  lostHtml += '<small class="formula">' + tally.formula + '</small>';
   lostHtml += '</div>';
   lostHtml += '<button class="button primary gauntlet-summary-done" onclick="window.location.href=\'index.php\';">Back to menu</button>';
   lostHtml += '</div>';
@@ -1416,7 +1423,8 @@ function ShowGauntletLostModal(gauntletState) {
   if (!lostModal) {
     lostModal = document.createElement('div');
     lostModal.id = 'gauntlet-lost-modal';
-    lostModal.className = 'modal';
+    lostModal.className = 'modal';
+
     document.body.appendChild(lostModal);
   }
   
@@ -1688,87 +1696,12 @@ function PlayerWin(player, msgstr) {
           // Note: agendaPointScored is typically negative, so we add it (not subtract)
           if (typeof gauntletConfig !== 'undefined' && gauntletConfig && gauntletConfig.matchRewards) {
             try {
-              var rewards = gauntletConfig.matchRewards;
-              var victory = (typeof rewards.victory !== 'undefined') ? rewards.victory : 5;
-              var agendaPointStolen = (typeof rewards.agendaPointStolen !== 'undefined') ? rewards.agendaPointStolen : 0;
-              var agendaPointScored = (typeof rewards.agendaPointScored !== 'undefined') ? rewards.agendaPointScored : 0;
-              var bossBeatenReward = (typeof rewards.bossBeaten !== 'undefined') ? rewards.bossBeaten : 0;
-              var minimalCredits = (typeof rewards.minimalCredits !== 'undefined') ? rewards.minimalCredits : 0;
-              
-              var runnerPoints = AgendaPoints(runner);
-              var corpPoints = AgendaPoints(corp);
-              
-              // Calculate corp points excluding perk agendas (Holdover Directive ID 10, Subsidiary Gains ID 11)
-              var corpPointsExcludingPerks = 0;
-              if (corp.scoreArea && corp.scoreArea.length > 0) {
-                for (var i = 0; i < corp.scoreArea.length; i++) {
-                  var agenda = corp.scoreArea[i];
-                  if (agenda.setNumber !== 10 && agenda.setNumber !== 11) {
-                    corpPointsExcludingPerks += (agenda.agendaPoints || 0);
-                  }
-                }
-              }
-              
-              // Check if this was a boss opponent (4th, 8th, 12th - i.e. index 3, 7, 11)
-              var opponentNumber = (typeof currentOpponentIndex === 'number') ? currentOpponentIndex + 1 : 0;
-              var isBossOpponent = (opponentNumber > 0 && opponentNumber % 4 === 0);
-              
-              // Build the creditsWonText breakdown
-              var breakdownLines = [];
-              
-              // Victory bonus
-              breakdownLines.push({ label: "Victory", value: victory });
-              
-              // Boss beaten bonus
-              if (isBossOpponent && bossBeatenReward > 0) {
-                breakdownLines.push({ label: "Boss Defeated", value: bossBeatenReward });
-              }
-              
-              // Stolen agendas (runner's score area)
-              if (runner.scoreArea && runner.scoreArea.length > 0) {
-                for (var i = 0; i < runner.scoreArea.length; i++) {
-                  var agenda = runner.scoreArea[i];
-                  var agendaCredits = agenda.agendaPoints * agendaPointStolen;
-                  breakdownLines.push({ label: agenda.title + " stolen", value: agendaCredits });
-                }
-              }
-              
-              // Scored agendas by corp (corp's score area) - these are penalties
-              // Exclude Holdover Directive (ID 10) and Subsidiary Gains (ID 11) as these are perk agendas
-              if (corp.scoreArea && corp.scoreArea.length > 0) {
-                for (var i = 0; i < corp.scoreArea.length; i++) {
-                  var agenda = corp.scoreArea[i];
-                  // Exclude Holdover Directive (ID 10) and Subsidiary Gains (ID 11)
-                  if (agenda.setNumber !== 10 && agenda.setNumber !== 11) {
-                    var agendaCredits = agenda.agendaPoints * agendaPointScored;
-                    breakdownLines.push({ label: agenda.title + " scored", value: agendaCredits });
-                  }
-                }
-              }
-              
-              // Calculate total credits for this match (use corpPointsExcludingPerks to exclude perk agendas)
-              var creditsThisMatch = victory 
-                + (agendaPointStolen * runnerPoints) 
-                + (agendaPointScored * corpPointsExcludingPerks)
-                + (isBossOpponent ? bossBeatenReward : 0);
-              
-              // Check if minimalCredits floor applies
-              var floorApplied = false;
-              if (creditsThisMatch < minimalCredits) {
-                floorApplied = true;
-                creditsThisMatch = minimalCredits;
-              }
-              
-              // Build the text representation
-              var textLines = [];
-              for (var i = 0; i < breakdownLines.length; i++) {
-                var line = breakdownLines[i];
-                var valueStr = (line.value >= 0 ? "+" : "") + line.value;
-                textLines.push(line.label + ": " + valueStr);
-              }
-              if (floorApplied) {
-                textLines.push("(Minimum of " + minimalCredits + " credits applied)");
-              }
+              var ledger = GauntletMatchLedger(gauntletState);
+              var creditsThisMatch = ledger.total;
+              var textLines = ledger.lines.map(function (line) {
+                return line.label + ": " + (line.value >= 0 ? "+" : "") + line.value;
+              });
+              if (ledger.floorApplied) textLines.push("(Minimum of " + ledger.minimal + " credits applied)");
               textLines.push("Total: " + creditsThisMatch + " credits");
               
               gauntletState.creditsWonText = textLines.join("\n");
@@ -4378,4 +4311,4 @@ function FindCardDefWithMostSimilarTitle(str) {
 	}
   }
   return cardSet[mostSimilarIndex];
-}
+}

@@ -1157,6 +1157,7 @@ function StartGame() {
     });
   }
   
+  if (typeof MatchStats !== "undefined") MatchStats.Start(); //the results sheet's duration and counts (#20)
   if (!currentPhase) IncrementPhase(); //move to first phase
   if (!skipShuffleAndDraw) {
     

@@ -65,6 +65,7 @@ const HEAD_INJECT = [
   '<script src="mobile/feel.js"></script>',
   '<script src="mobile/board-fx.js"></script>',
   '<script src="mobile/moments.js"></script>',
+  '<script src="mobile/matchstats.js"></script>',
   '<script src="mobile/encounter.js"></script>',
   '<script src="mobile/mobile.js"></script>',
   '<script src="mobile/dialog.js"></script>',
