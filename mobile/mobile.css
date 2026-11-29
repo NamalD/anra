@@ -327,6 +327,11 @@ html.anra-installed .fullscreen-button {
   white-space: nowrap;
 }
 
+/* Drag (engine/cardrenderer/dragfx.js, #16): the cost chip above a dragged card, and the clicks it would spend */
+#drag-cost { position: fixed; z-index: 26; display: none; padding: 4px 10px; border: 1px solid var(--accent-line); border-radius: 999px; background: var(--glass); color: var(--text); font: 600 12px/1.2 var(--font); font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45); }
+#drag-cost.short { border-color: var(--ember-line); color: var(--ember); }
+#status .pips i.spend { opacity: 0.3; transition: opacity 120ms; }
+
 /* The moment strip (mobile/moments.js, #15): the card's art band across the top of the board over a bottom-up
    scrim, one line under it; it never takes a tap */
 #moment-strip { position: fixed; left: 0; right: 0; top: calc(54px + env(safe-area-inset-top)); height: 92px; z-index: 30; pointer-events: none; overflow: hidden; background: var(--sheet); border-bottom: 1px solid var(--gold-line); animation: moment-in 220ms var(--ease-enter) both; }

@@ -117,6 +117,12 @@ function BoardPlacer(corpView, w, h, fx, fy) {
     layer.addChild(renderer.sprite);
   };
   var put = function (card, sx, sy, form, deg) {
+    //a drag preview (dragfx.js) lays the board out with the dragged card in place: note its slot, leave the card be
+    if (typeof DragFx !== "undefined") {
+      var px = fx(sx);
+      var py = fy(sy);
+      if (DragFx.Capture(card, corpView ? w - px : px, corpView ? h - py : py, form)) return;
+    }
     var r = card.renderer;
     r.form = form;
     if (placer.track) placer.track.push(r);

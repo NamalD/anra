@@ -472,6 +472,7 @@ function RenderCard(card, modifier, i) {
 function RenderCards(cards, modifier) {
   var ret = [];
   for (var i = 0; i < cards.length; i++) {
+    if (typeof DragFx !== "undefined" && DragFx.Skip(cards[i], cards)) continue; //a drag preview's card stays as it is
     RenderCard(cards[i], modifier, i);
     if (typeof cards[i].hostedCards !== "undefined") {
       for (var j = 0; j < cards[i].hostedCards.length; j++) {

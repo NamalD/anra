@@ -64,6 +64,11 @@ var CardRenderer = {
   //pile in this task, 90 ms apart (the opening deal, Draw, a mulligan's return)
   TagTravel: function (renderer, kind, pileKey) {
     var self = CardRenderer;
+    //a card just dropped from a drag makes this trip as the drop's snap into place (dragfx.js Landing)
+    if (renderer.dropPending != null) {
+      if (self.clock - renderer.dropPending < 1500 && (kind === "install" || kind === null)) kind = "drop";
+      renderer.dropPending = null;
+    }
     var n = self.travelCounts[pileKey] || 0;
     self.travelCounts[pileKey] = n + 1;
     if (!self.travelReset) {
@@ -902,7 +907,7 @@ var CardRenderer = {
       //values each frame and takes off again the next, so a wobble ends exactly where the card is; fadeMs runs the
       //120 ms fade that replaces travel under reduced motion
       this.sprite.anraJuice = { s: 0, r: 0 };
-      this.juiced = { s: 0, r: 0 };
+      this.juiced = { s: 0, r: 0, x: 0, y: 0 };
       this.fadeMs = 1000;
       this.tick = function (delta) {
 		if (!this.sprite.anchor) return; //anchor has been destroyed, stop updating
@@ -911,6 +916,11 @@ var CardRenderer = {
           this.sprite.scale.y /= 1 + juiced.s;
           this.sprite.rotation -= juiced.r;
           juiced.s = juiced.r = 0;
+        }
+        if (juiced.x !== 0 || juiced.y !== 0) {
+          this.sprite.x -= juiced.x;
+          this.sprite.y -= juiced.y;
+          juiced.x = juiced.y = 0;
         }
         var reduced = typeof Motion !== "undefined" && Motion.level === "reduced";
         //strength and cost badges re-read the game only when its state changes
@@ -1249,6 +1259,8 @@ var CardRenderer = {
               //an agenda pauses, lifted, then flies its 500 ms arc (agendafx.js)
               var pause = agenda ? AgendaFx.HOLD : 0;
               if (agenda) ms = AgendaFx.FLY;
+              //a drop flies into its slot and a refused one rubber-bands home, both in 200 ms (dragfx.js)
+              if (tag && (tag.kind === "drop" || tag.kind === "snapback")) ms = 200;
               ms /= CardRenderer.TravelSpeed();
               pause /= CardRenderer.TravelSpeed();
               this.travel = tw = {
@@ -1268,9 +1280,11 @@ var CardRenderer = {
               travelObj.y = tw.ty;
               this.sprite.rotation = tw.tr;
               this.travel = null;
+              if (tw.kind === "drop" && typeof Feel !== "undefined") Feel.juice(this.sprite, 0.2, 0, "action", 280);
             } else {
               var te = 1 - Math.pow(1 - tp, 4); //emphasized decelerate: leaves briskly, settles without overshoot
               if (tw.kind === "agenda") te = tp < 0.5 ? 4 * tp * tp * tp : 1 - Math.pow(-2 * tp + 2, 3) / 2; //a flight: eases out and in
+              else if (tw.kind === "snapback") te = 1 + 2.70158 * Math.pow(tp - 1, 3) + 1.70158 * Math.pow(tp - 1, 2); //overshoots home
               var bump = Math.sin(Math.PI * tp);
               travelObj.x = tw.fx + (tw.tx - tw.fx) * te;
               //a draw arcs up the screen (the world is turned round in corp view)
@@ -1525,13 +1539,26 @@ var CardRenderer = {
         var lift = this.travelKind === "install" && this.travelP < 1 ? 0.03 * Math.sin(Math.PI * this.travelP) : 0;
         if (this.runLiftNow > 0) lift = (1 + lift) * (1 + 0.1 * this.runLiftNow) - 1;
         if (this.agendaLift > 0) lift = (1 + lift) * (1 + this.agendaLift) - 1;
-        if (jz.s !== 0 || jz.r !== 0 || lift !== 0) {
+        //a press lifts, tilts and leans the card and parts its neighbours (dragfx.js)
+        var dz = typeof DragFx !== "undefined" ? DragFx.Card(this, cardRenderer.app.ticker.elapsedMS) : null;
+        var dragR = 0;
+        if (dz) {
+          if (dz.s) lift = (1 + lift) * (1 + dz.s) - 1;
+          dragR = dz.r;
+          if (dz.x || dz.y) {
+            this.sprite.x += dz.x;
+            this.sprite.y += dz.y;
+            juiced.x = dz.x;
+            juiced.y = dz.y;
+          }
+        }
+        if (jz.s !== 0 || jz.r !== 0 || lift !== 0 || dragR !== 0) {
           var js = (1 + jz.s) * (1 + lift) - 1;
           this.sprite.scale.y *= 1 + js;
           this.sprite.scale.x *= 1 + js;
-          this.sprite.rotation += jz.r;
+          this.sprite.rotation += jz.r + dragR;
           juiced.s = js;
-          juiced.r = jz.r;
+          juiced.r = jz.r + dragR;
         }
 
         //scored and stolen agendas carry a foil sheen (agendafx.js)
@@ -1788,7 +1815,12 @@ var CardRenderer = {
         if (pixi_playThreshold(this.card)) {
           var dropped = ResolveClick(this.card);
           if (!dropped) PlayFeedback("blocked"); //dropped where it can't go
-          if (dropped) {
+          var hand = PlayerHand(this.card.card.player);
+          if (dropped && hand.indexOf(this.card.card) < 0 && typeof DragFx !== "undefined") {
+            //it went: its next trip is the snap into its slot (the ghost)
+            DragFx.Landing(this.card, "drop");
+          } else if (dropped) {
+            //still in hand while a choice settles where it goes: wait where it was let go
             this.card.storedPosition.x = this.x;
             this.card.storedPosition.y = this.y;
             this.card.destinationPosition.x = this.x;
@@ -2835,6 +2867,7 @@ function pixi_onDragStart(event) {
   pixi_holdCard.sprite.y = pixi_holdCard.storedPosition.y;
 
   if (this.card.availability != 2) return; //2 is dragging
+  if (typeof DragFx !== "undefined") DragFx.Press(this.card, pixi_mousePosition);
 
   // store a reference to the data (in 'this' i.e. the sprite)
   // the reason for this is because of multitouch
@@ -2857,6 +2890,9 @@ function pixi_onDragEnd(event) {
   //note this is all in the context of sprite
   pixi_mousePosition = event.data.getLocalPosition(this.parent);
   this.alpha = 1;
+  //a card let go of goes home in a 200 ms rubber band, unless OnClick (next) drops it in place
+  if (this.dragging && typeof DragFx !== "undefined") DragFx.Landing(this.card, "snapback");
+  if (typeof DragFx !== "undefined" && DragFx.state.press === this.card) DragFx.Release();
   this.dragging = false;
   this.lifted = false;
   pixi_draggingCard = null;
@@ -2891,8 +2927,12 @@ function pixi_onDragMove(event) {
     PlayFeedback("lift", { x: EventX(this.card.card) });
   }
   if (this.dragging) {
-    this.position.x = pixi_mousePosition.x;
-    this.position.y = pixi_mousePosition.y;
+    //the card chases the finger from its tick (dragfx.js); without it, it sits under the finger
+    if (typeof DragFx !== "undefined") this.card.dragTo = { x: pixi_mousePosition.x, y: pixi_mousePosition.y };
+    else {
+      this.position.x = pixi_mousePosition.x;
+      this.position.y = pixi_mousePosition.y;
+    }
   }
 }
 

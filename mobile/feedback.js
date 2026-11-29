@@ -399,7 +399,7 @@
     tag: { bus: "sfx", gain: 0.9, reverb: 0.35, vib: [20, 30, 20, 30, 20], fn: function (v) {
       for (var i = 0; i < 3; i++) tone(v, 587, i * 0.12, 0.1, { type: "triangle", gain: 0.16 * Math.pow(0.5, i), lowpass: 2400 - i * 600 });
     } },
-    blocked: { bus: "ui", gain: 0.8, vib: [40, 60, 40], fn: function (v) {
+    blocked: { bus: "ui", gain: 0.8, vib: [15], fn: function (v) {
       tone(v, 140, 0, 0.07, { type: "square", gain: 0.1, lowpass: 700 });
       tone(v, 140, 0.1, 0.07, { type: "square", gain: 0.1, lowpass: 700 });
     } },
