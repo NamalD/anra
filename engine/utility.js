@@ -1210,7 +1210,7 @@ function ShowGauntletRecap(gauntletState) {
   opponentListHtml += '</div>';
   
   // Create recap modal content
-  var recapHtml = '<div class="solo-menu gauntlet-summary">';
+  var recapHtml = '<div class="solo-menu gold gauntlet-summary">';
   recapHtml += '<span class="menu-close" onclick="window.location.href=\'index.php\';">✕</span>';
   recapHtml += '<div class="solo-logo">';
   recapHtml += '<h1 class="logo-text">Gauntlet complete</h1>';
@@ -1412,7 +1412,7 @@ function ShowGauntletLostModal(gauntletState) {
   var totalOpponents = gauntletState.opponents ? gauntletState.opponents.length : 0;
   
   // Create lost modal content (similar to recap but with GAUNTLET LOST title)
-  var lostHtml = '<div class="solo-menu gauntlet-summary">';
+  var lostHtml = '<div class="solo-menu ember gauntlet-summary">';
   lostHtml += '<span class="menu-close" onclick="window.location.href=\'index.php\';">✕</span>';
   lostHtml += '<div class="solo-logo">';
   lostHtml += '<h1 class="logo-text gauntlet-lost-title">Gauntlet lost</h1>';

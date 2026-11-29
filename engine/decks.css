@@ -19,450 +19,128 @@
 /* ---- Page frame --------------------------------------------------------- */
 
 /* Body is the scroll container on these pages */
-body.deck-builder-page:has(#dataentry), body.deck-builder-page {
-  overflow-y: auto !important;
-  overflow-x: hidden;
-  height: auto;
-  min-height: 100vh;
-}
-
-body.deck-builder-page #contentcontainer {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  width: 100%;
-  min-height: 100vh;
-  padding: 0 max(var(--gutter), env(safe-area-inset-right)) max(32px, env(safe-area-inset-bottom)) max(var(--gutter), env(safe-area-inset-left));
-}
-
-body.deck-builder-page #dataentry {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  width: 100%;
-  padding-top: max(8px, env(safe-area-inset-top));
-}
-
-body.deck-builder-page #dataentry > br, body.deck-builder-page .leftrow > br {
-  display: none;
-}
-
-body.deck-builder-page .leftrow {
-  width: 100%;
-}
 
 /* Top bar: back to the menu and the page title */
-body.deck-builder-page .page-bar {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 52px;
-}
-body.deck-builder-page .page-bar .page-title {
-  font-size: 20px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-body.deck-builder-page .page-bar #exittomenu {
-  min-height: 40px;
-  padding: 8px 14px 8px 10px;
-  gap: 4px;
-  border-radius: var(--radius-pill);
-  font-size: 14px;
-  color: var(--text-muted);
-}
-body.deck-builder-page .page-bar #exittomenu::before {
-  content: "";
-  width: 18px;
-  height: 18px;
-  background: currentColor;
-  -webkit-mask: var(--icon-back) center / contain no-repeat;
-  mask: var(--icon-back) center / contain no-repeat;
-}
 
 /* Small section headings ("Current deck") */
-body.deck-builder-page .deck-heading, body.deck-builder-page .section-label {
-  margin: 0 2px 8px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text-muted);
-}
 
 /* ---- Identity, stats and opponent ---------------------------------------- */
 
-body.deck-builder-page .identity-panel {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 12px;
-}
-body.deck-builder-page .identity-panel select {
-  flex: 1 1 100%;
-  width: 100%;
-  min-height: 48px;
-  font-weight: 600;
-}
-body.deck-builder-page #identityselect:disabled {
-  opacity: 1;
-  color: var(--text-muted);
-  cursor: default;
-}
-
-body.deck-builder-page #identity {
-  flex: 0 0 auto;
-  width: 112px;
-  aspect-ratio: 300 / 419;
-  object-fit: cover;
-  border-radius: var(--card-radius);
-  background: var(--surface-2);
-  box-shadow: var(--shadow);
-  color: transparent;
-  cursor: pointer;
-  transition: transform var(--fast) var(--ease);
-}
-body.deck-builder-page #identity:active {
-  transform: scale(0.96);
-}
-
-body.deck-builder-page .rightpart {
-  flex: 1 1 0;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
 /* Problems the deck parser reports land in #output as plain text */
-body.deck-builder-page #output {
-  font-size: 13px;
-  color: var(--danger);
-  line-height: 1.45;
-}
-
-body.deck-builder-page .deck-stats {
-  padding: 8px 14px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
-  color: var(--text);
-}
-body.deck-builder-page .deck-stat {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 8px;
-  padding: 5px 0;
-  font-size: 14px;
-  font-weight: 650;
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-  white-space: nowrap;
-}
-body.deck-builder-page .deck-stat + .deck-stat, body.deck-builder-page .deck-stat + .collection-stat-wrapper, body.deck-builder-page .collection-stat-wrapper + .deck-stat {
-  border-top: 1px solid var(--line);
-}
-body.deck-builder-page .deck-stat .stat-label {
-  font-weight: 500;
-  color: var(--text-muted);
-  text-align: left;
-  white-space: nowrap;
-}
-body.deck-builder-page .deck-stat.bad {
-  color: var(--danger);
-}
 
 /* Collection row expands into a per-faction breakdown */
-body.deck-builder-page .collection-stat {
-  cursor: pointer;
-  user-select: none;
-  -webkit-user-select: none;
-}
-body.deck-builder-page .collection-stat .stat-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-body.deck-builder-page .collection-stat .stat-label::after {
-  content: "";
-  width: 14px;
-  height: 14px;
-  background: var(--text-faint);
-  -webkit-mask: var(--icon-chevron-down) center / contain no-repeat;
-  mask: var(--icon-chevron-down) center / contain no-repeat;
-  transform: rotate(180deg);
-  transition: transform var(--med) var(--ease);
-}
-body.deck-builder-page .collection-stat-wrapper.collapsed .collection-stat .stat-label::after {
-  transform: none;
-}
-body.deck-builder-page .collection-stat-wrapper.collapsed .collection-details {
-  display: none;
-}
-body.deck-builder-page .collection-details {
-  margin: 0 0 6px;
-  padding: 6px 10px;
-  border-radius: var(--radius-sm);
-  background: var(--surface-2);
-  animation: sheet-in var(--med) var(--ease);
-}
-body.deck-builder-page .collection-details > div {
-  display: flex;
-  justify-content: space-between;
-  padding: 2px 0;
-  font-size: 13px;
-  color: var(--text-muted);
-  font-variant-numeric: tabular-nums;
-}
 
 /* Opponent box (deck builder): a header that expands to the identity */
-body.deck-builder-page #opponentid {
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
-  overflow: hidden;
-}
-body.deck-builder-page #opponentid .opponent-header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0 12px 0 14px;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  user-select: none;
-  -webkit-user-select: none;
-  transition: background var(--fast) var(--ease);
-}
-body.deck-builder-page #opponentid .opponent-header:active {
-  background: var(--surface-2);
-}
-body.deck-builder-page #opponentid .opponent-title {
-  flex: 1;
-}
-body.deck-builder-page #opponentid .opponent-arrow {
-  width: 16px;
-  height: 16px;
-  font-size: 0;
-  background: var(--text-muted);
-  -webkit-mask: var(--icon-chevron-down) center / contain no-repeat;
-  mask: var(--icon-chevron-down) center / contain no-repeat;
-  transition: transform var(--med) var(--ease);
-}
-body.deck-builder-page #opponentid:not(.collapsed) .opponent-arrow {
-  transform: rotate(180deg);
-}
-body.deck-builder-page #opponentid.collapsed .opponent-body {
-  display: none;
-}
-body.deck-builder-page #opponentid .opponent-body {
-  padding: 2px 14px 14px;
-  cursor: pointer;
-  animation: sheet-in var(--med) var(--ease);
-}
-body.deck-builder-page #opponentid .opponent-body img {
-  display: block;
-  width: 88px;
-  border-radius: var(--card-radius);
-  box-shadow: var(--shadow);
-  transition: transform var(--fast) var(--ease);
-}
-body.deck-builder-page #opponentid .opponent-body:active img {
-  transform: scale(0.96);
-}
 
 /* Gauntlet opponent gallery (legacy, kept in case it is shown) */
-body.deck-builder-page #opponentid .opponent-gallery {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding: 10px 14px 14px;
-}
-body.deck-builder-page #opponentid .opponent-identity-img {
-  width: 52px;
-  border-radius: var(--card-radius);
-  cursor: pointer;
-  transition: transform var(--fast) var(--ease);
-}
-body.deck-builder-page #opponentid .opponent-identity-img:active {
-  transform: scale(0.94);
-}
-body.deck-builder-page #opponentid .opponent-identity-img.defeated {
-  filter: grayscale(1);
-  opacity: 0.4;
-  pointer-events: none;
-}
 
 /* Pool check messages (gauntlet), inserted after the identity image */
-body.deck-builder-page .pool-verification-alert, body.deck-builder-page .pool-verification-warning {
+body.gauntlet-page .pool-verification-alert, body.gauntlet-page .pool-verification-warning {
   order: 10;
   flex: 1 1 100%;
   padding: 12px 14px;
-  border: 1px solid var(--danger-line);
-  border-radius: var(--radius);
-  background: var(--danger-soft);
+  border: 1px solid var(--ember-line);
+  border-radius: var(--r-tile);
+  background: var(--ember-soft);
   color: var(--text);
   font-size: 14px;
   font-weight: 500;
   line-height: 1.5;
-  animation: sheet-in var(--slow) var(--ease);
+  animation: sheet-in var(--t-travel) var(--ease-enter);
 }
-body.deck-builder-page .pool-verification-warning {
+body.gauntlet-page .pool-verification-warning {
   border-color: rgba(243, 185, 79, 0.42);
   background: var(--warning-soft);
 }
-body.deck-builder-page .pool-verification-alert strong {
-  color: var(--danger);
+body.gauntlet-page .pool-verification-alert strong {
+  color: var(--ember);
 }
-body.deck-builder-page .pool-verification-warning strong {
+body.gauntlet-page .pool-verification-warning strong {
   color: var(--warning);
 }
 
 /* ---- Action buttons ----------------------------------------------------- */
 
-body.deck-builder-page .leftrow.buttons {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 8px;
-}
-body.deck-builder-page .leftrow.buttons .button {
-  grid-column: span 2;
-  min-width: 0;
-  min-height: 52px;
-  padding: 8px 8px;
-  flex-direction: column;
-  gap: 1px;
-  font-size: 14px;
-  line-height: 1.2;
-  overflow-wrap: anywhere;
-}
 /* Cycling buttons show what they set on top and the current value below */
-body.deck-builder-page .button small {
-  display: block;
-  font-size: 11px;
-  font-weight: 500;
-  color: var(--text-muted);
-}
-body.deck-builder-page #launch {
-  grid-column: 1 / -1;
-  min-height: 54px;
-  flex-direction: row;
-  font-size: 16px;
-  font-weight: 650;
-}
-body.deck-builder-page #buycards, body.deck-builder-page #hackopponents {
-  grid-column: span 3;
-}
-body.deck-builder-page #launch:disabled {
-  background: var(--surface-2);
-  border-color: var(--line-strong);
-  color: var(--text-muted);
-  box-shadow: none;
-  opacity: 1;
-}
 
 /* ---- Deck list ---------------------------------------------------------- */
 
 /* Deck builder: editable text list */
-body.deck-builder-page textarea#deck {
-  display: block;
-  width: 100%;
-  min-height: 140px;
-  max-height: 60vh;
-  padding: 12px 14px;
-  border-radius: var(--radius);
-  background: var(--surface);
-  border-color: var(--line);
-  font-size: 14px;
-  line-height: 1.6;
-  resize: vertical;
-}
 
 /* Gauntlet: read-only list grouped by type */
-body.deck-builder-page div#deck {
+body.gauntlet-page div#deck {
   min-height: 80px;
   padding: 6px;
   border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border-radius: var(--r-tile);
   background: var(--surface);
   font-size: 14px;
-  color: var(--text-muted);
+  color: var(--text-3);
   white-space: normal;
 }
-body.deck-builder-page div#deck:empty::before {
+body.gauntlet-page div#deck:empty::before {
   content: "No cards yet";
   display: block;
   padding: 24px 0;
   text-align: center;
-  color: var(--text-faint);
+  color: var(--text-off);
 }
-body.deck-builder-page .deck-category + .deck-category {
+body.gauntlet-page .deck-category + .deck-category {
   margin-top: 6px;
 }
-body.deck-builder-page .deck-category-header {
+body.gauntlet-page .deck-category-header {
   padding: 10px 10px 4px;
   font-size: 12px;
   font-weight: 650;
-  color: var(--text-faint);
+  color: var(--text-off);
   font-variant-numeric: tabular-nums;
 }
-body.deck-builder-page .deck-card-entry {
+body.gauntlet-page .deck-card-entry {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 8px;
   min-height: 40px;
   padding: 6px 10px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--r-card);
   cursor: pointer;
-  transition: background var(--fast) var(--ease), transform var(--fast) var(--ease);
+  transition: background var(--t-fade) var(--ease-enter), transform var(--t-fade) var(--ease-enter);
 }
-body.deck-builder-page .deck-card-entry:active {
+body.gauntlet-page .deck-card-entry:active {
   background: var(--surface-3);
   transform: scale(0.98);
 }
 @media (hover: hover) {
-  body.deck-builder-page .deck-card-entry:hover {
+  body.gauntlet-page .deck-card-entry:hover {
     background: var(--surface-2);
   }
 }
-body.deck-builder-page .deck-card-info {
+body.gauntlet-page .deck-card-info {
   display: flex;
   align-items: baseline;
   gap: 6px;
   min-width: 0;
 }
-body.deck-builder-page .deck-card-count {
+body.gauntlet-page .deck-card-count {
   flex: none;
   min-width: 24px;
-  color: var(--text-faint);
+  color: var(--text-off);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
-body.deck-builder-page .deck-card-title {
+body.gauntlet-page .deck-card-title {
   color: var(--text);
   font-weight: 500;
 }
-body.deck-builder-page .deck-card-subtype {
+body.gauntlet-page .deck-card-subtype {
   flex: none;
   padding: 2px 8px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--r-tile);
   background: var(--surface-3);
-  color: var(--text-muted);
+  color: var(--text-3);
   font-size: 12px;
   font-weight: 500;
   white-space: nowrap;
-}
-
-body.deck-builder-page .deck-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 10px;
-}
-body.deck-builder-page .deck-actions .button {
-  flex: 1 1 0;
-  min-width: 120px;
 }
 
 /* jQuery UI autocomplete under the deck textarea */
@@ -471,10 +149,10 @@ body.deck-builder-page .deck-actions .button {
   overflow-y: auto;
   padding: 4px;
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius);
+  border-radius: var(--r-tile);
   background: var(--surface-2);
   color: var(--text);
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--shadow-lift);
   font-family: var(--font);
   font-size: 15px;
   z-index: 10002;
@@ -483,7 +161,7 @@ body.deck-builder-page .deck-actions .button {
   margin: 0;
   padding: 10px 12px;
   border: 0 !important;
-  border-radius: var(--radius-sm);
+  border-radius: var(--r-card);
   color: var(--text);
 }
 .ui-autocomplete .ui-menu-item-wrapper.ui-state-active {
@@ -494,157 +172,9 @@ body.deck-builder-page .deck-actions .button {
 
 /* ---- Card grid ---------------------------------------------------------- */
 
-body.deck-builder-page #cardcontainer {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
-  gap: 18px 10px;
-  align-content: start;
-  min-width: 0;
-}
-
-body.deck-builder-page #cardcontainer .card-item {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 0;
-}
-body.deck-builder-page #cardcontainer .card-item img.card-image {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 300 / 419;
-  object-fit: cover;
-  border-radius: var(--card-radius);
-  background: var(--surface-2);
-  box-shadow: var(--shadow-sm);
-  cursor: pointer;
-  transition: opacity var(--med) var(--ease), filter var(--med) var(--ease), transform var(--fast) var(--ease);
-}
-body.deck-builder-page #cardcontainer .card-item img.card-image:active {
-  transform: scale(0.96);
-}
-body.deck-builder-page #cardcontainer .card-item.not-in-deck img.card-image {
-  opacity: 0.42;
-  filter: saturate(0.4);
-}
-@media (hover: hover) {
-  body.deck-builder-page #cardcontainer .card-item img.card-image:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow);
-  }
-  body.deck-builder-page #cardcontainer .card-item.not-in-deck img.card-image:hover {
-    opacity: 0.75;
-    filter: none;
-  }
-}
-
 /* Copies in the deck (gauntlet: in deck / owned), top right of the art */
-body.deck-builder-page #cardcontainer .count-badge {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  z-index: 2;
-  display: none;
-  align-items: center;
-  justify-content: center;
-  min-width: 28px;
-  height: 28px;
-  padding: 0 8px;
-  border-radius: var(--radius-pill);
-  background: var(--accent);
-  color: var(--on-accent);
-  font-size: 14px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
-  pointer-events: none;
-}
-body.deck-builder-page #cardcontainer .count-badge.has-copies {
-  display: inline-flex;
-  animation: pop-in var(--med) var(--ease-spring);
-}
-body.deck-builder-page #cardcontainer .card-item.not-in-deck .count-badge {
-  background: rgba(16, 18, 22, 0.86);
-  color: var(--text);
-  box-shadow: inset 0 0 0 1px var(--line-strong), 0 2px 8px rgba(0, 0, 0, 0.45);
-}
-
-body.deck-builder-page #cardcontainer .card-title {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
-  margin-bottom: 2px;
-  padding: 0 2px;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 1.25;
-  text-align: center;
-  color: var(--text);
-  overflow-wrap: anywhere;
-}
-body.deck-builder-page #cardcontainer .card-item.not-in-deck .card-title {
-  color: var(--text-faint);
-}
 
 /* [−][+] (gauntlet: [−][sell][+]) as one segmented control */
-body.deck-builder-page #cardcontainer .card-controls {
-  margin-top: auto;
-  display: flex;
-  gap: 2px;
-  padding: 2px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
-}
-body.deck-builder-page #cardcontainer .card-controls button {
-  flex: 1 1 0;
-  min-width: 0;
-  height: 40px;
-  padding: 0;
-  border: 0;
-  border-radius: 9px;
-  background: transparent;
-  color: var(--text);
-  font-size: 0;
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  transition: background var(--fast) var(--ease), transform var(--fast) var(--ease);
-}
-body.deck-builder-page #cardcontainer .card-controls .add-btn::before, body.deck-builder-page #cardcontainer .card-controls .remove-btn::before {
-  content: "";
-  width: 18px;
-  height: 18px;
-  background: currentColor;
-  -webkit-mask: var(--icon-plus) center / contain no-repeat;
-  mask: var(--icon-plus) center / contain no-repeat;
-}
-body.deck-builder-page #cardcontainer .card-controls .remove-btn::before {
-  -webkit-mask-image: var(--icon-minus);
-  mask-image: var(--icon-minus);
-}
-body.deck-builder-page #cardcontainer .card-controls .remove-btn {
-  color: var(--text-muted);
-}
-body.deck-builder-page #cardcontainer .card-controls .add-btn {
-  color: var(--accent);
-}
-body.deck-builder-page #cardcontainer .card-controls .sell-btn img {
-  height: 18px;
-  width: auto;
-  opacity: 0.9;
-}
-body.deck-builder-page #cardcontainer .card-controls button:active {
-  transform: scale(0.88);
-  background: var(--surface-3);
-}
-@media (hover: hover) {
-  body.deck-builder-page #cardcontainer .card-controls button:hover {
-    background: var(--surface-2);
-  }
-}
 
 /* ---- Dialogs ------------------------------------------------------------ */
 
@@ -655,7 +185,7 @@ body.deck-builder-page #cardcontainer .card-controls button:active {
   padding-right: 44px;
 }
 .logo-text.is-danger {
-  color: var(--danger);
+  color: var(--ember);
 }
 .logo-text.is-success {
   color: var(--success);
@@ -667,7 +197,7 @@ body.deck-builder-page #cardcontainer .card-controls button:active {
   gap: 12px;
   font-size: 15px;
   line-height: 1.55;
-  color: var(--text-muted);
+  color: var(--text-3);
 }
 .dialog-body strong {
   color: var(--text);
@@ -679,7 +209,7 @@ body.deck-builder-page #cardcontainer .card-controls button:active {
 }
 .dialog-note {
   font-size: 13px;
-  color: var(--text-faint);
+  color: var(--text-off);
 }
 .dialog-message:empty {
   display: none;
@@ -689,7 +219,7 @@ body.deck-builder-page #cardcontainer .card-controls button:active {
   font-weight: 500;
 }
 .msg-error {
-  color: var(--danger);
+  color: var(--ember);
 }
 .msg-ok {
   color: var(--success);
@@ -709,164 +239,136 @@ body.deck-builder-page #cardcontainer .card-controls button:active {
 }
 
 /* Small coloured tag ("Boss perk", "Disabled") */
-body.deck-builder-page .tag {
-  align-self: flex-start;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  border-radius: var(--radius-pill);
-  background: var(--surface-3);
-  color: var(--text-muted);
-  font-size: 12px;
-  font-weight: 650;
-}
-body.deck-builder-page .tag.danger {
-  background: var(--danger-soft);
-  color: var(--danger);
-}
-body.deck-builder-page .tag.success {
-  background: var(--success-soft);
-  color: var(--success);
-}
 
 /* Highlighted block: warnings, losses */
-body.deck-builder-page .callout {
+body.gauntlet-page .callout {
   display: flex;
   flex-direction: column;
   gap: 8px;
   padding: 12px 14px;
-  border: 1px solid var(--danger-line);
-  border-radius: var(--radius);
-  background: var(--danger-soft);
+  border: 1px solid var(--ember-line);
+  border-radius: var(--r-tile);
+  background: var(--ember-soft);
   color: var(--text);
   font-size: 14px;
   line-height: 1.5;
 }
-body.deck-builder-page .callout .callout-title {
-  color: var(--danger);
+body.gauntlet-page .callout .callout-title {
+  color: var(--ember);
   font-weight: 650;
 }
-body.deck-builder-page .callout.warning {
+body.gauntlet-page .callout.warning {
   border-color: rgba(243, 185, 79, 0.42);
   background: var(--warning-soft);
 }
-body.deck-builder-page .callout.warning .callout-title {
+body.gauntlet-page .callout.warning .callout-title {
   color: var(--warning);
 }
 
 /* Credits: a pill with the credit icon */
-body.deck-builder-page .credit-icon {
+body.gauntlet-page .credit-icon {
   display: inline-block;
   width: auto;
   height: 1em;
   vertical-align: -0.14em;
   margin: 0 1px;
 }
-body.deck-builder-page .credits-pill {
+body.gauntlet-page .credits-pill {
   align-self: flex-start;
   display: inline-flex;
   align-items: center;
   gap: 6px;
   padding: 6px 12px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--r-tile);
   background: var(--surface-2);
   border: 1px solid var(--line);
   color: var(--text);
   font-weight: 650;
   font-variant-numeric: tabular-nums;
 }
-body.deck-builder-page .credits-pill .credits-label {
+body.gauntlet-page .credits-pill .credits-label {
   font-weight: 500;
-  color: var(--text-muted);
+  color: var(--text-3);
 }
 
 /* Option buttons with a price/chance on the right */
-body.deck-builder-page .option-list {
+body.gauntlet-page .option-list {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
-body.deck-builder-page .option-list > .button {
+body.gauntlet-page .option-list > .button {
   width: 100%;
 }
-body.deck-builder-page .option-list > .button.option {
+body.gauntlet-page .option-list > .button.option {
   justify-content: space-between;
   text-align: left;
   gap: 12px;
 }
-body.deck-builder-page .option .option-meta {
+body.gauntlet-page .option .option-meta {
   flex: none;
   display: inline-flex;
   align-items: center;
   gap: 8px;
   font-size: 14px;
   font-weight: 600;
-  color: var(--text-muted);
+  color: var(--text-3);
   font-variant-numeric: tabular-nums;
 }
-body.deck-builder-page .option .option-cost {
+body.gauntlet-page .option .option-cost {
   display: inline-flex;
   align-items: center;
   gap: 3px;
   color: var(--text);
 }
-body.deck-builder-page .option .option-chance {
+body.gauntlet-page .option .option-chance {
   padding: 2px 8px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--r-tile);
   background: var(--accent-soft);
   color: var(--accent);
   font-size: 13px;
 }
-body.deck-builder-page .option .tag {
+body.gauntlet-page .option .tag {
   align-self: center;
 }
-body.deck-builder-page .shop-summary {
+body.gauntlet-page .shop-summary {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 4px;
   font-size: 14px;
-  color: var(--text-muted);
+  color: var(--text-3);
 }
-body.deck-builder-page .shop-summary strong {
+body.gauntlet-page .shop-summary strong {
   color: var(--text);
   font-weight: 650;
 }
-body.deck-builder-page .option:disabled .option-chance {
+body.gauntlet-page .option:disabled .option-chance {
   background: var(--surface-3);
-  color: var(--text-muted);
+  color: var(--text-3);
 }
 
 /* Credits breakdown after a win */
-body.deck-builder-page .ledger {
-  display: flex;
-  flex-direction: column;
-  padding: 6px 14px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface-2);
-  font-variant-numeric: tabular-nums;
-}
-body.deck-builder-page .ledger-row {
+
+body.gauntlet-page .ledger-row {
   display: flex;
   justify-content: space-between;
   gap: 12px;
   padding: 6px 0;
   font-size: 14px;
-  color: var(--text-muted);
+  color: var(--text-3);
 }
-body.deck-builder-page .ledger-row .ledger-value {
+body.gauntlet-page .ledger-row .ledger-value {
   font-weight: 650;
   color: var(--text);
 }
-body.deck-builder-page .ledger-row .ledger-value.positive {
+body.gauntlet-page .ledger-row .ledger-value.positive {
   color: var(--success);
 }
-body.deck-builder-page .ledger-row .ledger-value.negative {
-  color: var(--danger);
+body.gauntlet-page .ledger-row .ledger-value.negative {
+  color: var(--ember);
 }
-body.deck-builder-page .ledger-total {
+body.gauntlet-page .ledger-total {
   margin-top: 4px;
   padding: 10px 0 6px;
   border-top: 1px solid var(--line-strong);
@@ -874,19 +376,19 @@ body.deck-builder-page .ledger-total {
   font-weight: 700;
   color: var(--text);
 }
-body.deck-builder-page .ledger-note {
+body.gauntlet-page .ledger-note {
   padding-bottom: 6px;
   font-size: 12px;
-  color: var(--text-faint);
+  color: var(--text-off);
 }
 
 /* Opponent picker (select next opponent, hack opponent) */
-body.deck-builder-page .select-opponent-gallery, body.deck-builder-page .hack-opponent-gallery {
+body.gauntlet-page .select-opponent-gallery, body.gauntlet-page .hack-opponent-gallery {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
   gap: 16px 10px;
 }
-body.deck-builder-page .select-opponent-item, body.deck-builder-page .hack-opponent-item {
+body.gauntlet-page .select-opponent-item, body.gauntlet-page .hack-opponent-item {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -894,29 +396,29 @@ body.deck-builder-page .select-opponent-item, body.deck-builder-page .hack-oppon
   gap: 6px;
   min-width: 0;
   cursor: pointer;
-  animation: pop-in var(--med) var(--ease) backwards;
-  transition: transform var(--fast) var(--ease);
+  animation: pop-in var(--t-enter) var(--ease-enter) backwards;
+  transition: transform var(--t-fade) var(--ease-enter);
 }
-body.deck-builder-page .select-opponent-item:nth-child(2), body.deck-builder-page .hack-opponent-item:nth-child(2) { animation-delay: 25ms; }
-body.deck-builder-page .select-opponent-item:nth-child(3), body.deck-builder-page .hack-opponent-item:nth-child(3) { animation-delay: 50ms; }
-body.deck-builder-page .select-opponent-item:nth-child(4), body.deck-builder-page .hack-opponent-item:nth-child(4) { animation-delay: 75ms; }
-body.deck-builder-page .select-opponent-item:nth-child(5), body.deck-builder-page .hack-opponent-item:nth-child(5) { animation-delay: 100ms; }
-body.deck-builder-page .select-opponent-item:nth-child(6), body.deck-builder-page .hack-opponent-item:nth-child(6) { animation-delay: 125ms; }
-body.deck-builder-page .select-opponent-item:nth-child(n+7), body.deck-builder-page .hack-opponent-item:nth-child(n+7) { animation-delay: 150ms; }
-body.deck-builder-page .select-opponent-item:active, body.deck-builder-page .hack-opponent-item:active {
+body.gauntlet-page .select-opponent-item:nth-child(2), body.gauntlet-page .hack-opponent-item:nth-child(2) { animation-delay: 25ms; }
+body.gauntlet-page .select-opponent-item:nth-child(3), body.gauntlet-page .hack-opponent-item:nth-child(3) { animation-delay: 50ms; }
+body.gauntlet-page .select-opponent-item:nth-child(4), body.gauntlet-page .hack-opponent-item:nth-child(4) { animation-delay: 75ms; }
+body.gauntlet-page .select-opponent-item:nth-child(5), body.gauntlet-page .hack-opponent-item:nth-child(5) { animation-delay: 100ms; }
+body.gauntlet-page .select-opponent-item:nth-child(6), body.gauntlet-page .hack-opponent-item:nth-child(6) { animation-delay: 125ms; }
+body.gauntlet-page .select-opponent-item:nth-child(n+7), body.gauntlet-page .hack-opponent-item:nth-child(n+7) { animation-delay: 150ms; }
+body.gauntlet-page .select-opponent-item:active, body.gauntlet-page .hack-opponent-item:active {
   transform: scale(0.95);
 }
-body.deck-builder-page .select-opponent-img, body.deck-builder-page .hack-opponent-img {
+body.gauntlet-page .select-opponent-img, body.gauntlet-page .hack-opponent-img {
   display: block;
   width: 100%;
   aspect-ratio: 300 / 419;
   object-fit: cover;
   border-radius: var(--card-radius);
   background: var(--surface-2);
-  box-shadow: var(--shadow);
-  transition: box-shadow var(--fast) var(--ease), filter var(--med) var(--ease);
+  box-shadow: var(--shadow-contact);
+  transition: box-shadow var(--t-fade) var(--ease-enter), filter var(--t-enter) var(--ease-enter);
 }
-body.deck-builder-page .select-opponent-name, body.deck-builder-page .hack-opponent-name {
+body.gauntlet-page .select-opponent-name, body.gauntlet-page .hack-opponent-name {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -929,189 +431,189 @@ body.deck-builder-page .select-opponent-name, body.deck-builder-page .hack-oppon
   color: var(--text);
 }
 @media (hover: hover) {
-  body.deck-builder-page .select-opponent-item:not(.defeated):not(.locked):hover .select-opponent-img, body.deck-builder-page .hack-opponent-item:not(.defeated):not(.locked):hover .hack-opponent-img {
-    box-shadow: 0 0 0 2px var(--accent), var(--shadow);
+  body.gauntlet-page .select-opponent-item:not(.defeated):not(.locked):hover .select-opponent-img, body.gauntlet-page .hack-opponent-item:not(.defeated):not(.locked):hover .hack-opponent-img {
+    box-shadow: 0 0 0 2px var(--accent), var(--shadow-contact);
   }
-  body.deck-builder-page .select-opponent-item.boss:not(.defeated):not(.locked):hover .select-opponent-img, body.deck-builder-page .hack-opponent-item.boss:not(.defeated):not(.locked):hover .hack-opponent-img {
-    box-shadow: 0 0 0 2px var(--danger), var(--shadow);
+  body.gauntlet-page .select-opponent-item.boss:not(.defeated):not(.locked):hover .select-opponent-img, body.gauntlet-page .hack-opponent-item.boss:not(.defeated):not(.locked):hover .hack-opponent-img {
+    box-shadow: 0 0 0 2px var(--ember), var(--shadow-contact);
   }
 }
 
 /* Bosses: red ring and name, plus a tag */
-body.deck-builder-page .select-opponent-item.boss .select-opponent-img, body.deck-builder-page .hack-opponent-item.boss .hack-opponent-img {
-  box-shadow: 0 0 0 2px var(--danger-line), var(--shadow);
+body.gauntlet-page .select-opponent-item.boss .select-opponent-img, body.gauntlet-page .hack-opponent-item.boss .hack-opponent-img {
+  box-shadow: 0 0 0 2px var(--ember-line), var(--shadow-contact);
 }
-body.deck-builder-page .select-opponent-item.boss .select-opponent-name, body.deck-builder-page .hack-opponent-item.boss .hack-opponent-name {
-  color: var(--danger);
+body.gauntlet-page .select-opponent-item.boss .select-opponent-name, body.gauntlet-page .hack-opponent-item.boss .hack-opponent-name {
+  color: var(--ember);
 }
 /* State tag over the art: Boss / Beaten / Locked */
-body.deck-builder-page .select-opponent-item::before, body.deck-builder-page .hack-opponent-item::before {
+body.gauntlet-page .select-opponent-item::before, body.gauntlet-page .hack-opponent-item::before {
   position: absolute;
   top: 6px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 1;
   padding: 3px 8px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--r-tile);
   font-size: 11px;
   font-weight: 700;
   white-space: nowrap;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
 }
-body.deck-builder-page .select-opponent-item.boss::before, body.deck-builder-page .hack-opponent-item.boss::before {
+body.gauntlet-page .select-opponent-item.boss::before, body.gauntlet-page .hack-opponent-item.boss::before {
   content: "Boss";
-  background: var(--danger);
+  background: var(--ember);
   color: #22070a;
 }
-body.deck-builder-page .select-opponent-item.defeated::before, body.deck-builder-page .hack-opponent-item.defeated::before {
+body.gauntlet-page .select-opponent-item.defeated::before, body.gauntlet-page .hack-opponent-item.defeated::before {
   content: "Beaten";
   background: var(--success);
   color: #04180f;
 }
-body.deck-builder-page .select-opponent-item.locked::before, body.deck-builder-page .hack-opponent-item.locked::before {
+body.gauntlet-page .select-opponent-item.locked::before, body.gauntlet-page .hack-opponent-item.locked::before {
   content: "Locked";
-  background: var(--surface-4);
+  background: var(--surface-3);
   color: var(--text);
 }
-body.deck-builder-page .select-opponent-item.boss.locked::before, body.deck-builder-page .hack-opponent-item.boss.locked::before {
+body.gauntlet-page .select-opponent-item.boss.locked::before, body.gauntlet-page .hack-opponent-item.boss.locked::before {
   content: "Locked boss";
 }
-body.deck-builder-page .select-opponent-item.defeated, body.deck-builder-page .select-opponent-item.locked, body.deck-builder-page .hack-opponent-item.defeated, body.deck-builder-page .hack-opponent-item.locked {
+body.gauntlet-page .select-opponent-item.defeated, body.gauntlet-page .select-opponent-item.locked, body.gauntlet-page .hack-opponent-item.defeated, body.gauntlet-page .hack-opponent-item.locked {
   cursor: default;
   pointer-events: none;
 }
-body.deck-builder-page .select-opponent-item.defeated .select-opponent-img, body.deck-builder-page .select-opponent-item.locked .select-opponent-img, body.deck-builder-page .hack-opponent-item.defeated .hack-opponent-img, body.deck-builder-page .hack-opponent-item.locked .hack-opponent-img {
+body.gauntlet-page .select-opponent-item.defeated .select-opponent-img, body.gauntlet-page .select-opponent-item.locked .select-opponent-img, body.gauntlet-page .hack-opponent-item.defeated .hack-opponent-img, body.gauntlet-page .hack-opponent-item.locked .hack-opponent-img {
   filter: grayscale(1) brightness(0.55);
 }
-body.deck-builder-page .select-opponent-item.defeated .select-opponent-name, body.deck-builder-page .select-opponent-item.locked .select-opponent-name, body.deck-builder-page .hack-opponent-item.defeated .hack-opponent-name, body.deck-builder-page .hack-opponent-item.locked .hack-opponent-name {
-  color: var(--text-faint);
+body.gauntlet-page .select-opponent-item.defeated .select-opponent-name, body.gauntlet-page .select-opponent-item.locked .select-opponent-name, body.gauntlet-page .hack-opponent-item.defeated .hack-opponent-name, body.gauntlet-page .hack-opponent-item.locked .hack-opponent-name {
+  color: var(--text-off);
 }
 
 /* Card thumbnails inside dialogs (pack contents, lost cards) */
-body.deck-builder-page .thumb-grid {
+body.gauntlet-page .thumb-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
   gap: 10px;
 }
-body.deck-builder-page .thumb-grid.large {
+body.gauntlet-page .thumb-grid.large {
   grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
 }
-body.deck-builder-page .thumb {
+body.gauntlet-page .thumb {
   display: flex;
   flex-direction: column;
   gap: 4px;
   min-width: 0;
   cursor: pointer;
-  animation: pop-in var(--med) var(--ease) backwards;
+  animation: pop-in var(--t-enter) var(--ease-enter) backwards;
 }
-body.deck-builder-page .thumb:nth-child(2) { animation-delay: 30ms; }
-body.deck-builder-page .thumb:nth-child(3) { animation-delay: 60ms; }
-body.deck-builder-page .thumb:nth-child(4) { animation-delay: 90ms; }
-body.deck-builder-page .thumb:nth-child(5) { animation-delay: 120ms; }
-body.deck-builder-page .thumb:nth-child(n+6) { animation-delay: 150ms; }
-body.deck-builder-page .thumb img {
+body.gauntlet-page .thumb:nth-child(2) { animation-delay: 30ms; }
+body.gauntlet-page .thumb:nth-child(3) { animation-delay: 60ms; }
+body.gauntlet-page .thumb:nth-child(4) { animation-delay: 90ms; }
+body.gauntlet-page .thumb:nth-child(5) { animation-delay: 120ms; }
+body.gauntlet-page .thumb:nth-child(n+6) { animation-delay: 150ms; }
+body.gauntlet-page .thumb img {
   display: block;
   width: 100%;
   aspect-ratio: 300 / 419;
   object-fit: cover;
   border-radius: var(--card-radius);
   background: var(--surface-2);
-  box-shadow: var(--shadow);
-  transition: transform var(--fast) var(--ease);
+  box-shadow: var(--shadow-contact);
+  transition: transform var(--t-fade) var(--ease-enter);
 }
-body.deck-builder-page .thumb:active img {
+body.gauntlet-page .thumb:active img {
   transform: scale(0.95);
 }
-body.deck-builder-page .thumb span {
+body.gauntlet-page .thumb span {
   font-size: 11px;
   font-weight: 500;
   line-height: 1.25;
   text-align: center;
-  color: var(--text-muted);
+  color: var(--text-3);
   overflow-wrap: anywhere;
 }
-body.deck-builder-page .callout .thumb img {
-  box-shadow: 0 0 0 2px var(--danger-line), var(--shadow);
+body.gauntlet-page .callout .thumb img {
+  box-shadow: 0 0 0 2px var(--ember-line), var(--shadow-contact);
 }
 
 /* Opponent decklist (after a successful hack) */
-body.deck-builder-page .decklist-container {
+body.gauntlet-page .decklist-container {
   max-height: min(50dvh, 420px);
   overflow-y: auto;
   padding: 4px 14px 10px;
   border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border-radius: var(--r-tile);
   background: var(--surface-2);
   font-size: 14px;
   color: var(--text);
 }
-body.deck-builder-page .decklist-type {
+body.gauntlet-page .decklist-type {
   padding: 10px 0 4px;
   font-size: 12px;
   font-weight: 650;
-  color: var(--text-faint);
+  color: var(--text-off);
 }
-body.deck-builder-page .decklist-line {
+body.gauntlet-page .decklist-line {
   display: flex;
   gap: 8px;
   padding: 3px 0;
 }
-body.deck-builder-page .decklist-line .decklist-count {
+body.gauntlet-page .decklist-line .decklist-count {
   min-width: 24px;
-  color: var(--text-faint);
+  color: var(--text-off);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
 /* Plain list (sold cards) */
-body.deck-builder-page .plain-list {
+body.gauntlet-page .plain-list {
   margin: 0;
   padding: 6px 14px;
   border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border-radius: var(--r-tile);
   background: var(--surface-2);
   list-style: none;
   font-size: 14px;
   color: var(--text);
 }
-body.deck-builder-page .plain-list li {
+body.gauntlet-page .plain-list li {
   padding: 4px 0;
 }
 
 /* Sell card dialog */
-body.deck-builder-page .sell-modal-card {
+body.gauntlet-page .sell-modal-card {
   display: block;
   width: 132px;
   margin: 0 auto;
   border-radius: var(--card-radius);
-  box-shadow: var(--shadow-lg);
-  animation: pop-in var(--slow) var(--ease);
+  box-shadow: var(--shadow-lift);
+  animation: pop-in var(--t-travel) var(--ease-enter);
 }
-body.deck-builder-page .sell-modal-name {
+body.gauntlet-page .sell-modal-name {
   font-size: 17px;
   font-weight: 650;
   color: var(--text);
   text-align: center;
 }
-body.deck-builder-page .sell-modal-text {
+body.gauntlet-page .sell-modal-text {
   text-align: center;
 }
-body.deck-builder-page .sell-modal-stepper {
+body.gauntlet-page .sell-modal-stepper {
   align-self: center;
 }
-body.deck-builder-page .sell-modal-qty {
+body.gauntlet-page .sell-modal-qty {
   min-width: 44px;
   font-size: 18px;
 }
-body.deck-builder-page .sell-modal-credit {
+body.gauntlet-page .sell-modal-credit {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 4px;
   font-size: 14px;
-  color: var(--text-muted);
+  color: var(--text-3);
 }
-body.deck-builder-page .sell-modal-credit-value {
+body.gauntlet-page .sell-modal-credit-value {
   font-weight: 700;
   color: var(--text);
   font-variant-numeric: tabular-nums;
@@ -1131,9 +633,9 @@ body.deck-builder-page .sell-modal-credit-value {
   gap: 12px;
   padding: 12px 12px 12px 14px;
   border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border-radius: var(--r-tile);
   background: var(--surface-2);
-  animation: sheet-in var(--med) var(--ease) backwards;
+  animation: sheet-in var(--t-enter) var(--ease-enter) backwards;
 }
 .load-deck-info {
   flex: 1;
@@ -1147,7 +649,7 @@ body.deck-builder-page .sell-modal-credit-value {
 }
 .load-deck-meta {
   font-size: 13px;
-  color: var(--text-muted);
+  color: var(--text-3);
 }
 .load-deck-buttons {
   display: flex;
@@ -1161,7 +663,7 @@ body.deck-builder-page .sell-modal-credit-value {
   font-size: 14px;
 }
 .button.danger-ghost {
-  color: var(--danger);
+  color: var(--ember);
 }
 
 /* ---- Card lightbox on phones -------------------------------------------- */
@@ -1198,7 +700,7 @@ body.deck-builder-page .sell-modal-credit-value {
   font-family: var(--font);
   font-size: 14px;
   line-height: 1.55;
-  color: var(--text-muted);
+  color: var(--text-3);
 }
 /* The NSG icons are served as coloured glyph discs (see mobile/sw.js), so
    the shared rule that whitens .card-icon in card text would blank them. */
@@ -1207,67 +709,10 @@ body.deck-builder-page .sell-modal-credit-value {
 }
 #lightbox-text .card-influence {
   font-size: 13px;
-  color: var(--text-muted);
+  color: var(--text-3);
 }
 
 /* ---- Wider screens: sidebar + grid -------------------------------------- */
-
-@media (min-width: 769px) {
-  body.deck-builder-page #contentcontainer {
-    flex-direction: row;
-    align-items: flex-start;
-    gap: 0;
-    padding: 0;
-  }
-  body.deck-builder-page #dataentry {
-    position: sticky;
-    top: 0;
-    flex: 0 0 340px;
-    width: 340px;
-    height: 100vh;
-    height: 100dvh;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    gap: 16px;
-    padding: max(8px, env(safe-area-inset-top)) 16px 24px max(16px, env(safe-area-inset-left));
-    background: var(--bg-raised);
-    border-right: 1px solid var(--line);
-  }
-  body.deck-builder-page #cardcontainer {
-    flex: 1 1 0;
-    padding: 16px max(16px, env(safe-area-inset-right)) 32px 16px;
-    grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
-  }
-  body.deck-builder-page .leftrow.buttons .button {
-    min-height: 48px;
-    font-size: 13px;
-  }
-  body.deck-builder-page #launch {
-    min-height: 50px;
-    font-size: 15px;
-  }
-  body.deck-builder-page #identity {
-    width: 100px;
-  }
-  body.deck-builder-page textarea#deck {
-    max-height: none;
-  }
-}
-
-@media (min-width: 1200px) {
-  body.deck-builder-page #dataentry {
-    flex-basis: 380px;
-    width: 380px;
-  }
-  body.deck-builder-page #cardcontainer {
-    gap: 22px 14px;
-    padding: 24px 24px 40px;
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  }
-  body.deck-builder-page #cardcontainer .card-title {
-    font-size: 13px;
-  }
-}
 
 /* Short landscape phones: tighter sidebar, lightbox card fits the height */
 @media (orientation: landscape) and (max-height: 500px) {
@@ -1286,30 +731,6 @@ body.deck-builder-page .sell-modal-credit-value {
   }
   #lightbox-prev, #lightbox-next {
     top: 50%;
-  }
-}
-@media (min-width: 769px) and (max-height: 500px) {
-  body.deck-builder-page #dataentry {
-    flex-basis: 320px;
-    width: 320px;
-    gap: 12px;
-  }
-  body.deck-builder-page .page-bar {
-    min-height: 44px;
-  }
-  body.deck-builder-page .page-bar .page-title {
-    font-size: 18px;
-  }
-  body.deck-builder-page #identity {
-    width: 88px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  body.deck-builder-page *, body.deck-builder-page *::before, body.deck-builder-page *::after {
-    animation-duration: 1ms !important;
-    animation-delay: 0ms !important;
-    transition-duration: 1ms !important;
   }
 }
 
@@ -1395,3 +816,80 @@ body.deck-page #cardcontainer{display:grid;grid-template-columns:repeat(3,120px)
   body.deck-page #cardcontainer{overflow-y:auto;align-content:start;grid-auto-rows:max-content;margin:0;padding:12px 16px 24px;grid-template-columns:repeat(auto-fill,120px);gap:12px}
   .dhero{height:150px}
 }
+
+/* Gauntlet: the ladder panel and owned-card tiles. */
+.gauntlet-page .ladder{margin:12px 16px 0;padding:14px 16px 16px}
+.gauntlet-page .dhero + .ladder{margin-top:-6px}
+.gauntlet-page .ladder .hd,.gauntlet-page .stats .hd{display:flex;align-items:center;justify-content:space-between;height:26px}
+.gauntlet-page .stats{margin-top:12px}
+.ladder-rows{margin-top:4px}
+.ladder .lrow{gap:12px;min-height:52px;padding:4px 0}
+.ladder .lrow.next{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ladder .lrow.next:active{background:var(--accent-soft)}
+.ladder .lrow.dim{opacity:.42}
+.ladder .lrow .pt{position:relative;width:40px;height:40px;flex:none;border-radius:var(--r-tile);overflow:hidden;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line)}
+.ladder .lrow .pt img{position:absolute;width:250%;left:-75%;top:-32%}
+.ladder .lrow .pt .fs{position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--fc,var(--neutral))}
+.ladder .lrow .pt.anarch{--fc:var(--anarch)} .ladder .lrow .pt.criminal{--fc:var(--criminal)} .ladder .lrow .pt.shaper{--fc:var(--shaper)}
+.ladder .lrow .pt.hb{--fc:var(--hb)} .ladder .lrow .pt.jinteki{--fc:var(--jinteki)} .ladder .lrow .pt.nbn{--fc:var(--nbn)} .ladder .lrow .pt.weyland{--fc:var(--weyland)}
+.ladder .lrow .lt{flex:1;min-width:0}
+.ladder .lrow .t{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ladder .lrow .eyebrow{margin-top:2px}
+.ladder .lrow .lock{color:var(--text-off)}
+.gauntlet-page #launch{min-height:48px;margin-top:12px;width:100%}
+.gauntlet-page .gcard .sell{position:absolute;right:6px;bottom:8px;z-index:2;height:22px;padding:0 7px 0 5px;font-size:11.5px;letter-spacing:.04em;border:0;background:none;cursor:pointer}
+.gauntlet-page .gcard .sell .glyph{width:12px;height:12px}
+.tag.pulse{animation:tag-pulse 600ms var(--ease-enter)}
+@keyframes tag-pulse{0%,100%{transform:none}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+
+/* Gauntlet deck list (in the sheet): type groups as hairline rows. */
+.gauntlet-page div#deck:empty::before{content:"No cards yet";display:block;padding:12px 0;font-size:14px;color:var(--text-3)}
+.gauntlet-page .deck-category{padding:6px 0}
+.gauntlet-page .deck-category+.deck-category{border-top:1px solid var(--line-faint)}
+.gauntlet-page .deck-category-header{padding:6px 0 2px;font-family:var(--font-display);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--text-3);font-synthesis:none}
+.gauntlet-page .deck-card-entry{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:36px;cursor:pointer}
+.gauntlet-page .deck-card-count{font-weight:600;color:var(--text);font-variant-numeric:tabular-nums}
+.gauntlet-page .deck-card-title{color:var(--text-2)}
+.gauntlet-page .deck-card-subtype{font-size:12px;color:var(--text-3)}
+
+/* Gauntlet dialogs in the spec's grammar: options are hairline rows with a
+   gold price chip, pack purchases are the one gold fill, credits a gold chip,
+   and a bought pack lands as a fan. */
+body.gauntlet-page .credit-icon{width:.95em;height:.95em;vertical-align:-.12em;margin:0 0 0 2px;color:var(--gold)}
+body.gauntlet-page .credits-pill{position:relative;gap:6px;height:28px;padding:0 10px;border:1px solid var(--gold-line);border-radius:0;background:var(--gold-soft);color:var(--gold-bright);font-weight:600}
+body.gauntlet-page .credits-pill .credits-label{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-3)}
+body.gauntlet-page .option-list{gap:0}
+body.gauntlet-page .option-list>.button{min-height:52px;border:0;border-top:1px solid var(--line-faint);border-radius:0;background:none;color:var(--text);font-family:var(--font-display);font-size:17px;font-weight:400;letter-spacing:0;padding:0 4px;box-shadow:none;font-synthesis:none}
+body.gauntlet-page .option-list>.button:first-child{border-top:0}
+body.gauntlet-page .option-list>.button:active:not(:disabled){background:var(--accent-soft)}
+body.gauntlet-page .option-list>.button:disabled{opacity:.38}
+body.gauntlet-page .option-list>.button:not(.option){margin-top:10px;align-self:flex-start;width:auto;min-width:132px;min-height:44px;padding:0 18px;border:1px solid var(--line-strong);background:var(--ghost-fill);color:var(--text-2);font-size:15px;letter-spacing:.14em;text-transform:uppercase}
+body.gauntlet-page .option .option-meta{font-family:var(--font)}
+body.gauntlet-page .option .option-cost{height:24px;padding:0 8px;border:1px solid var(--gold-line);color:var(--gold-bright);font-size:13px}
+body.gauntlet-page .option-list>.button.option.buy{margin:4px 0;padding:0 14px;border:0;background:var(--gold);color:#1a1206;font-size:15px;letter-spacing:.1em;text-transform:uppercase;clip-path:polygon(var(--chamfer) 0,100% 0,100% calc(100% - var(--chamfer)),calc(100% - var(--chamfer)) 100%,0 100%,0 var(--chamfer))}
+body.gauntlet-page .option-list>.button.option.buy+.button.option.buy{margin-top:8px}
+body.gauntlet-page .option-list>.button.option.buy .option-cost{border-color:rgba(26,18,6,.4);color:#1a1206}
+body.gauntlet-page .option-list>.button.option.buy .credit-icon{color:#1a1206}
+body.gauntlet-page .option-list>.button.option.buy:active:not(:disabled){background:var(--gold-bright)}
+body.gauntlet-page .option-list>.button.option.buy:disabled{background:none;color:var(--text-2);box-shadow:inset 0 0 0 1px var(--line)}
+body.gauntlet-page .option-list>.button.option.buy:disabled .option-cost{color:var(--text-3);border-color:var(--line)}
+body.gauntlet-page .ledger-total{font-family:var(--font-display);font-weight:400;font-size:17px;font-synthesis:none}
+body.gauntlet-page .ledger-row .ledger-value{font-variant-numeric:tabular-nums}
+body.gauntlet-page .ledger-row .ledger-value.positive{color:var(--gold-bright)}
+body.gauntlet-page .thumb-grid.large{display:flex;justify-content:center;gap:0;padding:10px 0 4px}
+body.gauntlet-page .thumb-grid.large .thumb{width:84px;flex:none;margin-left:-22px;transform-origin:50% 120%;animation:pack-deal var(--t-travel) var(--ease-travel) backwards}
+body.gauntlet-page .thumb-grid.large .thumb:first-child{margin-left:0}
+body.gauntlet-page .thumb-grid.large .thumb span{display:none}
+body.gauntlet-page .thumb-grid.large .thumb:nth-child(1){transform:rotate(-10deg) translateY(8px)}
+body.gauntlet-page .thumb-grid.large .thumb:nth-child(2){transform:rotate(-5deg) translateY(2px);animation-delay:calc(var(--stagger) * 2)}
+body.gauntlet-page .thumb-grid.large .thumb:nth-child(3){transform:none;animation-delay:calc(var(--stagger) * 4)}
+body.gauntlet-page .thumb-grid.large .thumb:nth-child(4){transform:rotate(5deg) translateY(2px);animation-delay:calc(var(--stagger) * 6)}
+body.gauntlet-page .thumb-grid.large .thumb:nth-child(5){transform:rotate(10deg) translateY(8px);animation-delay:calc(var(--stagger) * 8)}
+body.gauntlet-page .thumb-grid.large .thumb:nth-child(n+6){transform:rotate(12deg) translateY(12px);animation-delay:calc(var(--stagger) * 10)}
+@keyframes pack-deal{from{opacity:0;translate:0 40px;scale:.9}}
+body.gauntlet-page .pool-verification-alert,body.gauntlet-page .pool-verification-warning{margin:12px 16px 0;border-radius:0;border-width:0 0 0 2px}
+/* Dialog buttons on the gauntlet page read as .btn: Marcellus, chamfered. */
+body.gauntlet-page .solo-menu .dialog-actions .button,body.gauntlet-page .solo-menu .option-list>.button:not(.option){min-height:48px;border-radius:0;font-family:var(--font-display);font-size:15px;font-weight:400;letter-spacing:.14em;text-transform:uppercase;font-synthesis:none;clip-path:polygon(var(--chamfer) 0,100% 0,100% calc(100% - var(--chamfer)),calc(100% - var(--chamfer)) 100%,0 100%,0 var(--chamfer))}
+body.gauntlet-page .solo-menu .dialog-actions .button:not(.primary){background:var(--ghost-fill);border:1px solid var(--line-strong);color:var(--text-2)}
+body.gauntlet-page .thumb-grid.large .thumb{width:76px;margin-left:-18px}
+body.gauntlet-page .thumb-grid.large .thumb:first-child{margin-left:0}

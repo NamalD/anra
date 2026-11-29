@@ -1110,7 +1110,11 @@ input[type="checkbox"]:disabled {
 }
 
 /* Panel used for the in-game menu, deck info, debug and other dialogs */
+/* The dialog panel (design.md §6 Choice dialog): a strong hairline edge with
+   corner ticks drawn as background strokes, so the panel can scroll and the
+   ticks stay on its corners. */
 .solo-menu {
+  --tk: var(--line-strong);
   position: relative;
   width: 100%;
   max-width: 460px;
@@ -1120,22 +1124,32 @@ input[type="checkbox"]:disabled {
   display: flex;
   flex-direction: column;
   gap: 18px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-xl);
+  background:
+    linear-gradient(var(--tk), var(--tk)) 4px 4px / 12px 1px no-repeat, linear-gradient(var(--tk), var(--tk)) 4px 4px / 1px 12px no-repeat,
+    linear-gradient(var(--tk), var(--tk)) calc(100% - 4px) 4px / 12px 1px no-repeat, linear-gradient(var(--tk), var(--tk)) calc(100% - 4px) 4px / 1px 12px no-repeat,
+    linear-gradient(var(--tk), var(--tk)) 4px calc(100% - 4px) / 12px 1px no-repeat, linear-gradient(var(--tk), var(--tk)) 4px calc(100% - 4px) / 1px 12px no-repeat,
+    linear-gradient(var(--tk), var(--tk)) calc(100% - 4px) calc(100% - 4px) / 12px 1px no-repeat, linear-gradient(var(--tk), var(--tk)) calc(100% - 4px) calc(100% - 4px) / 1px 12px no-repeat,
+    var(--sheet);
+  border: 1px solid var(--line-strong);
+  border-radius: 0;
   box-shadow: var(--shadow-lift);
-  animation: sheet-in var(--t-travel) var(--ease-enter);
+  animation: settle-in var(--t-enter) var(--ease-enter);
 }
+.solo-menu.gold { --tk: var(--gold); border-color: var(--gold-line); }
+.solo-menu.ember { --tk: var(--ember); border-color: var(--ember-line); }
 .solo-logo {
   text-align: left;
   padding-right: 44px;
 }
 .solo-logo .logo-text {
   margin: 0;
+  font-family: var(--font-display);
   font-size: 22px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.2;
   color: var(--text);
+  font-synthesis: none;
 }
 .solo-logo .subtitle-line {
   margin-top: 2px;
@@ -1982,48 +1996,58 @@ canvas {
   font-variant-numeric: tabular-nums;
 }
 
-/* End of a gauntlet: summary of opponents and score */
+/* End of a gauntlet (design.md §6 Gauntlet: the game-over dialog layout,
+   gold ticks for a complete run, ember for a lost one). */
+.gauntlet-summary .solo-logo{text-align:center;padding:0 36px}
+.gauntlet-summary .logo-text{font-size:26px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold-bright)}
 .gauntlet-summary-lead {
-  margin-bottom: 10px;
+  margin: 0 0 6px;
+  font-size: 15px;
   color: var(--text-2);
+  text-align: center;
 }
 .gauntlet-summary-body {
   display: flex;
   flex-direction: column;
-  gap: 4px;
 }
 .gauntlet-opponent-item {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 8px;
-  border-radius: var(--radius);
-  background: var(--surface-2);
+  min-height: 56px;
+  padding: 6px 0;
+  border-top: 1px solid var(--line-faint);
 }
+.gauntlet-opponent-item:first-child { border-top: 0; }
 .gauntlet-opponent-item.pending {
-  opacity: 0.45;
+  opacity: 0.42;
 }
 .gauntlet-opponent-img {
   width: 40px;
-  height: 56px;
+  height: 40px;
   flex: none;
-  border-radius: 5px;
+  border-radius: var(--r-tile);
   object-fit: cover;
+  object-position: 50% 22%;
   background: var(--surface-3);
+  box-shadow: inset 0 0 0 1px var(--line);
 }
 .gauntlet-opponent-item.pending .gauntlet-opponent-img {
-  filter: grayscale(0.8);
+  filter: saturate(0.4);
 }
 .gauntlet-opponent-text {
   flex: 1;
   min-width: 0;
 }
 .gauntlet-opponent-name {
-  font-weight: 650;
+  font-family: var(--font-display);
+  font-size: 17px;
+  color: var(--text);
+  font-synthesis: none;
 }
 .gauntlet-opponent-id {
-  font-size: 13px;
-  color: var(--text-2);
+  font-size: 12.5px;
+  color: var(--text-3);
 }
 .gauntlet-opponent-perk {
   margin-top: 2px;
@@ -2032,7 +2056,7 @@ canvas {
   color: var(--warning);
 }
 .gauntlet-opponent-perk.disabled {
-  color: var(--ember);
+  color: var(--text-3);
   text-decoration: line-through;
 }
 .gauntlet-score {
@@ -2040,19 +2064,21 @@ canvas {
   align-items: baseline;
   justify-content: space-between;
   flex-wrap: wrap;
-  margin-top: 12px;
-  padding: 14px 4px 0;
+  margin-top: 10px;
+  padding: 14px 0 0;
   border-top: 1px solid var(--line);
 }
 .gauntlet-score span {
+  font-size: 13.5px;
   color: var(--text-2);
-  font-weight: 600;
 }
 .gauntlet-score b {
-  font-size: 28px;
-  font-weight: 750;
-  letter-spacing: -0.02em;
+  font-family: var(--font-display);
+  font-size: 34px;
+  font-weight: 400;
+  color: var(--gold-bright);
   font-variant-numeric: tabular-nums;
+  font-synthesis: none;
 }
 .gauntlet-score small {
   flex-basis: 100%;
@@ -2062,11 +2088,12 @@ canvas {
 }
 .gauntlet-summary-done {
   width: 100%;
-  margin-top: 12px;
+  margin-top: 14px;
 }
-.gauntlet-lost-title {
-  color: var(--ember) !important;
+.gauntlet-summary .logo-text.gauntlet-lost-title {
+  color: var(--text);
 }
+.solo-menu.ember .gauntlet-score b { color: var(--text); }
 
 /* Debug menu: card picker */
 .debug-card-group {

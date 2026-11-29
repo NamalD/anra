@@ -159,6 +159,7 @@
 		})();
 		</script>
 		<script src="utility.js"></script>
+		<script src="deckpage.js"></script>
 		<script src="cardpreview.js"></script>
 		<script src="config.js"></script>
 		<script src="sets/systemgateway.js"></script>
@@ -264,7 +265,7 @@
 
 			// Credit icon used in dialog text and buttons
 			function CreditIcon() {
-				return '<img src="images/nsg/NSG_CREDIT.svg" class="card-icon credit-icon" alt="credits">';
+				return '<i class="glyph credit-icon" style="--icon:var(--icon-credit)" aria-label="credits"></i>';
 			}
 
 			// Right-hand side of an option button: cost and, optionally, a success chance
@@ -1537,7 +1538,7 @@
 				for (var i = 0; i < selectedShopPacks.length; i++) {
 					var pack = selectedShopPacks[i];
 					var packDisabled = gauntletCredits >= pack.cost ? '' : ' disabled';
-					html += '<button class="button option" onclick="BuyCardPack(' + i + ');"' + packDisabled + '><span>Buy ' + pack.name + '</span>' + OptionMeta(pack.cost) + '</button>';
+					html += '<button class="button option buy" onclick="BuyCardPack(' + i + ');"' + packDisabled + '><span>Buy ' + pack.name + '</span>' + OptionMeta(pack.cost) + '</button>';
 				}
 
 				// RE-ROLL PACKS button
@@ -2417,51 +2418,6 @@
 			// Display deck output and opponent info (matching decklauncher.html pattern)
 			RecalculateDeckCounts();
 			
-			// Display deck stats (only if identity is from a loaded set)
-			if (!cardSet[json.identity]) {
-				console.warn("Identity not in loaded sets, skipping deck stats display");
-				$("#output").html('<div class="deck-stats"><div class="deck-stat bad">Identity not available - please select a valid identity</div></div>');
-			} else {
-				var deckSizeTarget = cardSet[json.identity].deckSize;
-				var influenceLimit = cardSet[json.identity].influenceLimit;
-				var totalCards = json.cards.length;
-				var totalInfluence = 0;
-				for (var i = 0; i < json.cards.length; i++) {
-					var cardId = json.cards[i];
-					if (cardSet[cardId] && cardSet[cardId].faction !== cardSet[json.identity].faction) {
-						totalInfluence += (cardSet[cardId].influence || 0);
-					}
-				}
-			
-			var validityOutput = '<div class="deck-stats">';
-			// Cards stat
-			var cardsClass = 'deck-stat';
-			if (totalCards < deckSizeTarget) cardsClass += ' bad';
-			validityOutput += '<div class="'+cardsClass+'"><span class="stat-label">Cards:</span> '+totalCards+' / '+deckSizeTarget+'</div>';
-			// Influence stat
-			var infClass = 'deck-stat';
-			if (totalInfluence > influenceLimit) infClass += ' bad';
-			validityOutput += '<div class="'+infClass+'"><span class="stat-label">Influence:</span> '+totalInfluence+' / '+influenceLimit+'</div>';
-			// Collection stat - count unique cards in gauntlet subset with faction breakdown
-			var collectionSize = 0;
-			var factionCounts = { 'Anarch': 0, 'Criminal': 0, 'Shaper': 0, 'Neutral': 0 };
-			for (var cardId in gauntletCardCounts) {
-				collectionSize += gauntletCardCounts[cardId];
-				if (cardSet[cardId]) {
-					var faction = (cardSet[cardId].faction || '').toLowerCase();
-					if (faction === 'anarch' || faction === 'anarch-runner') factionCounts['Anarch'] += gauntletCardCounts[cardId];
-					else if (faction === 'criminal' || faction === 'criminal-runner') factionCounts['Criminal'] += gauntletCardCounts[cardId];
-					else if (faction === 'shaper' || faction === 'shaper-runner') factionCounts['Shaper'] += gauntletCardCounts[cardId];
-					else if (faction === 'neutral' || faction === 'neutral-runner') factionCounts['Neutral'] += gauntletCardCounts[cardId];
-				}
-			}
-			var collectionDetailsHtml = '<div class="collection-details"><div><span>Anarch:</span><span>' + factionCounts['Anarch'] + ' cards</span></div><div><span>Criminal:</span><span>' + factionCounts['Criminal'] + ' cards</span></div><div><span>Shaper:</span><span>' + factionCounts['Shaper'] + ' cards</span></div><div><span>Neutral:</span><span>' + factionCounts['Neutral'] + ' cards</span></div></div>';
-			validityOutput += '<div class="collection-stat-wrapper collapsed"><div class="deck-stat collection-stat"><span class="stat-label">Collection:</span> '+collectionSize+' cards</div>' + collectionDetailsHtml + '</div>';
-			// Credits stat
-			validityOutput += '<div class="deck-stat"><span class="stat-label">Credits:</span> '+gauntletCredits+'</div>';
-			validityOutput += '</div>';
-			$("#output").html(validityOutput);
-			} // end if (cardSet[json.identity])
 			
 			// Hide opponent display - opponents are now accessed via Play Deck and Hack Opponents buttons
 			$("#opponentid").hide();
@@ -2473,6 +2429,7 @@
 			UpdateLaunchStrings();
 			UpdatePlayDeckButtonState();
 			UpdateHackOpponentsButtonState();
+			Parse(); // stats, tag, hero, credits and ladder
 			
 			// Save gauntlet state to localStorage for Continue feature
 			SaveGauntletToLocalStorage();
@@ -2930,7 +2887,7 @@
 				alertHtml += '</div>';
 				
 				// Insert the alert between the runner image and the card stats (#output)
-				$('#identity').after(alertHtml);
+				$('.gauntlet-page .stats').before(alertHtml);
 			} else {
 				// Show orange warning message - still have credits to buy packs
 				var warningHtml = '<div id="pool-verification-alert" class="pool-verification-warning">';
@@ -2938,7 +2895,7 @@
 				warningHtml += '</div>';
 				
 				// Insert the warning between the runner image and the card stats (#output)
-				$('#identity').after(warningHtml);
+				$('.gauntlet-page .stats').before(warningHtml);
 			}
 			
 			return false; // Verification failed
@@ -3335,20 +3292,21 @@
 					var cardId = cardsToShow[i];
 					if (typeof cardSet[cardId] !== 'undefined' && cardSet[cardId].player == deckPlayer && cardSet[cardId].cardType !== 'identity') {
 						allCardIdsForPlayer.push(cardId);
-						var imgSrc = cardSet[cardId].imageFile ? 'images/'+ChangeImageFileToJPG(cardSet[cardId].imageFile) : '';
-						var gauntletQty = gauntletCardCounts[cardId] || 0;
-						var deckQty = deckCounts[cardId] || 0;
-						// Show both quantities in format: gauntlet | deck
-						// Mobile fix: loading="eager" prevents browser lazy-loading, decoding="sync" ensures immediate decode
-						allCardsHtml += '<div class="card-item" data-id="'+cardId+'">'
-							+'<div class="count-badge" data-id="'+cardId+'">'+gauntletQty+' | '+deckQty+'</div>'
-							+'<img class="card-image" src="'+imgSrc+'" alt="'+(cardSet[cardId].title || '')+'" loading="eager" decoding="sync" />'
-							+'<div class="card-title">'+(cardSet[cardId].title || 'Unknown')+' </div>'
-							+'<div class="card-controls">'
-								+'<button type="button" class="remove-btn" data-id="'+cardId+'">-</button>'
-								+'<button type="button" class="sell-btn" data-id="'+cardId+'" aria-label="Sell"><img src="images/nsg/NSG_CREDIT.svg" class="card-icon" alt="" loading="eager" /></button>'
-								+'<button type="button" class="add-btn" data-id="'+cardId+'">+</button>'
-							+'</div>'
+						var card = cardSet[cardId];
+						var imgSrc = card.imageFile ? 'images/'+ChangeImageFileToJPG(card.imageFile) : '';
+						var cost = CardCost(card);
+						// A tile per owned card: the stepper reads "in deck / owned";
+						// Sell sits on the art.
+						allCardsHtml += '<div class="gcard card-item ' + FactionToken(card) + '" data-id="'+cardId+'">'
+							+'<div class="art"><img class="card-image" src="'+imgSrc+'" alt="'+EscapeHtml(card.title || '')+'" loading="lazy" />'
+							+(cost !== '' ? '<div class="badge sm cost">'+cost+'</div>' : '')
+							+'<div class="cnt count-badge" data-id="'+cardId+'">0</div>'
+							+'<button type="button" class="chip gold sell sell-btn" data-id="'+cardId+'" aria-label="Sell '+EscapeHtml(card.title || '')+'"><i class="glyph" style="--icon:var(--icon-credit)"></i>Sell</button></div>'
+							+'<div class="nm card-title">'+EscapeHtml(card.title || 'Unknown')+'</div>'
+							+'<div class="ty">'+CardTypeLine(card)+'</div>'
+							+'<div class="pm"><button type="button" class="m remove-btn" data-id="'+cardId+'" aria-label="Remove one"><i class="glyph m" style="--icon:var(--icon-minus)"></i></button>'
+							+'<div class="n"><span class="ct">0</span><small class="own">/0</small></div>'
+							+'<button type="button" class="p add-btn" data-id="'+cardId+'" aria-label="Add one"><i class="glyph m" style="--icon:var(--icon-plus)"></i></button></div>'
 						+'</div>';
 					}
 				}
@@ -3360,106 +3318,51 @@
 				// Apply current sort after rendering
 				SortCardContainer();
 				
-				// Mobile fix: Force repaint after async rendering to ensure cards display
-				// without requiring user to scroll. Use multiple strategies for different browsers.
-				setTimeout(function() {
-					var container = document.getElementById('cardcontainer');
-					if (!container) return;
-					
-					// Strategy 1: Force layout recalculation
-					container.offsetHeight;
-					document.body.offsetHeight;
-					
-					// Strategy 2: Touch each card to force paint (helps with WebKit)
-					var cards = container.querySelectorAll('.card-item');
-					for (var i = 0; i < cards.length; i++) {
-						cards[i].offsetHeight;
-					}
-					
-					// Strategy 3: Brief visibility toggle to force repaint
-					container.style.visibility = 'hidden';
-					container.offsetHeight; // Force sync reflow
-					container.style.visibility = '';
-					
-					// Strategy 4: Scroll micro-adjustment to trigger paint
-					var scrollY = window.scrollY || window.pageYOffset;
-					window.scrollTo(0, scrollY + 1);
-					requestAnimationFrame(function() {
-						window.scrollTo(0, scrollY);
-					});
-				}, 10);
-				
-				// Secondary repaint after images may have loaded
-				setTimeout(function() {
-					var container = document.getElementById('cardcontainer');
-					if (container) {
-						container.style.opacity = '0.99';
-						requestAnimationFrame(function() {
-							container.style.opacity = '';
-						});
-					}
-				}, 100);
+				RenderTypeFilter();
 			}
 
 			function AttachCardListEvents() {
 				$("#cardcontainer .add-btn").off('click').on('click',function(){ AddCardToDeck(parseInt($(this).attr('data-id'))); });
 				$("#cardcontainer .remove-btn").off('click').on('click',function(){ RemoveCardFromDeck(parseInt($(this).attr('data-id'))); });
-				$("#cardcontainer .sell-btn").off('click').on('click',function(){ ShowSellConfirmModal(parseInt($(this).attr('data-id'))); });
+				$("#cardcontainer .sell-btn").off('click').on('click',function(e){ e.stopPropagation(); ShowSellConfirmModal(parseInt($(this).attr('data-id'))); });
 				$("#cardcontainer .card-image").off('click').on('click',function(e){ 
 					e.stopPropagation(); 
 					var cardId = parseInt($(this).closest('.card-item').attr('data-id'));
 					ShowLightbox(cardId); 
 				});
 				
-				// Mobile fix: Use IntersectionObserver to force repaint when cards become visible
-				// This handles the case where cards don't paint until scrolled
-				if ('IntersectionObserver' in window) {
-					var mobileRepaintObserver = new IntersectionObserver(function(entries) {
-						entries.forEach(function(entry) {
-							if (entry.isIntersecting) {
-								// Force repaint by briefly toggling a property
-								var el = entry.target;
-								el.style.opacity = '0.999';
-								requestAnimationFrame(function() {
-									el.style.opacity = '';
-								});
-							}
-						});
-					}, {
-						rootMargin: '50px', // Start loading slightly before visible
-						threshold: 0.01
-					});
-					
-					// Observe all card items
-					document.querySelectorAll('#cardcontainer .card-item').forEach(function(card) {
-						mobileRepaintObserver.observe(card);
-					});
-				}
 			}
 
 			function UpdateCardCountsUI() {
-				// DRBO6: Handle dual quantities for gauntlet mode (deck/subset)
-				$("#cardcontainer .count-badge").each(function(){
+				$("#cardcontainer .card-item").each(function(){
 					var id = parseInt($(this).attr('data-id'));
-					var gaCt = gauntletCardCounts[id] || 0;
-					var deckCt = deckCounts[id] || 0;
-					$(this).text(deckCt + '/' + gaCt);
-					// In gauntlet mode, show badges when there are cards in the gauntlet subset
-					$(this).toggleClass('has-copies', gaCt > 0);
-					// Apply darkening to cards not in deck
-					$(this).closest('.card-item').toggleClass('not-in-deck', deckCt === 0);
+					var owned = gauntletCardCounts[id] || 0;
+					var ct = deckCounts[id] || 0;
+					var max = Math.min(owned, 3);
+					$(this).toggleClass('out not-in-deck', ct === 0);
+					$(this).find('.cnt').text(ct).toggleClass('zero', ct === 0);
+					$(this).find('.pm .ct').text(ct);
+					$(this).find('.pm .own').text('/' + owned);
+					$(this).find('.pm .m').toggleClass('off', ct === 0);
+					$(this).find('.pm .p').toggleClass('off', ct >= max);
+					$(this).find('.sell').toggle(owned > 0);
 				});
-				// Keep showingOnlySelected filter in sync after counts change
-				if (showingOnlySelected) {
-					// Hide any visible cards that have count 0 in deck
-					$('#cardcontainer .card-item').each(function(){
-						if ($(this).is(':visible')) {
-							var id = parseInt($(this).find('.count-badge').attr('data-id'));
-							var deckCt = deckCounts[id] || 0;
-							if (deckCt === 0) $(this).hide();
-						}
-					});
-				}
+				if (showingOnlySelected) ApplyFilters();
+			}
+
+			// Segmented filters (type on the page; sort and faction in the sheet).
+			function RenderTypeFilter() {
+				RenderSeg('#type-seg', [['all','All'],['program','Programs'],['icebreaker','Icebreakers'],['hardware','Hardware'],['resource','Resources'],['event','Events']], currentTypeFilter, function (key) {
+					currentTypeFilter = key; RenderTypeFilter(); SortCardsBySort(); ApplyFilters();
+				});
+			}
+			function RenderDeckSheetSegs() {
+				RenderSeg('#sort-seg', [['name','Name'],['quantity','Owned'],['type','Type'],['faction','Faction'],['influence','Influence']], currentSort, function (key) {
+					currentSort = key; RenderDeckSheetSegs(); SortCardsBySort();
+				});
+				RenderSeg('#faction-seg', [['all','All'],['anarch','Anarch'],['criminal','Criminal'],['shaper','Shaper'],['neutral','Neutral']], currentFactionFilter, function (key) {
+					currentFactionFilter = key; RenderDeckSheetSegs(); SortCardsBySort(); ApplyFilters();
+				});
 			}
 
 			function ShowLightbox(cardId) {
@@ -4654,13 +4557,11 @@
 			function Parse() {
 			  //disable launch while checking
 			  $("#launch").prop("disabled", "disabled");
-			  $("#launch").html("Checking...");
 			  $("#output").html("");
-			  //visual deck preview retired
 
 			  // Check if identity is valid
 			  if (!json.identity || !cardSet[json.identity]) {
-			    $("#output").html('<div class="deck-stats"><div class="deck-stat bad">No valid identity selected</div></div>');
+			    $('#deck-tag').attr('class', 'tag ember').html('<i></i>Pick an identity');
 			    return;
 			  }
 
@@ -4690,55 +4591,79 @@
 				}
 			  }
 			  UpdateCardCountsUI();
-			  //done checking, permit launch if valid
-			  var deckSizeTarget = cardSet[json.identity].deckSize;
-			  var influenceLimit = cardSet[json.identity].influenceLimit;
-			  var validityOutput = '<div class="deck-stats">';
-			  // Cards stat
-			  var cardsClass = 'deck-stat';
-			  if (totalCards < deckSizeTarget) cardsClass += ' bad';
-			  validityOutput += '<div class="'+cardsClass+'"><span class="stat-label">Cards:</span> '+totalCards+' / '+deckSizeTarget+'</div>';
-			  // Influence stat
-			  var infClass = 'deck-stat';
-			  if (totalInfluence > influenceLimit) infClass += ' bad';
-			  validityOutput += '<div class="'+infClass+'"><span class="stat-label">Influence:</span> '+totalInfluence+' / '+influenceLimit+'</div>';
-			  // Corp agenda points
-			  if (deckPlayer == corp) {
-				var agendaMin = 2 * Math.floor(Math.max(totalCards,deckSizeTarget) / 5) + 2;
-				var agendaMax = agendaMin + 1;
-				var agClass = 'deck-stat';
-				if (totalAgendaPoints < agendaMin || totalAgendaPoints > agendaMax) agClass += ' bad';
-				validityOutput += '<div class="'+agClass+'"><span class="stat-label">Agenda Pts:</span> '+totalAgendaPoints+' ('+agendaMin+'-'+agendaMax+' required)</div>';
-			  }
-			  // Collection stat - count unique cards in gauntlet subset with faction breakdown
+			  var size = cardSet[json.identity].deckSize;
+			  var inf = cardSet[json.identity].influenceLimit;
 			  var collectionSize = 0;
-			  var factionCounts = { 'Anarch': 0, 'Criminal': 0, 'Shaper': 0, 'Neutral': 0 };
-			  for (var cardId in gauntletCardCounts) {
-				collectionSize += gauntletCardCounts[cardId];
-				if (cardSet[cardId]) {
-					var faction = (cardSet[cardId].faction || '').toLowerCase();
-					if (faction === 'anarch' || faction === 'anarch-runner') factionCounts['Anarch'] += gauntletCardCounts[cardId];
-					else if (faction === 'criminal' || faction === 'criminal-runner') factionCounts['Criminal'] += gauntletCardCounts[cardId];
-					else if (faction === 'shaper' || faction === 'shaper-runner') factionCounts['Shaper'] += gauntletCardCounts[cardId];
-					else if (faction === 'neutral' || faction === 'neutral-runner') factionCounts['Neutral'] += gauntletCardCounts[cardId];
+			  for (var cardId in gauntletCardCounts) collectionSize += gauntletCardCounts[cardId];
+			  var profile = DeckProfile();
+			  var kinds = Object.keys(profile.kinds).length;
+			  var rows = LedgerRow('Cards', totalCards + ' / ' + size, totalCards / size, 1, totalCards >= size ? 'ok' : '')
+				+ LedgerRow('Influence', totalInfluence + ' / ' + inf, totalInfluence / inf, 1, totalInfluence > inf ? 'ember' : '')
+				+ LedgerRow('Icebreakers', profile.breakers, profile.breakers / 10, 6 / 10, '', kinds ? kinds + (kinds === 1 ? ' kind' : ' kinds') : 'none', kinds < 3 && profile.breakers ? 'ember' : '')
+				+ LedgerRow('Collection', collectionSize, Math.min(1, collectionSize / 90), null, '', 'cards');
+			  $("#output").html('<div class="ledger">' + rows + '</div>');
+			  var cls = 'ok', text = 'Ready to play';
+			  if (!validDeck) { cls = 'ember'; text = 'Check the list'; }
+			  else if (totalCards < size) { cls = 'warn'; text = (size - totalCards) + (size - totalCards === 1 ? ' card short' : ' cards short'); }
+			  else if (totalInfluence > inf) { cls = 'ember'; text = 'Over influence'; }
+			  $('#deck-tag').attr('class', 'tag ' + cls).html('<i></i>' + text);
+			  $('#deck-count').text(collectionSize);
+			  $('#gauntlet-credits').text(gauntletCredits);
+			  UpdateLaunchStrings();
+			  UpdatePlayDeckButtonState(); // Properly check identity and deck validity
+			  UpdateDeckHero('Gauntlet');
+			  RenderLadder();
+			  $("#opponentid").hide();
+			}
+
+			// The ladder: one row per corp with its state, NEXT on the ones you
+			// can face now (tapping one starts that match).
+			function RenderLadder() {
+				var rows = $('#ladder-rows').empty();
+				if (!gauntletOpponents || !gauntletOpponents.length) { $('.ladder').hide(); return; }
+				$('.ladder').show();
+				var beaten = 0;
+				for (var i = 0; i < gauntletOpponents.length; i++) {
+					var opp = gauntletOpponents[i];
+					var id = cardSet[opp.identity];
+					var defeated = opp.hasbeendefeated === true;
+					if (defeated) beaten++;
+					var unlocked = IsLadderOpponentUnlocked(i);
+					var boss = (i + 1) % 4 === 0;
+					var name = opp.gauntletCorpName || (id ? (id.title.split(':')[1] || id.title).trim() : 'Unknown');
+					var faction = id ? (id.faction || '').replace(' Consortium', '') : '';
+					var tag = defeated ? '<span class="tag ok"><i></i>Beaten</span>' : unlocked ? '<span class="tag accent"><i></i>Next</span>' : '<i class="glyph m lock" style="--icon:var(--icon-lock)"></i>';
+					var img = id && id.imageFile ? GetImagePath(id.imageFile) : '';
+					var row = $('<div class="row sm lrow"></div>').toggleClass('dim', !defeated && !unlocked).toggleClass('next', !defeated && unlocked)
+						.html('<span class="pt ' + FactionToken(id) + '">' + (img ? '<img src="' + img + '" alt="">' : '') + '<i class="fs"></i></span>'
+							+ '<div class="lt"><div class="t">' + EscapeHtml(name) + '</div><div class="eyebrow">' + (boss ? 'Boss · ' : '') + EscapeHtml(faction) + '</div></div>' + tag);
+					if (!defeated && unlocked) row.attr({ role: 'button', tabindex: 0 }).on('click', (function (n) { return function () { StartLadderMatch(n); }; })(i));
+					rows.append(row);
 				}
-			  }
-			  var collectionDetailsHtml = '<div class="collection-details"><div><span>Anarch:</span><span>' + factionCounts['Anarch'] + ' cards</span></div><div><span>Criminal:</span><span>' + factionCounts['Criminal'] + ' cards</span></div><div><span>Shaper:</span><span>' + factionCounts['Shaper'] + ' cards</span></div><div><span>Neutral:</span><span>' + factionCounts['Neutral'] + ' cards</span></div></div>';
-			  validityOutput += '<div class="collection-stat-wrapper collapsed"><div class="deck-stat collection-stat"><span class="stat-label">Collection:</span> '+collectionSize+' cards</div>' + collectionDetailsHtml + '</div>';
-			  // Credits stat
-			  validityOutput += '<div class="deck-stat"><span class="stat-label">Credits:</span> '+gauntletCredits+'</div>';
-			  validityOutput += '</div>';
-			  if (validDeck) {
-				$("#output").html(validityOutput);
-			  } else {
-				$("#output").html(validityOutput + $("#output").html());
-			  }
-		  $("#launch").html("Play deck");
-		  UpdateLaunchStrings();
-		  UpdatePlayDeckButtonState(); // Properly check identity and deck validity
-		  // Hide opponent display - opponents are now accessed via Play Deck and Hack Opponents buttons
-		  $("#opponentid").hide();
-		}			//function for testing and debugging
+				$('#ladder-progress').text(beaten + ' of ' + gauntletOpponents.length + ' beaten');
+			}
+			// A ladder row starts its match only with a legal deck; otherwise the
+			// deck tag pulses to point at what is missing.
+			function StartLadderMatch(index) {
+				if ($('#launch').prop('disabled')) {
+					var tag = $('#deck-tag').removeClass('pulse');
+					void tag[0].offsetWidth;
+					tag.addClass('pulse');
+					return;
+				}
+				SelectOpponent(index);
+			}
+			// Same rule as the opponent picker: bosses (every fourth) open once the
+			// three before them fall, and the next three open once a boss falls.
+			function IsLadderOpponentUnlocked(index) {
+				var group = Math.floor(index / 4) * 4;
+				var isBoss = (index + 1) % 4 === 0;
+				for (var j = 0; j < group; j++) if (!gauntletOpponents[j].hasbeendefeated) return false;
+				if (isBoss) for (var k = group; k < index; k++) if (!gauntletOpponents[k].hasbeendefeated) return false;
+				return true;
+			}
+
+			//function for testing and debugging
 			function TestGeneration(seed=0) {
 				Math.seedrandom(seed);
 				$('#identityselect').change();
@@ -4764,7 +4689,7 @@
 	</head>
 
 
-	<body class="deck-builder-page" onload="Init();">
+	<body class="deck-page gauntlet-page" onload="Init();">
 		<!-- Loading Overlay - hidden when page is ready -->
 		<div id="loading-overlay">
 			<div class="loading-text">Loading<span class="loading-dots"></span></div>
@@ -4783,49 +4708,79 @@
 				}
 			})();
 		</script>
+		<div class="deck-bg" aria-hidden="true"><div class="field"></div><div class="atmo"></div><div class="noise"></div><div class="vignette"></div></div>
 		<div id="contentcontainer">
+			<header class="topnav">
+				<button id="exittomenu" class="ibtn" type="button" onclick="window.location.href='index.html';" aria-label="Main menu" style="--icon:var(--icon-chevl)"></button>
+				<h1 class="ttl" id="deck-title">Gauntlet</h1>
+				<span class="chip gold" id="gauntlet-credits-chip" title="Gauntlet credits"><i class="glyph" style="--icon:var(--icon-credit)"></i><span id="gauntlet-credits">0</span></span>
+				<button id="deckmenu-btn" class="ibtn" type="button" onclick="OpenDeckSheet();" aria-label="Deck options" style="--icon:var(--icon-menu)"></button>
+			</header>
 			<div id="dataentry">
-				<header class="page-bar">
-					<button id="exittomenu" onclick="window.location.href='index.html';" class="button" type="button">Menu</button>
-					<h1 class="page-title">Gauntlet</h1>
-				</header>
-				<div class="leftrow toprow identity-panel">
-					<select id="identityselect" aria-label="Identity"></select>
-					<img id="identity" src="images/glow_outline.png" onclick="if(json.identity) ShowLightbox(json.identity);" alt="Identity">
-					<div class="rightpart">
-						<div id="output">
-						</div>
-						<div id="opponentid"></div>
+				<section class="dhero" id="deck-hero">
+					<img id="identity" src="" alt="">
+					<div class="txt">
+						<span class="eyebrow" id="hero-eyebrow"></span>
+						<div class="nm"><span id="hero-name"></span><i class="glyph s" style="--icon:var(--icon-chevd)"></i></div>
+						<div class="sub" id="hero-sub"></div>
 					</div>
+					<select id="identityselect" class="hero-select" aria-label="Identity"></select>
+				</section>
+				<section class="panel ladder strong" aria-label="Ladder">
+					<div class="ticks"></div>
+					<div class="hd"><span class="label lg strong">Ladder</span><span class="eyebrow" id="ladder-progress"></span></div>
+					<div class="ladder-rows" id="ladder-rows"></div>
+					<button id="launch" class="btn primary block" type="button" onclick="if(!$(this).prop('disabled')) ShowSelectOpponentModal();"><i class="glyph l" style="--icon:var(--icon-run)"></i><span>Next match</span></button>
+				</section>
+				<section class="panel stats blur strong">
+					<div class="ticks"></div>
+					<div class="hd"><span class="label lg strong">Deck</span><span class="tag" id="deck-tag"></span></div>
+					<div id="output"></div>
+				</section>
+				<div class="btnrow textrow">
+					<button id="buycards" class="btn text" type="button" onclick="ShowBuyCardsModal();">Shop</button>
+					<button id="hackopponents" class="btn text" type="button" onclick="ShowHackOpponentsModal();">Hack</button>
+					<button id="addnoninfluence" class="btn text" type="button" onclick="AddNonInfluence();" title="Add every in-faction card you own">In-faction</button>
+					<button id="cleardeck" class="btn text" type="button" onclick="ClearDeck();">Clear</button>
 				</div>
-				<div class="leftrow buttons">
-					<button id="launch" class="button button-red" onclick="if(!$(this).prop('disabled')) ShowSelectOpponentModal();">Play deck</button>
-					<button id="buycards" onclick="ShowBuyCardsModal();" class="button">Buy / sell cards</button>
-					<button id="hackopponents" onclick="ShowHackOpponentsModal();" class="button">Hack opponents</button>
-					<button id="addnoninfluence" onclick="AddNonInfluence();" class="button">Add in‑faction</button>
-					<button id="cleardeck" onclick="ClearDeck();" class="button">Clear deck</button>
-					<button id="togglecards" onclick="ToggleOtherCards();" class="button">Hide unselected</button>
-					<button id="sortbydeck" onclick="CycleSort();" class="button"><small>Sort</small>Name</button>
-					<button id="filterfaction" onclick="CycleFactionFilter();" class="button"><small>Faction</small>All</button>
-					<button id="filtertype" onclick="CycleTypeFilter();" class="button"><small>Type</small>All</button>
-					<!-- DRBO6: Gauntlet Mode - hide Set as Opponent, Random Deck, Import NRDB, Load Precon -->
-					<button id="opponent" class="button" onclick="window.location.href=$(this).prop('href');" style="display:none;">Set as opponent</button>
-					<button id="randomdeck" onclick="GenerateRandomDeck();" class="button" style="display:none;">Random deck</button>
+				<div class="rule strong sect"><span class="label lg strong">Collection · <span id="deck-count">0</span></span></div>
+				<div class="seg fade" id="type-seg" role="tablist" aria-label="Card type"></div>
+			</div>
+			<div id="cardcontainer" class="ggrid">
+			</div>
+		</div>
+		<div class="deck-scrim" id="deck-scrim" onclick="CloseDeckSheet();"></div>
+		<div class="sheet tall panel sheetfill deck-sheet" id="deck-sheet" role="dialog" aria-labelledby="deck-sheet-title" style="display:none;">
+			<div class="handle"></div>
+			<h2 class="sheet-title" id="deck-sheet-title">Deck</h2>
+			<div class="sheet-body">
+				<div class="sheet-group">
+					<span class="label">Sort</span>
+					<div class="seg" id="sort-seg"></div>
 				</div>
-				<div class="leftrow toprow deck-panel">
-					<div class="deck-heading">Current deck</div>
+				<div class="sheet-group">
+					<span class="label">Faction</span>
+					<div class="seg fade" id="faction-seg"></div>
+				</div>
+				<div class="sheet-group">
+					<button id="togglecards" class="btn ghost sm" type="button" onclick="ToggleOtherCards();">Hide unselected</button>
+				</div>
+				<div class="sheet-group deck-panel">
+					<span class="label">Deck list</span>
 					<div id="deck"></div>
-					<button id="importdeckfromNRDB" class="button" type="button" style="display:none;">Import from NRDB</button>
-					<!-- DRBO6: Gauntlet Mode - hide precon loader and export button -->
-					<div style="display:none;">
-						<select id="preconselect">
-							<option value="-1">Load precon deck</option>
-						</select>
-						<button id="exportjs" class="button" type="button">Export JS deck</button>
-					</div>
+				</div>
+				<div id="opponentid" style="display:none;"></div>
+				<!-- Gauntlet mode keeps these engine hooks but never shows them -->
+				<div style="display:none;">
+					<button id="opponent" type="button" onclick="window.location.href=$(this).prop('href');">Set as opponent</button>
+					<button id="randomdeck" type="button" onclick="GenerateRandomDeck();">Random deck</button>
+					<button id="importdeckfromNRDB" type="button">Import from NRDB</button>
+					<select id="preconselect"><option value="-1">Load precon deck</option></select>
+					<button id="exportjs" type="button">Export JS deck</button>
 				</div>
 			</div>
-			<div id="cardcontainer">
+			<div class="foot">
+				<button class="btn ghost" type="button" onclick="CloseDeckSheet();">Close</button>
 			</div>
 		</div>
 		<!-- Lightbox container for enlarged card view -->
