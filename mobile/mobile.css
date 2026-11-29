@@ -327,6 +327,38 @@ html.anra-installed .fullscreen-button {
   white-space: nowrap;
 }
 
+/* Match status (#19): agenda pips in the centre, the hand count on each portrait, the log sheet's agenda head */
+#status .centre { width: 112px; }
+#status .phase { max-width: 112px; }
+#status .phase.mine { color: var(--text-2); }
+#status .score { height: 19px; gap: 5px; }
+#status .score .ap { display: flex; align-items: center; gap: 2.5px; font-size: 16px; }
+#status .score .rp { flex-direction: row-reverse; }
+#status .score .ap i { width: 4px; height: 4px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--text-3); }
+#status .score .ap i.on { background: var(--gold-bright); box-shadow: 0 0 4px rgba(243, 210, 126, 0.45); }
+#status .score .ap i.new { animation: pip-pulse 700ms var(--ease-enter); }
+#status .score .ap small { font-size: 11px; color: var(--text-3); }
+@keyframes pip-pulse { 0% { transform: scale(2.6); box-shadow: 0 0 10px var(--gold-bright); } 100% { transform: scale(1); } }
+html[data-motion="reduced"] #status .score .ap i.new { animation: chip-fade 160ms linear; }
+#status .port .hand { position: absolute; left: 0; right: 0; bottom: 0; height: 11px; font: 700 8.5px/11px var(--font); font-variant-numeric: tabular-nums; text-align: center; color: var(--text); background: rgba(9, 13, 18, 0.8); }
+#status .port .hand:empty { display: none; }
+#status .port .hand.over { color: var(--warning); }
+/* small controls in the strip keep a 44 px target */
+#status .res .c.tap::before, #status .res .chip.tap::before { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: 44px; transform: translate(-50%, -50%); }
+#status .res .chip.tap { position: relative; }
+#status .nm.warn, #status .phase.warn { color: var(--warning); }
+#match-head { position: sticky; top: -28px; z-index: 1; order: 2; margin: -28px -16px 8px; padding: 22px 16px 10px; background: rgb(12, 17, 24); border-bottom: 1px solid var(--line); }
+#match-head .eyebrow { font: 600 10.5px/1 var(--font); letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-3); margin-bottom: 8px; }
+#match-head .sides { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; max-width: 560px; }
+#match-head h3 { margin: 0 0 4px; font: 400 12px/1.2 var(--font-display); letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-2); font-synthesis: none; }
+#match-head h3 b { font-family: var(--font); font-weight: 650; letter-spacing: 0; color: var(--gold-bright); margin-left: 4px; }
+#match-head ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+#match-head li { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--text); min-width: 0; }
+#match-head li span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#match-head li b { color: var(--gold-bright); font-variant-numeric: tabular-nums; }
+#match-head li .art { flex: none; width: 22px; height: 22px; border-radius: 3px; background: var(--surface-2) center/cover; box-shadow: inset 2px 0 0 var(--gold); }
+#match-head .none { margin: 0; font-size: 12px; color: var(--text-3); }
+
 /* The encounter strip (mobile/encounter.js, #18): above the dock while the runner encounters rezzed ice. It takes no
    taps except its lines while the game asks which subroutine to break. In landscape it keeps to the corp's half so it
    never covers the rig's breakers. */

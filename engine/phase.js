@@ -1956,14 +1956,17 @@ function ChangePhase(src, skipInit = false) {
 
   var oldTurn = playerTurn;
 
+  var newRound = currentPhase.identifier == "Corp 1.1" && !rewinding && (!previousPhase || previousPhase.identifier != "Corp 1.1");
+  if (newRound) turnNumber++;
   if (currentPhase.identifier == "Corp 1.1") playerTurn = corp;
   else if (currentPhase.identifier == "Runner 1.1") playerTurn = runner;
   if (!rewinding && playerTurn != oldTurn && typeof playerTurn !== "undefined") AnnounceTurn(playerTurn);
   
   if (!rewinding) {
-	  if (playerTurn != oldTurn || currentPhase.identifier == "Runner Mulligan") {
+	  //the first round's corp turn keeps playerTurn (it starts as corp), so its round starting saves it too
+	  if (playerTurn != oldTurn || newRound || currentPhase.identifier == "Runner Mulligan") {
 		//events: an undo to this state drops the events after this point (init.js)
-		var rewindState = { turn: playerTurn, code: ReproductionCode(true), eventSeq: typeof AnraEvents !== "undefined" ? AnraEvents.seq() : 0 };
+		var rewindState = { turn: playerTurn, turnNumber: turnNumber, code: ReproductionCode(true), eventSeq: typeof AnraEvents !== "undefined" ? AnraEvents.seq() : 0 };
 		rewindStates.unshift(rewindState);
 		//update rewind select
 		RenderRewindOptions();

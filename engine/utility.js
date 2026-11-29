@@ -489,6 +489,7 @@ function ReproductionCode(full=false) {
 	  for (var i=0; i< phasesKeys.length; i++) {
 		  if (phases[phasesKeys[i]] == currentPhase) ret += "ChangePhase(phases."+phasesKeys[i]+"); ";
 	  }
+	  ret += "turnNumber = "+turnNumber+";\n";
 	  ret += "//"+currentPhase.title+"\n";
   }
   return ret;

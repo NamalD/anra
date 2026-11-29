@@ -33,6 +33,7 @@ var accessingCard = null; //card being accessed
 var autoAccessing = false; //used to simplify accessing lots of cards in archives
 //for activating abilities, following priority rules, etc.
 var playerTurn = corp; //whose turn it is
+var turnNumber = 0; //the round: each "Corp 1.1" starts the next (phase.js ChangePhase); undo and resume restore it (ReproductionCode)
 var opportunitiesGiven = false; //for player response to opportunity to act
 var actedThisPhase = false; //for use with above
 var checkedClick = false; //used to detect which abilities have click cost
@@ -435,19 +436,33 @@ function HideDeckInfoButtonIfNoInfo() {
 
 //used for rewinding
 function RenderRewindOptions() {
-	var turnsAgo = 1;
-	if (rewindStates.length > 0 && playerTurn == rewindStates[0].turn) turnsAgo=0;
+	//"Turn 4 · Corp — installed 2, scored 1": the turn each state starts, and what was done in it (the events between
+	//it and the next state, from the event bus)
 	var selectOptions = '<option value="">Undo</option>'+"\n";
 	for (var i=0; i<rewindStates.length && i<6; i++) {
-		var outStr = PlayerName(rewindStates[i].turn);
-		if (turnsAgo == 0) outStr += " current turn";
-		else if (turnsAgo == 1) outStr += " previous turn";
-		else outStr += " "+turnsAgo+" turns ago";
+		var st = rewindStates[i];
+		var outStr = typeof st.turnNumber === "number" && st.turnNumber > 0 ? Hud.TurnLabel(st.turnNumber, st.turn) : "Start of game";
+		var did = RewindSummary(st, i > 0 ? rewindStates[i-1].eventSeq : Infinity);
+		if (did) outStr += " — " + did;
 		selectOptions += '<option value="'+i+'">'+outStr+"</option>\n";
-		if (i==0 && playerTurn == rewindStates[0].turn) turnsAgo++;
-		else if ((i+1)%2) turnsAgo++;
 	}
 	$("#rewind-select").html(selectOptions);
+}
+
+//what a side did between a rewind state and the next: "installed 2, scored 1"
+function RewindSummary(st, untilSeq) {
+	if (typeof AnraEvents === "undefined" || typeof st.eventSeq !== "number") return "";
+	var side = st.turn == corp ? "corp" : "runner";
+	var verbs = [["install","installed"],["play","played"],["run-start","ran"],["advance","advanced"],["rez","rezzed"],["score","scored"],["steal","stole"]];
+	//who acted: the event's player, else the side that does that (a rez in the runner's turn is still the corp's)
+	var by = { rez: "corp", advance: "corp", score: "corp", "run-start": "runner", steal: "runner" };
+	var n = {};
+	AnraEvents.log().forEach(function (e) {
+		if (e.seq > st.eventSeq && e.seq <= untilSeq && (e.player || by[e.type]) === side) n[e.type] = (n[e.type] || 0) + 1;
+	});
+	var parts = [];
+	verbs.forEach(function (v) { if (n[v[0]]) parts.push(v[1] + " " + n[v[0]]); });
+	return parts.slice(0, 3).join(", ");
 }
 
 //resize callback
@@ -1788,6 +1803,10 @@ function debugAddCardToHand() {
   
   // Set required runtime properties
   newCard.cardId = cardId;
+  //a card like InstanceCard's, so undo snapshots (ReproductionCode) save it instead of skipping it
+  newCard.isCard = true;
+  newCard.setNumber = cardId;
+  newCard.cardDefinition = cardDef;
   newCard.player = cardDef.player; // Direct reference to corp or runner
   newCard.faceUp = false;
   

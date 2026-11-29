@@ -1,8 +1,11 @@
 //HUD (docs/design.md §6 HUD): the status strip across the top and the dock along the bottom.
 //
-//The status strip (#status) shows both sides: identity portrait with its faction stripe, name, credits and click pips,
-//with the side whose turn it isn't at .62; the centre carries the agenda score and the phase line, and opens the log.
-//Tags, bad publicity, core damage and an over-full hand appear as chips only when they matter. Credits and tags are
+//The status strip (#status) shows both sides: identity portrait with its faction stripe and hand count ("5/5"), name,
+//credits and click pips, with the side whose turn it isn't at .62; the centre carries the agenda race (one pip per
+//point to AgendaPointsToWin(), each side filling towards the centre glyph, pulsing as points land) over the phase line
+//("Turn 6 · Runner"), and opens the log sheet, which leads with each side's scored and stolen agendas (#19).
+//Tags, bad publicity and core damage appear as chips only when they matter. An over-full hand turns the portrait's
+//count warning and the name to "Over by 2", and in that side's discard phase the phase line reads "Discard 2 · 7/5". Credits and tags are
 //controls as well as readouts: tapping your credits takes the click-for-a-credit action and tapping tags removes one,
 //where the board's pool counters used to do it.
 //
@@ -23,15 +26,15 @@ var Hud = {
     var side = function (who) {
       return (
         '<div class="side ' + who + (who === "runner" ? " r" : "") + '">' +
-        '<div class="port"><img alt=""><i></i></div>' +
+        '<div class="port"><img alt=""><i></i><b class="hand"></b></div>' +
         '<div class="stats"><div class="nm"></div><div class="res"></div></div>' +
         "</div>"
       );
     };
     $("#status").html(
       side("corp") +
-        '<button class="centre" aria-label="Game log" onclick="Hud.ToggleLog();">' +
-        '<span class="score"><span class="cp"></span><i class="glyph" style="--icon:var(--icon-agenda)"></i><span class="rp"></span></span>' +
+        '<button class="centre" aria-label="Agendas and game log" onclick="Hud.ToggleLog();">' +
+        '<span class="score"><span class="ap cp"></span><i class="glyph" style="--icon:var(--icon-agenda)"></i><span class="ap rp"></span></span>' +
         '<span class="phase"></span>' +
         '<span class="run-line"></span><span class="run-track"></span></button>' +
         side("runner")
@@ -56,6 +59,16 @@ var Hud = {
         self.RunStrip();
       }
     }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    //values follow game events within a frame, not only the next Render
+    if (window.AnraEvents)
+      AnraEvents.on("*", function () {
+        if (self.frameQueued) return;
+        self.frameQueued = true;
+        requestAnimationFrame(function () {
+          self.frameQueued = false;
+          self.Update();
+        });
+      });
     this.footerObserver = new MutationObserver(function () {
       self.DressFooter();
     });
@@ -101,11 +114,12 @@ var Hud = {
       parts.push('<span class="chip ember"><i class="glyph" style="--icon:var(--icon-damage)"></i><span>' + runner.coreDamage + "</span></span>");
     var hand = isCorp ? corp.HQ.cards.length : runner.grip.length;
     var max = MaxHandSize(player);
-    if (hand > max && !hide.hideHandSize)
-      parts.push('<span class="chip warn"><i class="glyph" style="--icon:var(--icon-hand)"></i><span>' + hand + "/" + max + "</span></span>");
+    //an over-full hand: the portrait's count turns warning and the name reads "Over by 2" (a chip would not fit the
+    //side at 412 px); in that side's discard phase the centre's phase line counts down instead (PhaseLine)
+    var over = hand > max && !hide.hideHandSize;
     //the runner's end of the strip reads right to left
     if (!isCorp) parts.reverse();
-    return { id: id, html: parts.join("") };
+    return { id: id, html: parts.join(""), hand: hide.hideHandSize ? "" : hand + "/" + max, over: over, name: over ? "Over by " + (hand - max) : id.title };
   },
 
   //RUN STRIP (#13): while a run is on, the centre's two rows become "Run · Remote 2" and the run's progress: one pip
@@ -185,13 +199,58 @@ var Hud = {
     } else hint.remove();
   },
 
+  //one pip per agenda point needed to win; the points since the last update pulse in. More than ten fall back to "4/12".
+  AgendaPips: function (n, max, was) {
+    if (!(max > 0) || max > 10) return "<b>" + n + "</b><small>/" + max + "</small>";
+    var s = "";
+    for (var i = 0; i < max; i++) s += i < n ? '<i class="on' + (i >= was ? " new" : "") + '"></i>' : "<i></i>";
+    return s;
+  },
+  //"Turn 6 · Runner": the round (turnNumber, phase.js) and whose turn it is
+  TurnLabel: function (n, side) {
+    n = typeof n === "number" ? n : turnNumber;
+    side = side || playerTurn;
+    return "Turn " + Math.max(1, n) + " · " + (side == corp ? "Corp" : "Runner");
+  },
+  //the head of the log sheet: each side's scored and stolen agendas
+  MatchHead: function () {
+    var el = document.getElementById("match-head");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "match-head";
+      document.getElementById("history-wrapper").appendChild(el);
+    }
+    var win = AgendaPointsToWin();
+    var side = function (p, name, verb) {
+      var rows = p.scoreArea
+        .map(function (c) {
+          var img = c.imageFile ? ' style="background-image:url(&quot;images/' + ChangeImageFileToJPG(c.imageFile) + '&quot;)"' : "";
+          return '<li><i class="art"' + img + "></i><span>" + c.title + "</span><b>" + (c.agendaPoints || 0) + "</b></li>";
+        })
+        .join("");
+      return (
+        '<section><h3>' + name + ' <b>' + AgendaPoints(p) + "/" + win + "</b></h3>" +
+        (rows ? "<ul>" + rows + "</ul>" : '<p class="none">Nothing ' + verb + " yet</p>") +
+        "</section>"
+      );
+    };
+    el.innerHTML =
+      '<div class="eyebrow">' + this.TurnLabel() + "</div>" +
+      '<div class="sides">' + side(corp, "Corp", "scored") + side(runner, "Runner", "stolen") + "</div>";
+  },
+
   PhaseLine: function () {
     if (document.body.classList.contains("game-over")) return { text: "Game over", ember: false };
     if (this.ticker) return { text: this.ticker, ember: false, tick: true };
+    var p = currentPhase && currentPhase.player;
+    if (p && /Discard Phase/.test(currentPhase.title || "")) {
+      var hand = p == corp ? corp.HQ.cards.length : runner.grip.length;
+      var max = MaxHandSize(p);
+      if (hand > max) return { text: "Discard " + (hand - max) + " · " + hand + "/" + max, ember: false, warn: true };
+    }
     if (attackedServer) return { text: "Run · " + ServerName(attackedServer), ember: true };
     if (currentPhase && /mulligan/i.test(currentPhase.identifier)) return { text: "Mulligan", ember: false };
-    if (playerTurn == viewingPlayer) return { text: "Your turn", ember: false };
-    return { text: playerTurn == corp ? "Corp turn" : "Runner turn", ember: false };
+    return { text: this.TurnLabel(), ember: false, mine: playerTurn == viewingPlayer };
   },
 
   //called at the end of Render(); only touches the DOM where something changed
@@ -211,26 +270,42 @@ var Hud = {
         this.last[key + "Id"] = info.id;
         el.find(".port img").attr("src", "images/" + ChangeImageFileToJPG(info.id.imageFile));
         el.find(".port i").css("background", Board.FactionColour(info.id));
-        el.find(".nm").text(info.id.title);
+      }
+      if (this.last[key + "Name"] !== info.name) {
+        this.last[key + "Name"] = info.name;
+        el.find(".nm").text(info.name).toggleClass("warn", info.over);
       }
       if (this.last[key + "Res"] !== info.html) {
         this.last[key + "Res"] = info.html;
         el.find(".res").html(info.html);
       }
+      if (this.last[key + "Hand"] !== info.hand + info.over) {
+        this.last[key + "Hand"] = info.hand + info.over;
+        el.find(".port .hand").text(info.hand).toggleClass("over", info.over).attr("aria-label", info.hand ? "Hand " + info.hand.replace("/", " of ") : null);
+      }
       el.toggleClass("inactive", playerTurn != p);
     }
-    var score = AgendaPoints(corp) + "|" + AgendaPoints(runner);
+    var cp = AgendaPoints(corp);
+    var rp = AgendaPoints(runner);
+    var win = AgendaPointsToWin();
+    var score = cp + "|" + rp + "|" + win;
     if (this.last.score !== score) {
+      var was = (this.last.score || "0|0").split("|");
       this.last.score = score;
-      $("#status .score .cp").text(AgendaPoints(corp));
-      $("#status .score .rp").text(AgendaPoints(runner));
+      $("#status .score .cp").html(this.AgendaPips(cp, win, +was[0]));
+      $("#status .score .rp").html(this.AgendaPips(rp, win, +was[1]));
+      if (document.body.classList.contains("log-open")) this.MatchHead();
     }
+    if (!document.getElementById("status").classList.contains("running")) {
+      var label = "Agendas: Corp " + cp + " of " + win + ", Runner " + rp + " of " + win + ". " + this.TurnLabel() + ". Game log";
+      if (this.last.label !== label) $("#status .centre").attr("aria-label", (this.last.label = label));
+    } else this.last.label = "";
     this.RunStrip();
     if (window.Encounter) Encounter.Update();
     var phase = this.PhaseLine();
     if (this.last.phase !== phase.text) {
       this.last.phase = phase.text;
-      var el = $("#status .phase").text(phase.text).attr("title", phase.text).toggleClass("ember", phase.ember).toggleClass("tick", !!phase.tick).removeClass("swap");
+      var el = $("#status .phase").text(phase.text).attr("title", phase.text).toggleClass("ember", phase.ember).toggleClass("tick", !!phase.tick).toggleClass("mine", !!phase.mine).toggleClass("warn", !!phase.warn).removeClass("swap");
       void el[0].offsetWidth; //restart the crossfade
       el.addClass("swap");
     }
@@ -465,6 +540,7 @@ var Hud = {
   ToggleLog: function (open) {
     if (typeof open === "undefined") open = !document.body.classList.contains("log-open");
     document.body.classList.toggle("log-open", open);
+    if (open) this.MatchHead();
     if (open) Dialog.track("#history-wrapper", { onBack: function () { Hud.ToggleLog(false); } });
     else Dialog.untrack("#history-wrapper");
   },
@@ -474,7 +550,11 @@ var Hud = {
 document.addEventListener("anra-layer", function (e) {
   var el = e.detail && e.detail.el;
   if (!el) return;
-  if (el.id === "menu") Hud.Pause.set("menu", e.detail.opening);
+  if (el.id === "menu") {
+    Hud.Pause.set("menu", e.detail.opening);
+    //the Undo list's summaries grow during a turn; refresh them as the menu opens
+    if (e.detail.opening && typeof RenderRewindOptions === "function") RenderRewindOptions();
+  }
   else if (el.classList && el.classList.contains("anra-reader")) Hud.Pause.set("reader", e.detail.opening);
 });
 document.addEventListener("visibilitychange", function () {
