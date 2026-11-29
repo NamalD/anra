@@ -32,6 +32,10 @@ var BoardPalette = {
   },
 };
 
+//Card mask offsets the ticker picks between (read-only, shared by every card)
+var MASK_OFFSET_TOP = Object.freeze({ x: 0, y: 86 });
+var MASK_OFFSET_ICE = Object.freeze({ x: 70, y: 0 });
+
 var CardRenderer = {
   //pile the cards on top of each other. first is on bottom of pile.
   Cascade: class {
@@ -244,11 +248,16 @@ var CardRenderer = {
       this.glowSprite.anchor.set(0.5, 0.5);
       this.glowSprite.visible = false;
 
-      //ticker to animate counter up/down and (if relevant) glow
-      app.ticker.add(function (delta) {
+      //per-frame step (animate the number, glow), run by Renderer.TickCounters
+      this.glowEpoch = -1;
+      this.Tick = function (delta) {
 		if (!this.sprite.anchor) return; //anchor has been destroyed, stop updating
 		  
-        if (typeof this.glowSprite !== "undefined") {
+        //the glow follows game state, so it's only recomputed when that changes
+        //(a new glow epoch) or the pointer moves on or off the counter
+        if (typeof this.glowSprite !== "undefined" && (this.glowEpoch !== cardRenderer.stateEpoch || this.glowHover !== this.sprite.hover)) {
+          this.glowEpoch = cardRenderer.stateEpoch;
+          this.glowHover = this.sprite.hover;
           //offset to account for the drop shadow
           if (viewingPlayer == runner) {
             this.glowSprite.x = this.sprite.x + 1;
@@ -299,7 +308,7 @@ var CardRenderer = {
           this.richText.scale.x = this.richText.scale.y = this.baseScale * bump;
           this.sprite.scale.x = this.sprite.scale.y = this.baseScale * (1 + 0.16 * t * t);
         }
-      }, this);
+      };
     }
 
     Update() {
@@ -404,13 +413,11 @@ var CardRenderer = {
         r: 5,
       };
       var uMD = this.unmaskedDimensions;
-      this.sprite.hitArea = new PIXI.RoundedRectangle(
-        uMD.x,
-        uMD.y,
-        uMD.w,
-        uMD.h,
-        uMD.r
-      );
+      //the ticker switches between these two (reshaping the cropped one in
+      //place) instead of allocating a rectangle every frame
+      this.fullHitArea = new PIXI.RoundedRectangle(uMD.x, uMD.y, uMD.w, uMD.h, uMD.r);
+      this.croppedHitArea = new PIXI.RoundedRectangle(uMD.x, uMD.y, uMD.w, uMD.h, uMD.r);
+      this.sprite.hitArea = this.fullHitArea;
       // Full-size rounded masks for zoomed/uncropped cards
       this.fullMask = new PIXI.Graphics()
         .beginFill(0xffffff)
@@ -484,8 +491,8 @@ var CardRenderer = {
         this.targetStrength = strengthInfo.num; //actual value, ahead of animation
         this.strengthIncrementers = []; //for animation
         this.strengthAnimateCountdown = 0.0;
-        app.ticker.add(function (delta) {
-          this.targetStrength = Strength(this.card);
+        this.TickStrength = function (delta, stateChanged) {
+          if (stateChanged) this.targetStrength = Strength(this.card);
           //add incrementers to animate increase/decrease
           while (this.storedStrength < this.targetStrength) {
             this.storedStrength++;
@@ -514,7 +521,7 @@ var CardRenderer = {
               this.strengthAnimateCountdown = 6; //time before next animate (dunno what units this is in? maybe ms but seems a bit slow if so?)
             }
           } else this.strengthAnimateCountdown -= delta;
-        }, this);
+        };
       }
       //icon and text for cost, if relevant
       this.costSprite = null;
@@ -543,14 +550,16 @@ var CardRenderer = {
         this.targetCost = this.printedCost; //actual value, ahead of animation
         this.costIncrementers = []; //for animation
         this.costAnimateCountdown = 0.0;
-        app.ticker.add(function (delta) {
-          this.targetCost = this.printedCost;
-          if (typeof this.card.rezCost !== "undefined")
-            this.targetCost = RezCost(this.card);
-          else if (typeof this.card.playCost !== 'undefined')
-			this.targetCost = PlayCost(this.card);
-          else if (typeof this.card.installCost !== "undefined")
-            this.targetCost = InstallCost(this.card);
+        this.TickCost = function (delta, stateChanged) {
+          if (stateChanged) {
+            this.targetCost = this.printedCost;
+            if (typeof this.card.rezCost !== "undefined")
+              this.targetCost = RezCost(this.card);
+            else if (typeof this.card.playCost !== 'undefined')
+              this.targetCost = PlayCost(this.card);
+            else if (typeof this.card.installCost !== "undefined")
+              this.targetCost = InstallCost(this.card);
+          }
           //add incrementers to animate increase/decrease
           while (this.storedCost < this.targetCost) {
             this.storedCost++;
@@ -579,7 +588,7 @@ var CardRenderer = {
               this.costAnimateCountdown = 6; //time before next animate (dunno what units this is in? maybe ms but seems a bit slow if so?)
             }
           } else this.costAnimateCountdown -= delta;
-        }, this);
+        };
       }
       //icon and text for trash cost, if relevant
       this.trashCostSprite = null;
@@ -604,10 +613,12 @@ var CardRenderer = {
         this.targetTrashCost = this.printedTrashCost; //actual value, ahead of animation
         this.trashCostIncrementers = []; //for animation
         this.trashCostAnimateCountdown = 0.0;
-        app.ticker.add(function (delta) {
-          this.targetTrashCost = this.printedTrashCost;
-          if (typeof this.card.trashCost !== "undefined")
-            this.targetTrashCost = TrashCost(this.card);
+        this.TickTrashCost = function (delta, stateChanged) {
+          if (stateChanged) {
+            this.targetTrashCost = this.printedTrashCost;
+            if (typeof this.card.trashCost !== "undefined")
+              this.targetTrashCost = TrashCost(this.card);
+          }
           //add incrementers to animate increase/decrease
           while (this.storedTrashCost < this.targetTrashCost) {
             this.storedTrashCost++;
@@ -636,7 +647,7 @@ var CardRenderer = {
               this.trashCostAnimateCountdown = 6; //time before next animate
             }
           } else this.trashCostAnimateCountdown -= delta;
-        }, this);
+        };
       }
       this.glowSprite = new PIXI.Sprite(this.glowTextures.zoomed);
       this.sprite.glow = this.glowSprite; //for reference in interactive callbacks
@@ -814,17 +825,27 @@ var CardRenderer = {
         this.sprite.texture = this.backTexture;
       };
 
-      //add a ticker for this card
+      //add a ticker for this card (Destroy removes it)
       this.minZoomLoops = 1;
-      app.ticker.add(function (delta) {
+      this.glowEpoch = -1;
+      this.badgeEpoch = -1;
+      this.dispDiff = { x: 0, y: 0, r: 0, invLength: 0 };
+      this.deltaVec = { x: 0, y: 0, r: 0 };
+      this.tick = function (delta) {
 		if (!this.sprite.anchor) return; //anchor has been destroyed, stop updating
+        //strength and cost badges re-read the game only when its state changes
+        var stateChanged = this.badgeEpoch !== cardRenderer.stateEpoch;
+        this.badgeEpoch = cardRenderer.stateEpoch;
+        if (this.TickStrength) this.TickStrength(delta, stateChanged);
+        if (this.TickCost) this.TickCost(delta, stateChanged);
+        if (this.TickTrashCost) this.TickTrashCost(delta, stateChanged);
 		
         var showFace =
           (this.card === accessingCard && viewingPlayer == runner) ||
           this.faceUp ||
           (this.canView && this.zoomed);
         //use correct mask
-        var maskOffset = { x: 0, y: 86 }; //by default, view begins from top left of card
+        var maskOffset = MASK_OFFSET_TOP; //by default, view begins from top left of card
         this.sprite.anchor.set(0.5, 0.293);
         var maskToUse = this.defaultMask;
         var dummyMaskToUse = this.dummyDefaultMask;
@@ -904,7 +925,7 @@ var CardRenderer = {
           }
           this.glowSprite.texture = this.glowTextures.unzoomed;
           if (!showFace) {
-            maskOffset = { x: 0, y: 86 }; //view centre of card
+            maskOffset = MASK_OFFSET_TOP; //view centre of card
             this.sprite.anchor.set(0.5, 0.5);
           }
           if (typeof this.iceMask !== "undefined") {
@@ -922,10 +943,10 @@ var CardRenderer = {
               hitDimensionsToUse = this.iceMaskDimensions;
               this.glowSprite.texture = this.glowTextures.ice;
               if (!showFace) {
-                maskOffset = { x: 70, y: 0 }; //view centre of card rotated
+                maskOffset = MASK_OFFSET_ICE; //view centre of card rotated
                 this.sprite.anchor.set(0.5, 0.5);
               } else {
-                maskOffset = { x: 70, y: 0 };
+                maskOffset = MASK_OFFSET_ICE;
                 this.sprite.anchor.set(0.25, 0.5);
               }
             } else {
@@ -947,13 +968,13 @@ var CardRenderer = {
           if (this.dummyFullMask) this.dummyFullMask.visible = false;
 
           var hAD = hitDimensionsToUse;
-          this.sprite.hitArea = new PIXI.RoundedRectangle(
-            hAD.x + maskOffset.x,
-            hAD.y + maskOffset.y,
-            hAD.w,
-            hAD.h,
-            hAD.r
-          );
+          var hit = this.croppedHitArea;
+          hit.x = hAD.x + maskOffset.x;
+          hit.y = hAD.y + maskOffset.y;
+          hit.width = hAD.w;
+          hit.height = hAD.h;
+          hit.radius = hAD.r;
+          this.sprite.hitArea = hit;
 		  
 		  this.typeText.x = -55;
 		  this.typeText.y = -150;
@@ -1027,14 +1048,7 @@ var CardRenderer = {
           this.dummyFullMask.visible = true;
           this.defaultMask.visible = false;
           this.dummyDefaultMask.visible = false;
-          var hAD = this.unmaskedDimensions;
-          this.sprite.hitArea = new PIXI.RoundedRectangle(
-            hAD.x,
-            hAD.y,
-            hAD.w,
-            hAD.h,
-            hAD.r
-          );
+          this.sprite.hitArea = this.fullHitArea;
 
           this.sprite.anchor.set(0.5, 0.5);
           this.glowSprite.texture = this.glowTextures.zoomed;
@@ -1076,7 +1090,7 @@ var CardRenderer = {
         }
 
         //now update/animate position, rotation, etc.
-        var dispDiff = {};
+        var dispDiff = this.dispDiff; //reused each frame (no per-frame garbage)
         var destRot = this.destinationRotation;
         var scaleDiff = 0;
         if (
@@ -1105,7 +1119,8 @@ var CardRenderer = {
         }
         dispDiff.r = destRot - this.sprite.rotation;
         var sqDist = dispDiff.x * dispDiff.x + dispDiff.y * dispDiff.y;
-        var deltaVec = {};
+        var deltaVec = this.deltaVec;
+        deltaVec.r = 0;
         if (sqDist < 1) {
           deltaVec.x = 0;
           deltaVec.y = 0;
@@ -1143,7 +1158,13 @@ var CardRenderer = {
         }
         this.sprite.rotation += deltaVec.r;
         this.glowSprite.rotation = this.sprite.rotation;
-        this.UpdateGlow(); //TODO optimise by doing this less often?
+        //the glow follows game state, so it's recomputed only when that changes
+        //(a new glow epoch), on hover (the pointer handlers call UpdateGlow)
+        //and every frame while a card is dragged (it tracks the drop target)
+        if (this.glowEpoch !== cardRenderer.stateEpoch || pixi_draggingData !== null) {
+          this.glowEpoch = cardRenderer.stateEpoch;
+          this.UpdateGlow();
+        }
 
         var flipSpeed = 0.1;
         if (showFace && this.flipProgress < 1.0) {
@@ -1357,11 +1378,13 @@ var CardRenderer = {
         this.glowSprite.y = this.sprite.y;
         this.glowSprite.rotation = this.sprite.rotation;
         this.glowSprite.scale = this.sprite.scale;
-      }, this);
+      };
+      app.ticker.add(this.tick, this);
     }
 	
 	//destroys all the sprites
 	Destroy() {
+		this.app.ticker.remove(this.tick, this);
 		var spritesToDestroy = [];
 		spritesToDestroy.push(this.sprite);
 		spritesToDestroy.push(this.dummy);
@@ -1406,6 +1429,7 @@ var CardRenderer = {
 
     ToggleZoom() {
       if (!this.zoomed && pixi_subroutineDelay >= 0) return; //don't zoom new cards during this time
+      cardRenderer.MarkStateDirty();
 
       if (
         this.zoomed === true &&
@@ -1614,6 +1638,13 @@ var CardRenderer = {
       }, this);
       this.app.world = this.world;
       this.app.layers = this.layers;
+
+      //Per-frame code re-reads game state (glows, strength and cost badges)
+      //only when this changes: Render and zoom/drag bump it, and the main
+      //ticker bumps it when the options, phase, command or accessed card
+      //change between Renders.
+      this.stateEpoch = 0;
+      this.stateWatch = {};
       var container = this.world;
       container.pivot.x = w / 2;
       container.pivot.y = h / 2;
@@ -1808,8 +1839,8 @@ var CardRenderer = {
           $("#loading").css("--progress", loadingPercent / 100); //drives the progress bar
         }
 
-        //fps display
-        this.framerates.push(PIXI.ticker.shared.FPS);
+        //fps display (the 'f' key)
+        if (this.showFPS) this.framerates.push(PIXI.ticker.shared.FPS);
         if (this.framerates.length == 20) {
           var fpsAverage = 0;
           for (var i = 0; i < this.framerates.length; i++) {
@@ -1981,11 +2012,19 @@ var CardRenderer = {
 		  }
 	    }
 		
-		//update counter rotations each frame (but not text, the true here skips that)
-		this.UpdateCounters(true);
+		//glows and badges go stale when the choices change, even without a Render
+		var watch = this.stateWatch;
+		if (watch.options !== validOptions || watch.phase !== currentPhase || watch.command !== executingCommand || watch.accessing !== accessingCard || watch.active !== activePlayer) {
+			watch.options = validOptions; watch.phase = currentPhase; watch.command = executingCommand; watch.accessing = accessingCard; watch.active = activePlayer;
+			this.MarkStateDirty();
+		}
+		//counters: keep upright and animate
+		this.TickCounters(delta);
 		
 		//update auto-continue timer (and proc, if appropriate)
-		if ($('#timerbar').is(":visible")) {
+		//the bar exists only while a decision auto-continues
+		var timerbar = document.getElementById('timerbar');
+		if (timerbar && $(timerbar).is(":visible")) {
 			if (autoContinue) autoContinueTimer += PIXI.ticker.shared.elapsedMS / 1000.0;
 			var timeLineLength = 100.0*autoContinueTimer/autoContinueLimit;
 			var procTimer = false;
@@ -2075,17 +2114,11 @@ var CardRenderer = {
         [PIXI.Texture.fromImage("images/particle.png")],
         particleSystems.interface
       );
-      var elapsed = Date.now();
-      var interfacerUpdate = function () {
-        requestAnimationFrame(interfacerUpdate);
-        var now = Date.now();
-        if (typeof cardRenderer !== "undefined") {
-          cardRenderer.interfacer.emitter.update((now - elapsed) * 0.001);
-          elapsed = now;
-        }
-      };
+      //the trail only runs while it shows (during an encounter with a breaker)
       this.interfacer.emitter.emit = true;
-      interfacerUpdate();
+      this.app.ticker.add(function () {
+        if (this.visible) this.emitter.update(cardRenderer.app.ticker.elapsedMS * 0.001);
+      }, this.interfacer);
 
       //set up a callback to resize renderer if window is resized
       window.onresize = function (event) {
@@ -2226,6 +2259,30 @@ var CardRenderer = {
 			this.counters.splice(i,1);
 			i--;
 		}
+      }
+    }
+
+    //Every card and counter re-reads game state on its next frame.
+    MarkStateDirty() {
+      this.stateEpoch++;
+    }
+
+    //Per frame: keep each counter's number upright and run its animation.
+    TickCounters(delta) {
+      var rotation = this.world.rotation;
+      for (var i = 0; i < this.counters.length; i++) {
+        var counter = this.counters[i];
+        var parent = counter.sprite.parent;
+        if (!parent) continue; //UpdateCounters cleans these up
+        //most are zero counters hidden on cards: nothing to draw or animate
+        //(Update() shows one when its value changes, and it ticks from then)
+        if (!counter.sprite.visible) {
+          counter.glowSprite.visible = false;
+          continue;
+        }
+        var unrotation = parent == this.layers.ui ? rotation : rotation + parent.rotation;
+        counter.sprite.rotation = counter.richText.rotation = -unrotation;
+        counter.Tick(delta);
       }
     }
 
@@ -2431,6 +2488,7 @@ var pixi_holdZoom = false; //for touch to distinguish between lift-to-top and zo
 var pixi_subroutineDelay = 0; //to help prevent unwanted card unzoom when selecting subroutines
 
 function pixi_onDragStart(event) {
+  cardRenderer.MarkStateDirty();
   pixi_holdCard = this.card;
   pixi_holdZoom = false;
   //note this is all in the context of sprite
@@ -2473,6 +2531,7 @@ function pixi_onDragStart(event) {
 }
 
 function pixi_onDragEnd(event) {
+  cardRenderer.MarkStateDirty();
   if (pixi_holdCard !== null) {
     if (pixi_holdCard.zoomed) pixi_holdCard.ToggleZoom();
   }

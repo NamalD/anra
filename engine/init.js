@@ -1542,6 +1542,7 @@ function Render() {
   }
 
   UpdateCounters();
+  cardRenderer.MarkStateDirty();
 
   //update pile counts
   cardRenderer.pileRnDText.text = corp.RnD.cards.length;
