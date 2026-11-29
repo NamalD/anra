@@ -444,6 +444,28 @@ What workstream 5 landed. `engine/hud.js` owns the status strip and dock; `engin
 - Game over: `PlayerWin` calls `Hud.ShowResults(winner, reason)`, a scrim and results panel after a 1s hold; the game-over phase's footer buttons are mirrored into the panel (the dock's copy is hidden). The match ledger is #20's.
 - Still to come: the encounter and access sheets (§6 Run state), the deck info sheet's identity hero, ledger and card grid, and the dock's held-card context and outcome chip (#16).
 
+### Game events
+
+`mobile/events.js` (#7) is the game event bus; it is injected first, so `feedback.js` and later modules subscribe at load. The engine emits through `Emit(type, payload)` in `engine/utility.js`, which adds `turn` and stays quiet during an undo. Payloads hold names and numbers, never card objects. Cards are named with `GetTitle(card, true)`, so the opponent's hidden cards are `[hidden card]`.
+
+| Event | Emitted from | Payload |
+|---|---|---|
+| `turn` | AnnounceTurn | player |
+| `phase` | ChangePhase, before the new phase's Init | id, title, resumed |
+| `run-start` | MakeRun | server |
+| `approach`, `encounter` | ChangePhase into runApproachIce / runEncounterIce | server, ice, position (1 = outermost), of |
+| `approach-server`, `run-success`, `run-fail`, `run-end` | ChangePhase into those run phases | server; run-end adds successful |
+| `access` | runAccessingCard.Init | server, card, cardType (when visible) |
+| `draw`, `install`, `play`, `rez`, `break` | Draw, Install, Play, Rez, Break | player, card, cardType, server / count / ice, subroutine |
+| `damage`, `tags`, `trace`, `trace-result` | Damage, AddTags, Trace | kind, amount / amount, total / base / trace, link, successful |
+| `score`, `steal` | Score, Steal | card, points (the side's total), agendaPoints |
+| `move` | MoveCardTriggers | player, card, from, to (pile names, or "installed") |
+| `win` | PlayerWin | winner, reason, viewerWon |
+| `history`, `log` | SetHistoryThumbnail, Log | image, text / text |
+| `feedback` | PlayFeedback (sounds and haptics are only played from here) | name |
+
+Each rewind state saves `AnraEvents.seq()`. Undo truncates the log to that point and tells `rewind` listeners. `feedback.js` plays `feedback` events and the `success` cue on `run-success`.
+
 ### Dialogs
 
 `mobile/dialog.js` (injected into every page, and loaded by `mobile/setup.html`) is the one dialog component (#39).

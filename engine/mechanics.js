@@ -11,6 +11,8 @@
 function MakeRun(server) {
   //Declare attacked server (Nisei 2021 1.1)
   attackedServer = server;
+  eventRunSuccessful = false;
+  Emit("run-start", { server: EventServer(server) });
   Log("Run initiated attacking " + server.serverName);
   GainCredits(runner, corp.badPublicity, "bad publicity"); //(Nisei 2021 1.2)
   AutomaticTriggers("automaticOnRunBegins", [server]); //(Nisei 2021 1.3)
@@ -363,6 +365,7 @@ function Rez(card, ignoreAllCosts=false, onRezResolve=null, context=null, allowC
   //all costs paid? rez it.	
   card.rezzed = true;
   card.renderer.FaceUp(); //in case Render is not forthcoming
+  Emit("rez", { card: EventCard(card), cardType: card.cardType });
   Log("Corp rezzed " + GetTitle(card, true));
   var finishRez = function(cardsTrashed) {
     //call the resolve callback
@@ -724,6 +727,7 @@ function Install(
 					"a card in root of " + CardServerName(installingCard, true);
 				else if (CheckCardType(installingCard, ["ice"]))
 				  outStr = "ice protecting " + CardServerName(installingCard, true);
+				Emit("install", { player: EventSide(installingCard.player), card: EventCard(installingCard), cardType: PlayerCanLook(viewingPlayer, installingCard) ? installingCard.cardType : null, server: installingCard.player == corp ? CardServerName(installingCard, true) : null });
 				Log(PlayerName(installingCard.player) + " installed " + outStr);
 				//if unique or a console, old one is immediately and unpreventably trashed (except if facedown, and facedown cards don't count for check)
 				var cardToReplace = null;
@@ -886,6 +890,7 @@ function Play(card, onPlayResolve, context) {
 			card.playCost = 'X';
 		}
 		if (runner.AI != null) runner.AI.LoseInfoAboutHQCards(card);
+		Emit("play", { player: EventSide(card.player), card: EventCard(card), cardType: card.cardType });
 		Log('Played "' + GetTitle(card, true) + '"');
 		AutomaticTriggers("automaticOnPlay", [card]);
 		card.Resolve.call(card, params);
@@ -926,6 +931,7 @@ function Break(subroutine) {
       particleSystems.breaksubroutine
     );
   }
+  Emit("break", { ice: EventCard(card), subroutine: subroutine.text });
   Log('Subroutine "' + subroutine.text + '" broken');
   
   // Trigger responseOnSubroutineBroken for cards like Flux Capacitor
@@ -1028,6 +1034,7 @@ function Damage(damageType, num, canBePrevented, afterTrashing, context) {
   intended.damage = num;
   var applyDamage = function() {
 	//opportunity for prevention has passed, intended.damage will now be done
+    Emit("damage", { kind: intended.damageType, amount: intended.damage });
     Log("Runner takes " + intended.damage + " " + intended.damageType + " damage");
     if (intended.damage > 0) PlayFeedback("damage");
 	if (intended.damageType == "core") {
@@ -1117,6 +1124,7 @@ function Draw(player, num=1, afterDraw, context) {
       MoveCardByIndex(runner.stack.length - 1, runner.stack, runner.grip);
     }
   }
+  Emit("draw", { player: EventSide(player), count: num });
   //write to log
   if (num == 1) Log(PlayerName(player) + " drew a card");
   else if (num > 1) Log(PlayerName(player) + " drew " + num + " cards");
@@ -1439,6 +1447,7 @@ function AddTags(num, afterTags, context) {
   intended.addTags = num;
   OpportunityForAvoidPrevent(runner, "responsePreventableAddTags", [], function () {
     runner.tags += intended.addTags;
+    Emit("tags", { amount: intended.addTags, total: runner.tags });
     if (intended.addTags == 1) Log("1 tag added");
     else Log(intended.addTags + " tags added");
     UpdateCounters();
@@ -1663,6 +1672,7 @@ function Score(card, afterScore, context) {
 	$("#history").children().first().removeClass("historyentry-corp").addClass("historyentry-corp-small");
 	//but then restore normal icon afterwards
 	if (historyBreak && currentPhase.historyBreak) historyBreak.style = currentPhase.historyBreak.style;
+    Emit("score", { card: EventCard(intended.score), points: AgendaPoints(corp), agendaPoints: intended.score.agendaPoints });
     Log(GetTitle(intended.score, true) + " scored");
     SetHistoryThumbnail(intended.score.imageFile, "Score");
 	//currently giving whoever's turn it is priority...not sure this is always going to be right
@@ -1696,6 +1706,7 @@ function Steal() {
     MoveCard(intended.steal, runner.scoreArea);
     intended.steal.faceUp = true;
     if (runner.AI != null) runner.AI.LoseInfoAboutHQCards(intended.steal);
+    Emit("steal", { card: EventCard(intended.steal), points: AgendaPoints(runner), agendaPoints: intended.steal.agendaPoints });
     Log(GetTitle(intended.steal, true) + " stolen");
 	//currently giving whoever's turn it is priority...not sure this is always going to be right
     TriggeredResponsePhase(playerTurn, "responseOnStolen", [], function () {
@@ -1927,6 +1938,7 @@ function RemoveCounters(card, counter, num = 1) {
  */
 function Trace(baseStrength, callback, context) {
   traceStrength = baseStrength;
+  Emit("trace", { base: baseStrength });
   Log("Trace initiated");
   var corpChoices = [
     { num: 0, label: "Continue without increasing trace strength" },
@@ -1984,6 +1996,7 @@ function Trace(baseStrength, callback, context) {
                     ")"
                 );
               var successful = traceStrength > linkStrength;
+              Emit("trace-result", { trace: traceStrength, link: linkStrength, successful: successful });
               if (successful) Log("Trace successful");
               else Log("Trace unsuccessful");
               callback.call(context, successful);

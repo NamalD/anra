@@ -313,7 +313,7 @@ var CardRenderer = {
             this.richText.text = this.prefix + newValue + this.postfix;
             this.animateCountdown = 6; //time before next animate (dunno what units this is in? maybe ms but seems a bit slow if so?)
             this.pop = 1;
-            if (this.key == "creditPool" && newValue > oldValue && typeof Feedback !== "undefined") Feedback.play("credit");
+            if (this.key == "creditPool" && newValue > oldValue) PlayFeedback("credit"); //an event on the bus (mobile/events.js)
           }
         } else this.animateCountdown -= delta;
         //pop: scale up on change, then ease back (easeOutBack-ish)

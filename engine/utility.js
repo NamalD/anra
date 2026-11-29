@@ -635,6 +635,7 @@ function Narrate() {
  */
 function Log(src) {
   if (logDisabled) return;
+  Emit("log", { text: src });
   //$("#output").append(src+"<br/>");
   //window.scrollTo(0,Math.max( document.body.scrollHeight, document.body.offsetHeight, document.documentElement.clientHeight, document.documentElement.scrollHeight, document.documentElement.offsetHeight ) - window.innerHeight);
 
@@ -1431,6 +1432,7 @@ function ShowGauntletLostModal(gauntletState) {
  * @param {Player} player whose turn is starting
  */
 function AnnounceTurn(player) {
+  Emit("turn", { player: EventSide(player) });
   //design.md motion table, turn start: the status strip's phase line crossfades (Hud.Update) and a parchment line
   //sweeps the dock top; nothing covers the board
   var dock = document.getElementById("dock");
@@ -1442,6 +1444,37 @@ function AnnounceTurn(player) {
   if (player == viewingPlayer) PlayFeedback("confirm");
 }
 
+//GAME EVENTS (mobile/events.js, tracker #7): one typed, frozen event per game moment. Payloads name cards with
+//GetTitle(card, true) so hidden cards stay hidden; nothing is emitted while an undo replays state.
+function Emit(type, payload) {
+  if (rewinding || typeof AnraEvents === "undefined") return;
+  var p = { turn: EventSide(playerTurn) };
+  if (payload) for (var k in payload) p[k] = payload[k];
+  AnraEvents.emit(type, p);
+}
+function EventSide(player) {
+  return player == corp ? "corp" : player == runner ? "runner" : null;
+}
+function EventCard(card) {
+  return card ? GetTitle(card, true) : null;
+}
+function EventServer(server) {
+  return server ? ServerName(server) : null;
+}
+//a card location as a short name: a pile, the score areas, or "installed" for a server or the rig
+function EventPlace(loc) {
+  if (!loc) return null;
+  var piles = [
+    [corp.HQ.cards, "HQ"], [corp.RnD.cards, "R&D"], [corp.archives.cards, "Archives"], [corp.scoreArea, "corp score"],
+    [runner.grip, "Grip"], [runner.stack, "Stack"], [runner.heap, "Heap"], [runner.scoreArea, "runner score"],
+    [removedFromGame, "removed"],
+  ];
+  for (var i = 0; i < piles.length; i++) if (loc === piles[i][0]) return piles[i][1];
+  if (runner.resolvingCards && loc === runner.resolvingCards) return "resolving";
+  if (corp.resolvingCards && loc === corp.resolvingCards) return "resolving";
+  return "installed";
+}
+
 /**
  * Sound and vibration for a game moment (mobile/feedback.js), if available.
  *
@@ -1449,7 +1482,7 @@ function AnnounceTurn(player) {
  * @param {String} name e.g. "run", "damage", "score", "win", "lose"
  */
 function PlayFeedback(name) {
-  if (typeof Feedback !== "undefined") Feedback.play(name);
+  Emit("feedback", { name: name }); //mobile/feedback.js plays it
 }
 
 /**
@@ -1461,6 +1494,7 @@ function PlayFeedback(name) {
  */
 function PlayerWin(player, msgstr) {
   var viewerWon = player === viewingPlayer;
+  Emit("win", { winner: EventSide(player), reason: msgstr, viewerWon: viewerWon });
   document.body.classList.remove('run-active');
   document.body.classList.add('game-over', viewerWon ? 'game-won' : 'game-lost');
   PlayFeedback(viewerWon ? "win" : "lose");
@@ -2244,6 +2278,7 @@ function ResetProperties(card) {
  * @param {Card[]} locationto destination array
  */
 function MoveCardTriggers(card, locationfrom, locationto) {
+  Emit("move", { player: EventSide(card.player), card: EventCard(card), from: EventPlace(locationfrom), to: EventPlace(locationto) });
   card.renderer.sprite.visible = true; //all card moves are visible
   if (locationto !== null) {
     if (

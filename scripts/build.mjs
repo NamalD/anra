@@ -59,6 +59,7 @@ const HEAD_INJECT = [
   '<link rel="manifest" href="manifest.webmanifest">',
   '<link rel="icon" href="mobile/icons/icon-192.png">',
   '<link rel="stylesheet" href="mobile/mobile.css">',
+  '<script src="mobile/events.js"></script>',
   '<script src="mobile/feedback.js"></script>',
   '<script src="mobile/mobile.js"></script>',
   '<script src="mobile/dialog.js"></script>',

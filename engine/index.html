@@ -1104,7 +1104,7 @@
           void shuffle.offsetWidth;
           shuffle.classList.add('spin');
         }
-        if (window.Feedback) Feedback.play('deal');
+        if (window.AnraEvents) AnraEvents.emit('feedback', { name: 'deal' }); //mobile/feedback.js plays it
       }
     }
     // Faction of an identity as the design token that tints its stripe.

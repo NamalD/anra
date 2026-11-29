@@ -97,6 +97,8 @@ function Init() {
 	}
 	eval(rewindStates[0].code);
 	rewinding=false;
+	//the event log ends where the chosen state was saved (mobile/events.js)
+	if (typeof AnraEvents !== "undefined" && typeof rewindStates[0].eventSeq === "number") AnraEvents.truncate(rewindStates[0].eventSeq);
 	
 	//recreate renderers for all cards after restoring state
 	var restoredCards = AllCards(null);

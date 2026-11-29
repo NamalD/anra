@@ -1529,6 +1529,7 @@ phases.runAccessingCard = {
 	//add to accessed list to prevent accessing it a second time
     if (accessingCard.cardLocation == attackedServer.root) accessedCards.root.push(accessingCard);
 	else accessedCards.cards.push(accessingCard);
+    Emit("access", { server: EventServer(attackedServer), card: EventCard(accessingCard), cardType: PlayerCanLook(viewingPlayer, accessingCard) ? accessingCard.cardType : null });
     if (viewingPlayer == runner) {
       accessingCard.renderer.canView = true;
       SetHistoryThumbnail(accessingCard.imageFile, "Access");
@@ -1960,7 +1961,8 @@ function ChangePhase(src, skipInit = false) {
   
   if (!rewinding) {
 	  if (playerTurn != oldTurn || currentPhase.identifier == "Runner Mulligan") {
-		var rewindState = { turn: playerTurn, code: ReproductionCode(true) };
+		//events: an undo to this state drops the events after this point (init.js)
+		var rewindState = { turn: playerTurn, code: ReproductionCode(true), eventSeq: typeof AnraEvents !== "undefined" ? AnraEvents.seq() : 0 };
 		rewindStates.unshift(rewindState);
 		//update rewind select
 		RenderRewindOptions();
@@ -1978,6 +1980,7 @@ function ChangePhase(src, skipInit = false) {
   }
   //the dock's prompt row (hud.js) sets the size; long titles ellipsize
   $("#header").html("<h2>" + Iconify(TurnPhaseStr()) + "</h2>");
+  EmitPhaseEvents(skipInit);
   if (skipInit !== true) {
     /*
 		var previous = "";
@@ -2016,6 +2019,25 @@ function ChangePhase(src, skipInit = false) {
   }
 }
 
+//the phase change as game events (mobile/events.js), emitted before the new phase's Init so they keep game order when
+//Init moves straight on to another phase
+var eventRunSuccessful = false;
+function EmitPhaseEvents(skipInit) {
+  Emit("phase", { id: currentPhase.identifier, title: currentPhase.title || null, resumed: skipInit === true });
+  if (skipInit === true) return; //returning to a phase, not entering it
+  var server = EventServer(attackedServer);
+  var ice = attackedServer && approachIce >= 0 ? attackedServer.ice[approachIce] : null;
+  var position = attackedServer && approachIce >= 0 ? attackedServer.ice.length - approachIce : null; //1 is outermost
+  if (currentPhase == phases.runApproachIce) Emit("approach", { server: server, ice: EventCard(ice), position: position, of: attackedServer.ice.length });
+  else if (currentPhase == phases.runEncounterIce) Emit("encounter", { server: server, ice: EventCard(ice), position: position, of: attackedServer.ice.length });
+  else if (currentPhase == phases.runApproachServer) Emit("approach-server", { server: server });
+  else if (currentPhase == phases.runSuccessful) {
+    eventRunSuccessful = true;
+    Emit("run-success", { server: server });
+  } else if (currentPhase == phases.runUnsuccessful) Emit("run-fail", { server: server });
+  else if (currentPhase == phases.runEnds) Emit("run-end", { server: server, successful: eventRunSuccessful });
+}
+
 /**
  * Set the phase history thumbnail.<br/>Nothing is logged.
  *
@@ -2025,6 +2047,7 @@ function ChangePhase(src, skipInit = false) {
  * @param {String} [style=""] style extra css for the image
  */
 function SetHistoryThumbnail(imageFile, text = "", style = "") {
+  Emit("history", { image: imageFile, text: text });
   var outstr = "";
   if (imageFile != "")
     outstr +=
