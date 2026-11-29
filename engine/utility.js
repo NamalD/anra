@@ -1207,13 +1207,12 @@ function ShowGauntletRecap(gauntletState) {
   if (!recapModal) {
     recapModal = document.createElement('div');
     recapModal.id = 'gauntlet-recap-modal';
-    recapModal.className = 'modal';
-    recapModal.style.display = 'flex';
+    recapModal.className = 'modal';
     document.body.appendChild(recapModal);
   }
   
   recapModal.innerHTML = recapHtml;
-  recapModal.style.display = 'flex';
+  Dialog.show(recapModal);
   
   // Clear gauntlet save data from localStorage on completion
   try {
@@ -1409,13 +1408,12 @@ function ShowGauntletLostModal(gauntletState) {
   if (!lostModal) {
     lostModal = document.createElement('div');
     lostModal.id = 'gauntlet-lost-modal';
-    lostModal.className = 'modal';
-    lostModal.style.display = 'flex';
+    lostModal.className = 'modal';
     document.body.appendChild(lostModal);
   }
   
   lostModal.innerHTML = lostHtml;
-  lostModal.style.display = 'flex';
+  Dialog.show(lostModal);
   
   // Clear gauntlet save data from localStorage on loss
   try {

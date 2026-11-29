@@ -127,7 +127,7 @@
 					$('#lightbox-text').html('<div class="card-text-info"><h2>' + card.title + '</h2><p>Card data not found</p></div>');
 				}
 				
-				$('#lightbox').addClass('active');
+				$('#lightbox').addClass('active'); Dialog.track('#lightbox', { onBack: HideLightbox });
 			}
 			$(document).on('click','#opponentid .opponent-identity-img:not(.defeated)', function(){
 				var identityId = $(this).data('identity-id');
@@ -294,13 +294,11 @@
 					modal = document.createElement('div');
 					modal.id = 'gauntlet-welcome-modal';
 					modal.className = 'modal';
-					modal.style.display = 'flex';
-					modal.style.zIndex = '10000';
 					document.body.appendChild(modal);
 				}
 				
 				modal.innerHTML = welcomeHtml;
-				modal.style.display = 'flex';
+				Dialog.show(modal);
 			}
 
 			function ShowCongratulationsModal(creditsWon, creditsWonText) {
@@ -355,20 +353,18 @@
 					modal = document.createElement('div');
 					modal.id = 'gauntlet-congratulations-modal';
 					modal.className = 'modal';
-					modal.style.display = 'flex';
-					modal.style.zIndex = '10000';
 					document.body.appendChild(modal);
 				}
 				
 				modal.innerHTML = congratsHtml;
-				modal.style.display = 'flex';
+				Dialog.show(modal);
 			}
 
 			// Function to close the congratulations modal and add credits
 			function CloseCongratulationsModal() {
 				var modal = document.getElementById('gauntlet-congratulations-modal');
 				if (modal) {
-					modal.style.display = 'none';
+					Dialog.hide(modal);
 				}
 			}
 
@@ -376,7 +372,7 @@
 			function CloseGauntletWelcomeModal() {
 				var modal = document.getElementById('gauntlet-welcome-modal');
 				if (modal) {
-					modal.style.display = 'none';
+					Dialog.hide(modal);
 				}
 			}
 
@@ -504,20 +500,18 @@
 					modal = document.createElement('div');
 					modal.id = 'select-opponent-modal';
 					modal.className = 'modal';
-					modal.style.display = 'flex';
-					modal.style.zIndex = '10000';
 					document.body.appendChild(modal);
 				}
 				
 				modal.innerHTML = modalHtml;
-				modal.style.display = 'flex';
+				Dialog.show(modal);
 			}
 			
 			// Function to close the select opponent modal
 			function CloseSelectOpponentModal() {
 				var modal = document.getElementById('select-opponent-modal');
 				if (modal) {
-					modal.style.display = 'none';
+					Dialog.hide(modal);
 				}
 			}
 			
@@ -607,7 +601,7 @@
 			// Function to show the hack opponents modal
 			function ShowHackOpponentsModal() {
 				if (!gauntletOpponents || gauntletOpponents.length === 0) {
-					alert('No opponents available to hack.');
+					Dialog.alert('No opponents available to hack.', 'Hack');
 					return;
 				}
 				
@@ -704,20 +698,18 @@
 					modal = document.createElement('div');
 					modal.id = 'hack-opponents-modal';
 					modal.className = 'modal';
-					modal.style.display = 'flex';
-					modal.style.zIndex = '10000';
 					document.body.appendChild(modal);
 				}
 				
 				modal.innerHTML = modalHtml;
-				modal.style.display = 'flex';
+				Dialog.show(modal);
 			}
 			
 			// Function to close the hack opponents modal
 			function CloseHackOpponentsModal() {
 				var modal = document.getElementById('hack-opponents-modal');
 				if (modal) {
-					modal.style.display = 'none';
+					Dialog.hide(modal);
 				}
 			}
 			
@@ -965,7 +957,7 @@
 				var bonusMax = config.prepareHackBonusMax || 15;
 				
 				if (gauntletCredits < cost) {
-					alert('Not enough credits!');
+					Dialog.alert("You don't have enough credits for that.", 'Not enough credits');
 					return;
 				}
 				
@@ -995,7 +987,7 @@
 				var cost = config.viewDecklistCost || 5;
 				
 				if (gauntletCredits < cost) {
-					alert('Not enough credits!');
+					Dialog.alert("You don't have enough credits for that.", 'Not enough credits');
 					return;
 				}
 				
@@ -1059,7 +1051,7 @@
 				var cost = config.viewPerkCost || 5;
 				
 				if (gauntletCredits < cost) {
-					alert('Not enough credits!');
+					Dialog.alert("You don't have enough credits for that.", 'Not enough credits');
 					return;
 				}
 				
@@ -1112,7 +1104,7 @@
 				var actionType = isBossPerk ? 'disableBossPerk' : 'disablePerk';
 				
 				if (gauntletCredits < cost) {
-					alert('Not enough credits!');
+					Dialog.alert("You don't have enough credits for that.", 'Not enough credits');
 					return;
 				}
 				
@@ -1582,20 +1574,18 @@
 					modal = document.createElement('div');
 					modal.id = 'buy-cards-modal';
 					modal.className = 'modal';
-					modal.style.display = 'flex';
-					modal.style.zIndex = '10000';
 					document.body.appendChild(modal);
 				}
 				
 				modal.innerHTML = buycardsHtml;
-				modal.style.display = 'flex';
+				Dialog.show(modal);
 			}
 
 			// Function to close the Buy/Sell Cards modal
 			function CloseBuyCardsModal() {
 				var modal = document.getElementById('buy-cards-modal');
 				if (modal) {
-					modal.style.display = 'none';
+					Dialog.hide(modal);
 				}
 			}
 
@@ -1610,7 +1600,7 @@
 				var rerollCost = (gauntletConfig.shop && gauntletConfig.shop.rerollPacksCost) || 5;
 				
 				if (gauntletCredits < rerollCost) {
-					alert('Not enough credits!');
+					Dialog.alert("You don't have enough credits for that.", 'Not enough credits');
 					return;
 				}
 				
@@ -1892,7 +1882,7 @@
 				
 				// Check if player has enough credits
 				if (gauntletCredits < pack.cost) {
-					alert('Not enough credits! You have ' + gauntletCredits + ' but this pack costs ' + pack.cost + '.');
+					Dialog.alert('You have ' + gauntletCredits + ' credits and this pack costs ' + pack.cost + '.', 'Not enough credits');
 					return;
 				}
 				
@@ -2665,13 +2655,11 @@
 					modal = document.createElement('div');
 					modal.id = 'sell-confirm-modal';
 					modal.className = 'modal';
-					modal.style.display = 'flex';
-					modal.style.zIndex = '10000';
 					document.body.appendChild(modal);
 				}
 				
 				modal.innerHTML = modalHtml;
-				modal.style.display = 'flex';
+				Dialog.show(modal);
 				UpdateSellQuantityButtons();
 			}
 
@@ -2693,7 +2681,7 @@
 			pendingSellCardId = null;
 			pendingSellQuantity = 1;
 			var modal = document.getElementById('sell-confirm-modal');
-			if (modal) modal.style.display = 'none';
+			if (modal) Dialog.hide(modal);
 		}
 
 		function ConfirmSellCard() {
@@ -3465,9 +3453,9 @@
 				window.currentLightboxCardId = cardId;
 				console.log('Setting card lightbox image to:', imgSrc);
 				$('#lightbox-img').attr('src', imgSrc);
-				$('#lightbox').addClass('active');
+				$('#lightbox').addClass('active'); Dialog.track('#lightbox', { onBack: HideLightbox });
 			}
-			function HideLightbox() { $('#lightbox').removeClass('active'); }
+			function HideLightbox() { $('#lightbox').removeClass('active'); Dialog.untrack('#lightbox'); }
 			$(document).on('click','#lightbox-close',HideLightbox);
 			$(document).on('click','#lightbox',function(e){ if(e.target.id==='lightbox') HideLightbox(); });
 
@@ -4185,7 +4173,7 @@
 						var url = prompt('Paste NetrunnerDB deck URL');
 						if (!url) return;
 						var m = url.match(/decklist\/([0-9a-f\-]+)/i);
-						if (!m) { alert('Could not extract deck UUID from URL'); return; }
+						if (!m) { Dialog.alert('Could not extract deck UUID from URL', 'Import deck'); return; }
 						var uuid = m[1];
 						var apiUrl = 'https://netrunnerdb.com/api/2.0/public/decklist/' + uuid;
 						$.getJSON(apiUrl)
@@ -4193,7 +4181,7 @@
 								try {
 									console.log('NRDB Response:', resp);
 									var entry = (resp && resp.data && resp.data[0]) ? resp.data[0] : null;
-									if (!entry) { alert('Decklist not found'); return; }
+									if (!entry) { Dialog.alert('Decklist not found', 'Import deck'); return; }
 									console.log('Entry:', entry);
 									var cardsObj = entry.cards || {};
 									console.log('Cards object:', cardsObj);
@@ -4209,7 +4197,7 @@
 										console.log('Current mode:', currentMode, 'Imported side:', importedSide);
 										if ((currentMode === "corp" && importedSide === "runner") || 
 										    (currentMode === "runner" && importedSide === "corp")) {
-											alert('Cannot import ' + importedSide + ' deck. You are in ' + currentMode + ' mode. Click on "Set as Opponent" to switch sides.');
+											Dialog.alert('Cannot import ' + importedSide + ' deck. You are in ' + currentMode + ' mode. Click on "Set as Opponent" to switch sides.', 'Import deck');
 											return;
 										}
 									}
@@ -4296,10 +4284,10 @@
 									Parse();
 								} catch(e) {
 									console.error(e);
-									alert('Error importing deck');
+									Dialog.alert('Error importing deck', 'Import deck');
 								}
 							 })
-							 .fail(function(){ alert('Failed to fetch decklist from NRDB'); });
+							 .fail(function(){ Dialog.alert('Failed to fetch decklist from NRDB', 'Import deck'); });
 						  }
 
 						  // Bind NRDB import to the unified id used in UI
@@ -4309,7 +4297,7 @@
 													function ExportJSDeck() {
 														try {
 															if (!json || !json.identity || !Array.isArray(json.cards)) {
-																alert('No deck loaded to export.');
+																Dialog.alert('No deck loaded to export.', 'Export deck');
 																return;
 															}
 															var name = prompt('Enter a name for this JS deck:', 'My Precon Deck');
@@ -4361,7 +4349,7 @@
 															URL.revokeObjectURL(a.href);
 														} catch(e) {
 															console.error(e);
-															alert('Failed to export JS deck: ' + e.message);
+															Dialog.alert('Failed to export JS deck: ' + e.message, 'Export deck');
 														}
 													}
 
@@ -4370,7 +4358,7 @@
 														try {
 															// Basic size guard
 															if (!text || text.length > 200000) { // ~200KB limit
-																alert('Deck file too large or empty.');
+																Dialog.alert('Deck file too large or empty.', 'Deck');
 																return;
 															}
 
@@ -4380,14 +4368,14 @@
 															// Very conservative parse of registerPrecon({ ... }) without executing
 															// 1) Find the registerPrecon call and capture the object literal body
 															var callMatch = text.match(/registerPrecon\s*\(\s*\{([\s\S]*?)\}\s*\)\s*;?/);
-															if (!callMatch) { alert('Invalid JS deck file format.'); return; }
+															if (!callMatch) { Dialog.alert('Invalid JS deck file format.', 'Import deck'); return; }
 															var body = callMatch[1];
 
 															// 2) Extract name and identity as string or number
 															var nameMatch = body.match(/\bname\s*:\s*(["'])([^"']*)\1/);
 															var identityMatch = body.match(/\bidentity\s*:\s*(["']?)(\d+)\1/);
 															var cardsMatch = body.match(/\bcards\s*:\s*\{([\s\S]*?)\}/);
-															if (!identityMatch || !cardsMatch) { alert('Missing identity or cards in deck file.'); return; }
+															if (!identityMatch || !cardsMatch) { Dialog.alert('Missing identity or cards in deck file.', 'Import deck'); return; }
 															var deckName = nameMatch ? nameMatch[2].trim() : 'Imported Deck';
 															var identityId = parseInt(identityMatch[2], 10);
 															var cardsBlock = cardsMatch[1];
@@ -4403,14 +4391,14 @@
 																if (qty > 0 && qty <= 99) { // reasonable bound
 																	cards[cardId] = qty;
 																	totalEntries++;
-																	if (totalEntries > 1000) { alert('Too many card entries.'); return; }
+																	if (totalEntries > 1000) { Dialog.alert('Too many card entries.', 'Import deck'); return; }
 																}
 															}
-															if (!totalEntries) { alert('No cards found in deck file.'); return; }
+															if (!totalEntries) { Dialog.alert('No cards found in deck file.', 'Import deck'); return; }
 
 															// Validate identity exists
 															if (!cardSet[identityId] || cardSet[identityId].cardType !== 'identity') {
-																alert('Identity in deck file is not recognized.');
+																Dialog.alert('Identity in deck file is not recognized.', 'Import deck');
 																return;
 															}
 
@@ -4435,10 +4423,10 @@
 															UpdateDeckTextareaFromCounts();
 			UpdateCardCountsUI();
 															UpdateCardCountsUI();
-															alert('JS deck imported and loaded: ' + deckName);
+															Dialog.alert('JS deck imported and loaded: ' + deckName, 'Import deck');
 														} catch(e) {
 															console.error(e);
-															alert('Failed to import JS deck: ' + e.message);
+															Dialog.alert('Failed to import JS deck: ' + e.message, 'Import deck');
 														}
 													}
 
@@ -4459,7 +4447,7 @@
 				var identityIdx = parseInt(precon.identity);
 				
 				if (typeof cardSet[identityIdx] === 'undefined') {
-					alert('Identity not found in cardSet');
+					Dialog.alert('Identity not found in cardSet', 'Import deck');
 					return;
 				}
 				

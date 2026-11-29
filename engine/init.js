@@ -137,7 +137,7 @@ function Init() {
 	RenderRewindOptions();
 	Render();
 	Main();
-	$('#menu').css('display','none');
+	Dialog.hide('#menu');
 	
 	// Clear watermark on rewind
 	var watermark = document.querySelector('.netrunner-bg-watermark');
@@ -290,7 +290,7 @@ function Init() {
         var loadingVisible = $("#loading").is(":visible");
         if (loadingVisible) { setTimeout(tryOpen, 200); return; }
         ShowDeckInfo();
-        $('#help-modal').css('display','flex');
+        Dialog.show('#help-modal');
         opened = true;
       } catch(e) {
         setTimeout(tryOpen, 200);
@@ -313,7 +313,7 @@ function Init() {
         var btn = document.querySelector('.debug-menu-button');
         if (btn) btn.style.display = 'none';
         // Also close debug modal if open
-        $('#debug-modal').css('display','none');
+        Dialog.hide('#debug-modal');
       }
       // Save debug menu setting to localStorage
       try {
@@ -1450,7 +1450,7 @@ function debugDrawCard() {
 }
 function debugWinGame() {
   // End the game as a win for the viewing player using PlayerWin
-  $('#debug-modal').css('display','none');
+  Dialog.hide('#debug-modal');
   if (viewingPlayer === runner) {
     Log('DEBUG: Runner wins the game!');
     PlayerWin(runner, 'Debug menu: Runner wins');
@@ -1461,7 +1461,7 @@ function debugWinGame() {
 }
 function debugLoseGame() {
   // End the game as a loss for the viewing player using PlayerWin for the opponent
-  $('#debug-modal').css('display','none');
+  Dialog.hide('#debug-modal');
   if (viewingPlayer === runner) {
     Log('DEBUG: Runner loses the game!');
     PlayerWin(corp, 'Debug menu: Runner loses');

@@ -36,7 +36,8 @@
   // Browsers only allow audio after a user gesture.
   function unlock() {
     var c = audio();
-    if (c && c.state === "suspended") c.resume();
+    //resume() rejects when the page is being left (a sound played just before navigating); nothing to do then
+    if (c && c.state === "suspended") c.resume().catch(function () {});
   }
   document.addEventListener("pointerdown", unlock, { capture: true, passive: true });
 

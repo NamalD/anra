@@ -204,6 +204,20 @@
                   <label for="haptics-toggle" class="switch-label"></label>
                 </div>
               </div>
+              <div class="settings-group" title="Where choices and confirmations open in portrait">
+                <label class="settings-label">Dialogs<span class="settings-hint">Where choices open in portrait</span></label>
+                <div class="segmented">
+                  <label><input type="checkbox" id="dialogpos-bottom" onchange="setDialogPosition('bottom')"><span>Bottom</span></label>
+                  <label><input type="checkbox" id="dialogpos-centre" onchange="setDialogPosition('centre')"><span>Centre</span></label>
+                </div>
+              </div>
+              <div class="settings-group">
+                <label class="settings-label" for="confirmleave-settings-toggle">Confirm leaving a game<span class="settings-hint">Off: hold Main menu instead</span></label>
+                <div class="settings-switch">
+                  <input type="checkbox" id="confirmleave-settings-toggle" onchange="Dialog.setPref('anra.confirmLeave', this.checked ? '1' : '0')">
+                  <label for="confirmleave-settings-toggle" class="switch-label"></label>
+                </div>
+              </div>
               <div class="settings-group" title="Use high-resolution card art when available">
                 <label class="settings-label" for="enable-hires-toggle">High-resolution card art</label>
                 <div class="settings-switch">
@@ -280,7 +294,7 @@
             <div class="settings-card">
               <div class="settings-group" title="Download card images so the game looks right offline">
                 <label class="settings-label">Card images<span class="settings-hint">Download art for offline play</span></label>
-                <button class="settings-btn" onclick="location.href='mobile/setup.html'">Open</button>
+                <button class="btn ghost sm settings-btn" onclick="location.href='mobile/setup.html'">Open</button>
               </div>
             </div>
 
@@ -288,11 +302,11 @@
             <div class="settings-card">
               <div class="settings-group" title="Export all local data including settings and gauntlet saves">
                 <label class="settings-label">Back up<span class="settings-hint">Settings and gauntlet saves</span></label>
-                <button class="settings-btn" onclick="exportLocalData()">Export</button>
+                <button class="btn ghost sm settings-btn" onclick="exportLocalData()">Export</button>
               </div>
               <div class="settings-group" title="Import previously exported data backup">
                 <label class="settings-label">Restore</label>
-                <button class="settings-btn" onclick="document.getElementById('import-data-input').click()">Import</button>
+                <button class="btn ghost sm settings-btn" onclick="document.getElementById('import-data-input').click()">Import</button>
                 <input type="file" id="import-data-input" accept=".json" style="display:none;" onchange="importLocalData(event)">
               </div>
             </div>
@@ -313,17 +327,6 @@
             </div>
           </div>
           <div class="foot"><button class="btn ghost panel-close" onclick="closeAchievements()">Close</button></div>
-        </div>
-
-        <!-- Data management modal -->
-        <div class="data-modal" id="data-modal" style="display:none;">
-          <div class="data-modal-content">
-            <div class="data-modal-title" id="data-modal-title">TITLE</div>
-            <div class="data-modal-message" id="data-modal-message">Message goes here</div>
-            <div class="data-modal-buttons" id="data-modal-buttons">
-              <button class="data-modal-btn" onclick="closeDataModal()">OK</button>
-            </div>
-          </div>
         </div>
 
         <div class="menu-panel sheet tall panel sheetfill tutorial-panel" id="tutorial-panel" style="display:none;" role="dialog" aria-labelledby="tutorial-title">
@@ -1775,6 +1778,7 @@
       panel.classList.remove('closing');
       panel.style.display = 'flex';
       document.getElementById('menu-scrim').classList.add('on');
+      Dialog.track(panel, { onBack: function () { closeMenuPanel(id); } });
       var body = panel.querySelector('.panel-body');
       if (body) body.scrollTop = 0;
       return true;
@@ -1782,6 +1786,7 @@
     function closeMenuPanel(id) {
       var panel = document.getElementById(id);
       if (panel.style.display === 'none') return;
+      Dialog.untrack(panel);
       panel.classList.add('closing');
       var stillOpen = MENU_PANELS.some(function (other) {
         var el = document.getElementById(other);
@@ -1952,37 +1957,34 @@
       }
     }
 
-    // Data modal helper functions
-    var dataModalCallback = null;
-    
-    function showDataModal(title, message, buttons) {
-      var modal = document.getElementById('data-modal');
-      var titleEl = document.getElementById('data-modal-title');
-      var messageEl = document.getElementById('data-modal-message');
-      var buttonsEl = document.getElementById('data-modal-buttons');
-      
-      titleEl.textContent = title;
-      messageEl.innerHTML = message;
-      
-      // Build buttons
-      buttonsEl.innerHTML = '';
-      buttons.forEach(function(btn) {
-        var button = document.createElement('button');
-        button.className = 'data-modal-btn' + (btn.secondary ? ' secondary' : '');
-        button.textContent = btn.text;
-        button.onclick = function() {
-          closeDataModal();
-          if (btn.callback) btn.callback();
-        };
-        buttonsEl.appendChild(button);
-      });
-      
-      modal.style.display = 'flex';
+    // Dialog prefs (mobile/dialog.js; #38 moves them into the prefs module)
+    function syncDialogPrefs() {
+      var pos = Dialog.pref('anra.dialogPosition', 'bottom') === 'centre' ? 'centre' : 'bottom';
+      document.getElementById('dialogpos-bottom').checked = pos === 'bottom';
+      document.getElementById('dialogpos-centre').checked = pos === 'centre';
+      document.getElementById('confirmleave-settings-toggle').checked = Dialog.pref('anra.confirmLeave', '1') !== '0';
     }
-    
-    function closeDataModal() {
-      var modal = document.getElementById('data-modal');
-      modal.style.display = 'none';
+    function setDialogPosition(pos) {
+      Dialog.setPref('anra.dialogPosition', pos);
+      syncDialogPrefs();
+    }
+    document.addEventListener('DOMContentLoaded', syncDialogPrefs);
+
+    // Data export/import messages, as Dialog dialogs (mobile/dialog.js). A secondary button is the dismissal.
+    function showDataModal(title, message, buttons) {
+      var sentence = function (t) { t = String(t || ''); return t.charAt(0).toUpperCase() + t.slice(1).toLowerCase(); };
+      var dismiss = buttons.filter(function (b) { return b.secondary; })[0];
+      var actions = buttons.filter(function (b) { return !b.secondary; });
+      Dialog.open({
+        title: sentence(title),
+        body: message,
+        cancel: dismiss ? sentence(dismiss.text) : false,
+        backValue: dismiss ? undefined : 0,
+        options: actions.map(function (b, i) { return { label: sentence(b.text), primary: true, value: i }; })
+      }).then(function (v) {
+        var chosen = v === null ? dismiss : actions[v];
+        if (chosen && chosen.callback) chosen.callback();
+      });
     }
     
     function showDataAlert(title, message, callback) {
@@ -2258,7 +2260,30 @@
         return;
       }
       
-      LaunchGauntlet();
+      if (!hasGauntletSave()) { LaunchGauntlet(); return; }
+      // a run is in progress: starting over ends it, so say which one
+      Dialog.confirm({
+        title: 'Start a new gauntlet?',
+        prompt: 'This ends your current run' + (gauntletRunName() ? ': ' + gauntletRunName() : '') + '.',
+        confirm: 'Start new',
+        cancel: 'Keep it',
+        danger: true
+      }).then(function (ok) { if (ok) LaunchGauntlet(); });
+    }
+
+    // The saved run as "The Catalyst · 2 of 4 beaten", or '' when it can't be read
+    function gauntletRunName() {
+      try {
+        var save = JSON.parse(localStorage.getItem('chiriboga-gauntlet-save') || 'null');
+        var deck = JSON.parse(LZString.decompressFromEncodedURIComponent(save.r));
+        var state = JSON.parse(LZString.decompressFromEncodedURIComponent(save.g));
+        var parts = [];
+        if (deck && cardSet[deck.identity]) parts.push(cardSet[deck.identity].title);
+        if (state && typeof state.defeated === 'number' && state.gauntletLength) parts.push(state.defeated + ' of ' + state.gauntletLength + ' beaten');
+        return parts.join(' · ');
+      } catch (e) {
+        return '';
+      }
     }
     
     // Hide gauntlet submenu when clicking elsewhere

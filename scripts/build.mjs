@@ -61,6 +61,7 @@ const HEAD_INJECT = [
   '<link rel="stylesheet" href="mobile/mobile.css">',
   '<script src="mobile/feedback.js"></script>',
   '<script src="mobile/mobile.js"></script>',
+  '<script src="mobile/dialog.js"></script>',
   '<script src="mobile/reader.js"></script>',
 ].join("\n");
 

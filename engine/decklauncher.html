@@ -85,7 +85,7 @@
 				if (!compressed || compressed === 'random') {
 					$('#lightbox-img').attr('src', opponentdeckimg || 'images/glow_outline.png');
 					$('#lightbox-text').html('<div class="card-text-info"><h2>Opponent Deck</h2><p>Deck will be generated at game start.</p></div>');
-					$('#lightbox').addClass('active');
+					$('#lightbox').addClass('active'); Dialog.track('#lightbox', { onBack: HideLightbox });
 					return;
 				}
 				var oppJSON;
@@ -106,7 +106,7 @@
 				for (var gi=0; gi<order.length; gi++) { var g=order[gi]; if (!grouped[g]) continue; grouped[g].sort(function(a,b){return cardSet[a].title.localeCompare(cardSet[b].title);}); lines.push('['+g.toUpperCase()+']'); for (var k=0;k<grouped[g].length;k++){ var id=grouped[g][k]; lines.push(counts[id]+' '+cardSet[id].title);} lines.push(''); }
 				var html = '<div class="card-text-info"><h2>'+cardSet[oppJSON.identity].title+'</h2><p class="card-type">Total Cards: '+oppJSON.cards.length+'</p><pre>'+lines.join('\n')+'</pre></div>';
 				$('#lightbox-text').html(html);
-				$('#lightbox').addClass('active');
+				$('#lightbox').addClass('active'); Dialog.track('#lightbox', { onBack: HideLightbox });
 			}
 			$(document).on('click','#opponentid .opp', function(){
 				ShowOpponentDeckLightbox();
@@ -678,9 +678,9 @@
 				// Track which card is shown in lightbox
 				window.currentLightboxCardId = cardId;
 				$('#lightbox-img').attr('src', imgSrc);
-				$('#lightbox').addClass('active');
+				$('#lightbox').addClass('active'); Dialog.track('#lightbox', { onBack: HideLightbox });
 			}
-			function HideLightbox() { $('#lightbox').removeClass('active'); }
+			function HideLightbox() { $('#lightbox').removeClass('active'); Dialog.untrack('#lightbox'); }
 			$(document).on('click','#lightbox-close',HideLightbox);
 			$(document).on('click','#lightbox',function(e){ if(e.target.id==='lightbox') HideLightbox(); });
 
@@ -1438,19 +1438,19 @@
 								if (!json || !json.identity || !Array.isArray(json.cards)) {
 									$('#save-deck-modal-input').val('');
 									$('#save-deck-modal-message').html('<span class="msg-error">No deck loaded to save.</span>');
-									$('#save-deck-modal').css('display', 'flex');
+									Dialog.show('#save-deck-modal');
 									return;
 								}
 								
 								// Show save deck modal with input
 								$('#save-deck-modal-input').val('My Deck');
 								$('#save-deck-modal-message').html('');
-								$('#save-deck-modal').css('display', 'flex');
+								Dialog.show('#save-deck-modal');
 								$('#save-deck-modal-input').focus().select();
 							} catch(e) {
 								console.error('Error in SaveDeck:', e);
 								$('#save-deck-modal-message').html('<span class="msg-error">Error: ' + e.message + '</span>');
-								$('#save-deck-modal').css('display', 'flex');
+								Dialog.show('#save-deck-modal');
 							}
 						  }
 						  
@@ -1483,7 +1483,7 @@
 								
 								// Close modal after 2 seconds
 								setTimeout(function() {
-									$('#save-deck-modal').css('display', 'none');
+									Dialog.hide('#save-deck-modal');
 									$('#save-deck-confirm-btn').removeAttr('disabled');
 								}, 2000);
 							} catch(e) {
@@ -1497,16 +1497,16 @@
 								var allDecks = JSON.parse(localStorage.getItem('chiribogaDecks') || '{}');
 								if (Object.keys(allDecks).length === 0) {
 									$('#load-deck-modal-message').html('<span class="msg-error">No saved decks found.</span>');
-									$('#load-deck-modal').css('display', 'flex');
+									Dialog.show('#load-deck-modal');
 									return;
 								}
 								
 								PopulateLoadDeckModal(allDecks);
-								$('#load-deck-modal').css('display', 'flex');
+								Dialog.show('#load-deck-modal');
 							} catch(e) {
 								console.error('Error in LoadDeck:', e);
 								$('#load-deck-modal-message').html('<span class="msg-error">Error: ' + e.message + '</span>');
-								$('#load-deck-modal').css('display', 'flex');
+								Dialog.show('#load-deck-modal');
 							}
 						  }
 						  
@@ -1552,7 +1552,7 @@
 								var allDecks = JSON.parse(localStorage.getItem('chiribogaDecks') || '{}');
 								var deck = allDecks[deckKey];
 								if (!deck) {
-									alert('Deck not found');
+									Dialog.alert('Deck not found', 'Deck');
 									return;
 								}
 								
@@ -1561,7 +1561,7 @@
 								
 								// Check if identity exists in loaded sets
 								if (typeof cardSet[json.identity] === 'undefined') {
-									alert('Deck identity is not in loaded sets. Please enable the required card set in Settings.');
+									Dialog.alert('Deck identity is not in loaded sets. Please enable the required card set in Settings.', 'Deck');
 									return;
 								}
 								
@@ -1618,7 +1618,7 @@
 								$('#load-deck-modal-message').html('<span class="msg-ok">' + successMsg + '</span>');
 							} catch(e) {
 								console.error('Error loading deck:', e);
-								alert('Error loading deck: ' + e.message);
+								Dialog.alert('Error loading deck: ' + e.message, 'Deck');
 							}
 						  }
 						  
@@ -1632,7 +1632,7 @@
 							
 							// Show confirmation modal
 							$('#delete-confirm-deck-name').text(deckName);
-							$('#delete-confirm-modal').css('display', 'flex');
+							Dialog.show('#delete-confirm-modal');
 						  }
 						  
 						  function ConfirmDeleteDeck() {
@@ -1646,7 +1646,7 @@
 								window.pendingDeleteDeckKey = null;
 								
 								// Close confirmation modal
-								$('#delete-confirm-modal').css('display', 'none');
+								Dialog.hide('#delete-confirm-modal');
 								
 								// Refresh the load deck modal
 								if (Object.keys(allDecks).length === 0) {
@@ -1660,13 +1660,13 @@
 								UpdateLoadDeckButtonVisibility();
 							} catch(e) {
 								console.error('Error deleting deck:', e);
-								alert('Error deleting deck: ' + e.message);
+								Dialog.alert('Error deleting deck: ' + e.message, 'Deck');
 							}
 						  }
 						  
 						  function CancelDeleteDeck() {
 							window.pendingDeleteDeckKey = null;
-							$('#delete-confirm-modal').css('display', 'none');
+							Dialog.hide('#delete-confirm-modal');
 						  }
 						  
 						  function UpdateLoadDeckButtonVisibility() {
@@ -1682,7 +1682,7 @@
 							// Show import modal
 							$('#import-nrdb-modal-input').val('');
 							$('#import-nrdb-modal-message').html('');
-							$('#import-nrdb-modal').css('display', 'flex');
+							Dialog.show('#import-nrdb-modal');
 							$('#import-nrdb-modal-input').focus();
 						  }
 						  
@@ -1792,7 +1792,7 @@
 									// Show success message and close modal
 									$('#import-nrdb-modal-message').html('<span class="msg-ok">Deck imported successfully!</span>');
 									setTimeout(function() {
-										$('#import-nrdb-modal').css('display', 'none');
+										Dialog.hide('#import-nrdb-modal');
 										$('#import-nrdb-modal-message').html('');
 									}, 2000);
 								} catch(e) {
@@ -1816,7 +1816,7 @@
 						  $('#import-nrdb-confirm-btn').off('click').on('click', ConfirmImportDeckFromNRDB);
 						  $('#import-nrdb-close-btn, #import-nrdb-modal').off('click').on('click', function(e) {
 							if (e.target.id === 'import-nrdb-modal' || e.target.id === 'import-nrdb-close-btn') {
-								$('#import-nrdb-modal').css('display', 'none');
+								Dialog.hide('#import-nrdb-modal');
 							}
 						  });
 						  // Allow Enter key to import
@@ -1830,7 +1830,7 @@
 						  $('#save-deck-confirm-btn').off('click').on('click', ConfirmSaveDeck);
 						  $('#save-deck-close-btn, #save-deck-modal').off('click').on('click', function(e) {
 							if (e.target.id === 'save-deck-modal' || e.target.id === 'save-deck-close-btn') {
-								$('#save-deck-modal').css('display', 'none');
+								Dialog.hide('#save-deck-modal');
 							}
 						  });
 						  // Allow Enter key to save
@@ -1844,11 +1844,11 @@
 						  // Bind Load Deck modal close
 						  $('#load-deck-close-btn, #load-deck-modal').off('click').on('click', function(e) {
 							if (e.target.id === 'load-deck-modal' || e.target.id === 'load-deck-close-btn') {
-								$('#load-deck-modal').css('display', 'none');
+								Dialog.hide('#load-deck-modal');
 							}
 						  });
 						  $('#load-deck-bottom-close').off('click').on('click', function() {
-							$('#load-deck-modal').css('display', 'none');
+							Dialog.hide('#load-deck-modal');
 						  });
 						  
 						  // Bind Delete Confirmation modal buttons
@@ -1868,7 +1868,7 @@
 				try {
 					// Basic size guard
 					if (!text || text.length > 200000) { // ~200KB limit
-						alert('Deck file too large or empty.');
+						Dialog.alert('Deck file too large or empty.', 'Deck');
 						return;
 					}
 
@@ -1878,14 +1878,14 @@
 					// Very conservative parse of registerPrecon({ ... }) without executing
 					// 1) Find the registerPrecon call and capture the object literal body
 					var callMatch = text.match(/registerPrecon\s*\(\s*\{([\s\S]*?)\}\s*\)\s*;?/);
-					if (!callMatch) { alert('Invalid JS deck file format.'); return; }
+					if (!callMatch) { Dialog.alert('Invalid JS deck file format.', 'Import deck'); return; }
 					var body = callMatch[1];
 
 					// 2) Extract name and identity as string or number
 					var nameMatch = body.match(/\bname\s*:\s*(["'])([^"']*)\1/);
 					var identityMatch = body.match(/\bidentity\s*:\s*(["']?)(\d+)\1/);
 					var cardsMatch = body.match(/\bcards\s*:\s*\{([\s\S]*?)\}/);
-					if (!identityMatch || !cardsMatch) { alert('Missing identity or cards in deck file.'); return; }
+					if (!identityMatch || !cardsMatch) { Dialog.alert('Missing identity or cards in deck file.', 'Import deck'); return; }
 					var deckName = nameMatch ? nameMatch[2].trim() : 'Imported Deck';
 					var identityId = parseInt(identityMatch[2], 10);
 					var cardsBlock = cardsMatch[1];
@@ -1901,14 +1901,14 @@
 						if (qty > 0 && qty <= 99) { // reasonable bound
 							cards[cardId] = qty;
 							totalEntries++;
-							if (totalEntries > 1000) { alert('Too many card entries.'); return; }
+							if (totalEntries > 1000) { Dialog.alert('Too many card entries.', 'Import deck'); return; }
 						}
 					}
-					if (!totalEntries) { alert('No cards found in deck file.'); return; }
+					if (!totalEntries) { Dialog.alert('No cards found in deck file.', 'Import deck'); return; }
 
 					// Validate identity exists
 					if (!cardSet[identityId] || cardSet[identityId].cardType !== 'identity') {
-						alert('Identity in deck file is not recognized.');
+						Dialog.alert('Identity in deck file is not recognized.', 'Import deck');
 						return;
 					}
 
@@ -1933,10 +1933,10 @@
 					UpdateDeckTextareaFromCounts();
 					Parse();
 					UpdateCardCountsUI();
-					alert('JS deck imported and loaded: ' + deckName);
+					Dialog.alert('JS deck imported and loaded: ' + deckName, 'Import deck');
 				} catch(e) {
 					console.error(e);
-					alert('Failed to import JS deck: ' + e.message);
+					Dialog.alert('Failed to import JS deck: ' + e.message, 'Import deck');
 				}
 			}
 
@@ -1951,7 +1951,7 @@
 				var identityIdx = parseInt(precon.identity);
 				
 				if (typeof cardSet[identityIdx] === 'undefined') {
-					alert('Identity not found in cardSet');
+					Dialog.alert('Identity not found in cardSet', 'Import deck');
 					return;
 				}
 				
@@ -2342,7 +2342,7 @@
 			</div>
 		</div>
 		<!-- Save Deck Modal -->
-		<div id="save-deck-modal" class="modal" style="z-index: 10;">
+		<div id="save-deck-modal" class="modal">
 			<div class="solo-menu">
 				<span id="save-deck-close-btn" class="menu-close">✕</span>
 				<div class="solo-logo">
@@ -2354,12 +2354,12 @@
 					<div id="save-deck-modal-message" class="dialog-message"></div>
 				</div>
 				<div class="dialog-actions">
-					<button id="save-deck-confirm-btn" class="button primary">Save</button>
+					<button id="save-deck-confirm-btn" class="btn primary block">Save</button>
 				</div>
 			</div>
 		</div>
 		<!-- Load Deck Modal -->
-		<div id="load-deck-modal" class="modal" style="z-index: 10;">
+		<div id="load-deck-modal" class="modal">
 			<div class="solo-menu">
 				<span id="load-deck-close-btn" class="menu-close">✕</span>
 				<div class="solo-logo">
@@ -2372,7 +2372,7 @@
 			</div>
 		</div>
 		<!-- Delete Confirmation Modal -->
-		<div id="delete-confirm-modal" class="modal" style="z-index: 20;">
+		<div id="delete-confirm-modal" class="modal">
 			<div class="solo-menu" style="max-width:400px;">
 				<div class="solo-logo">
 					<h1 class="logo-text">Delete deck?</h1>
@@ -2381,8 +2381,8 @@
 					<p><strong id="delete-confirm-deck-name"></strong> will be deleted. This can't be undone.</p>
 				</div>
 				<div class="dialog-actions row">
-					<button id="delete-confirm-no-btn" class="button">Cancel</button>
-					<button id="delete-confirm-yes-btn" class="button button-red">Delete</button>
+					<button id="delete-confirm-no-btn" class="btn ghost">Cancel</button>
+					<button id="delete-confirm-yes-btn" class="btn ghost danger">Delete</button>
 				</div>
 			</div>
 		</div>
@@ -2399,7 +2399,7 @@
 					<div id="import-nrdb-modal-message" class="dialog-message"></div>
 				</div>
 				<div class="dialog-actions">
-					<button id="import-nrdb-confirm-btn" class="button primary">Import</button>
+					<button id="import-nrdb-confirm-btn" class="btn primary block">Import</button>
 				</div>
 			</div>
 		</div>

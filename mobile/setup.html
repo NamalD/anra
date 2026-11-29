@@ -8,6 +8,8 @@
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="icon" href="icons/icon-192.png">
   <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="mobile.css">
+  <script src="dialog.js"></script>
   <style>
     body {
       padding: 0 0 calc(24px + env(safe-area-inset-bottom));
@@ -244,7 +246,13 @@ $("zip").addEventListener("change", async (ev) => {
 });
 
 $("clear").addEventListener("click", async () => {
-  if (!confirm("Remove all stored card art from this device? It will download again as needed.")) return;
+  const ok = await Dialog.confirm({
+    title: "Remove card art?",
+    prompt: "All stored card art leaves this device. It downloads again as needed.",
+    confirm: "Remove",
+    danger: true,
+  });
+  if (!ok) return;
   await caches.delete(CACHE);
   $("log").textContent = "Stored card art removed.";
   refresh();

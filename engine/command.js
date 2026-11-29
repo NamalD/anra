@@ -40,7 +40,7 @@ function Execute(cmd) {
 var executingCommand = null;
 var validOptions = [];
 function ResolveChoice(idx) {
-  $("#modal").css("display", "none");
+  Dialog.hide("#modal");
   if (idx < 0 || idx >= validOptions.length) {
     LogError("Invalid choice made (" + idx + ") of:");
     LogError(validOptions);
@@ -1007,7 +1007,6 @@ function MakeChoice() {
   
   //modal accepted. render:
   //show choices as hrefs in a modal dialog
-  $("#modal").css("display", "flex");
   var modalText = "";
   for (var i = 0; i < validOptions.length; i++) {
 	  //text mode needs to label everything
@@ -1039,5 +1038,10 @@ function MakeChoice() {
 		  "</p>\n";
 	}
   }
-  $("#modalcontent").html(Hud.ChoiceHead() + modalText);
+  //a sheet above the HUD (bottom of the screen in portrait, so the servers stay in view); the footer's buttons,
+  //Cancel among them, are mirrored into its foot by Hud.DressFooter
+  $("#modal").removeClass("dlg-bottom dlg-centre").addClass("dlg-" + Dialog.placement());
+  $("#modalcontent").html((Dialog.placement() == "bottom" ? '<div class="handle"></div>' : "") + Hud.ChoiceHead() + '<div class="choices">' + modalText + '</div><div class="foot"></div>');
+  Dialog.show("#modal", { onBack: Hud.ChoiceBack });
+  Hud.DressFooter();
 }

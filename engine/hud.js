@@ -170,11 +170,25 @@ var Hud = {
       var danger = b.id === "footerbutton-jack" || /^jack out$/i.test(b.textContent.trim());
       b.className = "btn " + (b === primary ? "primary" : "ghost") + (danger ? " danger" : "");
     }
-    //at game over the results panel carries the actions
+    //at game over the results panel carries the actions, and an open choice sheet covers the dock so it carries them too
     var foot = document.querySelector("#results .foot");
     if (foot) {
       foot.innerHTML = "";
       for (var i = 0; i < buttons.length; i++) foot.appendChild(buttons[i].cloneNode(true));
+    }
+    var sheetFoot = document.querySelector("#modal .foot");
+    if (sheetFoot && Dialog.isOpen("#modal")) {
+      sheetFoot.innerHTML = "";
+      for (var i = 0; i < buttons.length; i++) {
+        var copy = buttons[i].cloneNode(true);
+        copy.removeAttribute("id");
+        if (/^cancel$/i.test(copy.textContent.trim())) copy.classList.add("dlg-cancel");
+        //each is an alternative to the listed choices (Cancel, Access all, ...): run it, then close the sheet
+        copy.addEventListener("click", function () {
+          Dialog.hide("#modal");
+        });
+        sheetFoot.appendChild(copy);
+      }
     }
     var thinking = footer.querySelector("#thinking");
     if (thinking && activePlayer) thinking.textContent = (activePlayer == corp ? "Corp" : "Runner") + " is thinking";
@@ -220,8 +234,55 @@ var Hud = {
     this.DressFooter();
   },
 
+  //Android back on the choice sheet cancels when the choice can be cancelled, and otherwise keeps it open
+  ChoiceBack: function () {
+    var cancel = document.querySelector("#modal .foot .dlg-cancel");
+    if (cancel) cancel.click();
+  },
+
+  LeaveGame: function () {
+    window.location.href = "index.html";
+  },
+
+  AskLeave: function () {
+    return Dialog.confirm({
+      title: "Leave this game?",
+      prompt: "You go back to the main menu and this game ends.",
+      confirm: "Leave",
+      cancel: "Stay",
+      danger: true,
+    }).then(function (ok) {
+      if (ok) Hud.LeaveGame();
+    });
+  },
+
+  //the pause menu's Main menu row: asks first, or with "Confirm leaving" off needs a 600 ms hold instead
+  SetupExit: function () {
+    var row = document.getElementById("exittomenu");
+    var toggle = document.getElementById("confirmleave-toggle");
+    if (!row) return;
+    var ask = Dialog.pref("anra.confirmLeave", "1") !== "0";
+    if (toggle) {
+      toggle.checked = ask;
+      toggle.onchange = function () {
+        Dialog.setPref("anra.confirmLeave", toggle.checked ? "1" : "0");
+        Hud.SetupExit();
+      };
+    }
+    var fresh = row.cloneNode(false); //drops the listeners of the other mode
+    fresh.innerHTML = '<i class="glyph" style="--icon:var(--icon-close)"></i><span class="t">Main menu</span>';
+    row.parentNode.replaceChild(fresh, row);
+    if (ask) fresh.addEventListener("click", Hud.AskLeave);
+    else {
+      fresh.querySelector(".t").insertAdjacentHTML("beforeend", '<span class="dlg-hint">Hold</span>');
+      Dialog.hold(fresh, 600, Hud.LeaveGame);
+    }
+  },
+
   ToggleLog: function (open) {
     if (typeof open === "undefined") open = !document.body.classList.contains("log-open");
     document.body.classList.toggle("log-open", open);
+    if (open) Dialog.track("#history-wrapper", { onBack: function () { Hud.ToggleLog(false); } });
+    else Dialog.untrack("#history-wrapper");
   },
 };

@@ -125,7 +125,7 @@
 			}
 			
 			$('#hostile-takeover-perks').html(perksHtml);
-			$('#hostile-takeover-modal').css('display', 'flex');
+			Dialog.show('#hostile-takeover-modal', { onBack: dismissHostileTakeoverModal });
 			
 			// Scroll perks list to bottom to show most recent perks
 			var perksContainer = document.getElementById('hostile-takeover-perks');
@@ -135,7 +135,7 @@
 		}
 		
 		function dismissHostileTakeoverModal() {
-			$('#hostile-takeover-modal').css('display', 'none');
+			Dialog.hide('#hostile-takeover-modal');
 			if (hostileTakeoverCallback) {
 				var cb = hostileTakeoverCallback;
 				hostileTakeoverCallback = null;
@@ -540,8 +540,8 @@
 		<div class="prompt"><div id="header"></div><div id="dock-aside"></div></div>
 		<div class="acts">
 			<div id="menubar">
-				<button class="menu-trigger" aria-label="Menu" title="Menu" onclick="$('#menu').css('display','flex');">MENU</button>
-				<button class="debug-menu-button" aria-label="Debug menu" title="Debug menu" style="display:none;" onclick="debugPopulateCardDropdown(); $('#debug-modal').css('display','flex');"></button>
+				<button class="menu-trigger" aria-label="Menu" title="Menu" onclick="Dialog.show('#menu');">MENU</button>
+				<button class="debug-menu-button" aria-label="Debug menu" title="Debug menu" style="display:none;" onclick="debugPopulateCardDropdown(); Dialog.show('#debug-modal');"></button>
 			</div>
 			<div id="footer"></div>
 		</div>
@@ -560,20 +560,20 @@
 		<div id="menu" class="modal">
 			<div id="menucontent" class="solo-menu">
 				<div class="handle"></div>
-				<span id="menu-close" class="menu-close" onclick="$('#menu').css('display','none');">✕</span>
+				<span id="menu-close" class="menu-close" onclick="Dialog.hide('#menu');">✕</span>
 				<h1 class="title">Paused</h1>
 				<div class="menu-options">
-					<button class="row" onclick="$('#menu').css('display','none');"><i class="glyph" style="--icon:var(--icon-run)"></i><span class="t">Resume</span></button>
-					<button class="row" onclick="$('#menu').css('display','none'); ShowDeckInfo(); $('#help-modal').css('display','flex');"><i class="glyph" style="--icon:var(--icon-deck)"></i><span class="t">Deck info</span><i class="chev"></i></button>
+					<button class="row" onclick="Dialog.hide('#menu');"><i class="glyph" style="--icon:var(--icon-run)"></i><span class="t">Resume</span></button>
+					<button class="row" onclick="Dialog.hide('#menu'); ShowDeckInfo(); Dialog.show('#help-modal');"><i class="glyph" style="--icon:var(--icon-deck)"></i><span class="t">Deck info</span><i class="chev"></i></button>
 					<label class="row"><i class="glyph" style="--icon:var(--icon-swap)"></i><span class="t">Undo to</span>
 						<select id="rewind-select" disabled class="button">
 							<option value="">Undo</option>
 						</select>
 					</label>
 					<button class="row" onclick="window.open('https://nullsignal.games/players/learn-to-play/', '_blank');"><i class="glyph" style="--icon:var(--icon-book)"></i><span class="t">Rules</span><i class="chev"></i></button>
-					<button class="row fullscreen-button" onclick="document.getElementById('body').requestFullscreen({ navigationUI: 'hide' }); $('#menu').css('display','none');"><i class="glyph" style="--icon:var(--icon-expand)"></i><span class="t">Full screen</span></button>
+					<button class="row fullscreen-button" onclick="document.getElementById('body').requestFullscreen({ navigationUI: 'hide' }); Dialog.hide('#menu');"><i class="glyph" style="--icon:var(--icon-expand)"></i><span class="t">Full screen</span></button>
 					<button class="row" onclick="DownloadCapturedLog();"><i class="glyph" style="--icon:var(--icon-bug)"></i><span class="t">Download debug log</span></button>
-					<button id="exittomenu" class="row danger" onclick="window.location.href='index.html';"><i class="glyph" style="--icon:var(--icon-close)"></i><span class="t">Main menu</span></button>
+					<button id="exittomenu" class="row danger"><i class="glyph" style="--icon:var(--icon-close)"></i><span class="t">Main menu</span></button>
 				</div>
 				<div class="toggle-options">
 					<div class="toggle-grid">
@@ -581,6 +581,7 @@
 						<label class="toggle-item"><input type="checkbox" id="largerhistory"> Larger history</label>
 						<label class="toggle-item"><input type="checkbox" id="debugmenu-toggle"> Debug menu</label>
 						<label class="toggle-item"><input type="checkbox" id="sound-toggle" onchange="Feedback.setSound(this.checked)"> Sound</label>
+						<label class="toggle-item"><input type="checkbox" id="confirmleave-toggle"> Confirm leaving</label>
 						<div class="toggle-separator"></div>
 						<div class="toggle-item speed-options">
 							<span class="speed-label">AI speed</span>
@@ -597,7 +598,7 @@
 		<div id="help-modal" class="modal">
 			<div class="solo-menu">
 				<div class="handle"></div>
-				<span class="menu-close" onclick="$('#help-modal').css('display','none');">✕</span>
+				<span class="menu-close" onclick="Dialog.hide('#help-modal');">✕</span>
 				<h1 class="title">Deck info</h1>
 				<div id="help-content">
 					<p>Loading deck information…</p>
@@ -606,7 +607,7 @@
 		</div>
 		<div id="debug-modal" class="modal">
 			<div class="solo-menu">
-				<span class="menu-close" onclick="$('#debug-modal').css('display','none');">✕</span>
+				<span class="menu-close" onclick="Dialog.hide('#debug-modal');">✕</span>
 				<div class="solo-logo">
 					<h1 class="logo-text">Debug menu</h1>
 				</div>
@@ -643,5 +644,10 @@
 				</div>
 			</div>
 		</div>
+	<script>
+		//Android back closes the open dialog (mobile/dialog.js); with nothing open it asks before leaving the game
+		Dialog.guardPage(function () { Hud.AskLeave(); });
+		Hud.SetupExit();
+	</script>
 	</body>
 </html>

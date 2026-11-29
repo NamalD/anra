@@ -71,16 +71,15 @@
       .join("");
   }
 
-  function close(fromPopState) {
+  //a Dialog layer (mobile/dialog.js): Android back and Escape close it, focus returns to where it was
+  function close() {
     if (!overlay) return;
     var closing = overlay;
     closing.classList.add("closing");
     setTimeout(function () { closing.remove(); }, 220);
     overlay = null;
-    if (!fromPopState && history.state && history.state.anraReader) history.back();
+    Dialog.untrack(closing);
   }
-
-  window.addEventListener("popstate", function () { close(true); });
 
   window.ShowCardReader = function (card) {
     if (!card) return;
@@ -102,7 +101,7 @@
       if (Date.now() - openedAt > 350) close();
     });
     document.body.appendChild(overlay);
-    history.pushState({ anraReader: true }, "");
+    Dialog.track(overlay, { onBack: close });
 
     var info = overlay.querySelector(".anra-reader-info");
     loadCardData().then(function (byCode) {

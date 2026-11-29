@@ -45,15 +45,16 @@ function OpenDeckSheet() {
   if (typeof RenderDeckSheetSegs === 'function') RenderDeckSheetSegs();
   $('#deck-sheet').removeClass('closing').css('display', 'flex');
   $('#deck-scrim').addClass('on');
+  Dialog.track('#deck-sheet', { onBack: CloseDeckSheet }); //Android back and Escape close it
 }
 function CloseDeckSheet() {
   var sheet = $('#deck-sheet');
   if (sheet.css('display') === 'none') return;
+  Dialog.untrack('#deck-sheet');
   $('#deck-scrim').removeClass('on');
   sheet.addClass('closing');
   setTimeout(function () { if (sheet.hasClass('closing')) sheet.removeClass('closing').hide(); }, 200);
 }
-document.addEventListener('keydown', function (e) { if (e.key === 'Escape') CloseDeckSheet(); });
 
 // One ledger row: key, a bar with its target marker, value and hint.
 function LedgerRow(key, value, frac, target, barClass, hint, hintClass) {
