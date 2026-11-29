@@ -542,11 +542,9 @@ function DownloadCapturedLog() {
 
 //function to narrate the stackedLog and then, if specified, call a function
 //returns false if stacked log is empty or narration is off
-let stackedLog = [];
-function Narrate() {
-  if ( ($('#narration').prop('checked')) && (stackedLog.length > 0) ) {
-	let src = stackedLog.join(', ');
-	stackedLog = [];
+//the AI's log lines as natural sentences (Narrate speaks them; never change log wording these patterns rely on)
+function SummariseLog(lines) {
+	let src = lines.join(', ');
 	//parse stacked log for more natural language
 	//Corp
 	src = src.replace(/Corp spent(.*?), Corp spent (\S*)/gm, function(match, p1, p2, offset, string) {
@@ -609,6 +607,14 @@ function Narrate() {
 	src = src.replace(/spent(.*), ([0-9]*) (credit|credits) placed/gm, function(match, p1, p2, p3, offset, string) {
 		return "spent"+p1+" to place "+p2+" "+p3;
 	});
+	return src;
+}
+
+let stackedLog = [];
+function Narrate() {
+  if ( ($('#narration').prop('checked')) && (stackedLog.length > 0) ) {
+	let src = SummariseLog(stackedLog);
+	stackedLog = [];
 	//replace words that don't sound right
 	src = src.replaceAll('rezzed','rezd');
 	src = src.replaceAll('Whitespace','white space');

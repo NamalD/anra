@@ -58,7 +58,7 @@ function Bypass() {
 function Advance(card) {
   if (typeof card.advancement === "undefined") card.advancement = 0;
   card.advancement++;
-  Emit("advance", { card: EventCard(card), count: card.advancement, x: EventX(card) });
+  Emit("advance", { card: EventCard(card), count: card.advancement, server: CardServerName(card), x: EventX(card) });
   Log("Card advanced");
   AutomaticTriggers("automaticOnAdvance", [card]);
   //Also fire responseOnAdvance for triggers that may cause phase changes (e.g. Oaktown + Zwicky)
@@ -366,7 +366,7 @@ function Rez(card, ignoreAllCosts=false, onRezResolve=null, context=null, allowC
   //all costs paid? rez it.	
   card.rezzed = true;
   card.renderer.FaceUp(); //in case Render is not forthcoming
-  Emit("rez", { card: EventCard(card), cardType: card.cardType, cost: card.rezCost || 0, x: EventX(card) , image: EventImage(card) });
+  Emit("rez", { card: EventCard(card), cardType: card.cardType, cost: card.rezCost || 0, server: card.player == corp ? CardServerName(card) : null, x: EventX(card) , image: EventImage(card) });
   Log("Corp rezzed " + GetTitle(card, true));
   var finishRez = function(cardsTrashed) {
     //call the resolve callback
@@ -729,7 +729,7 @@ function Install(
 					"a card in root of " + CardServerName(installingCard, true);
 				else if (CheckCardType(installingCard, ["ice"]))
 				  outStr = "ice protecting " + CardServerName(installingCard, true);
-				Emit("install", { player: EventSide(installingCard.player), card: EventCard(installingCard), cardType: PlayerCanLook(viewingPlayer, installingCard) ? installingCard.cardType : null, server: installingCard.player == corp ? CardServerName(installingCard, true) : null , x: EventX(installingCard) , image: EventImage(installingCard) });
+				Emit("install", { player: EventSide(installingCard.player), card: EventCard(installingCard), cardType: PlayerCanLook(viewingPlayer, installingCard) ? installingCard.cardType : null, ice: installingCard.cardType == "ice", server: installingCard.player == corp ? CardServerName(installingCard, true) : null , x: EventX(installingCard) , image: EventImage(installingCard) });
 				Log(PlayerName(installingCard.player) + " installed " + outStr);
 				//if unique or a console, old one is immediately and unpreventably trashed (except if facedown, and facedown cards don't count for check)
 				var cardToReplace = null;

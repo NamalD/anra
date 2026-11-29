@@ -811,7 +811,13 @@ function MakeChoice() {
 	//active player is AI controlled
 	activePlayer.AI.SelectChoice(validOptions)
 	.then((result) => {
-	  ResolveChoice(result);
+	  //the target of an install, rez or run breathes first (board-fx.js tells); a pause holds the choice
+	  var go = function () {
+	    if (typeof Hud !== "undefined" && Hud.Pause.hold(go)) return;
+	    ResolveChoice(result);
+	  };
+	  if (typeof BoardFx !== "undefined") BoardFx.choice(validOptions[result], go);
+	  else go();
 	})
 	.catch((e) => {
 	  LogError(e);

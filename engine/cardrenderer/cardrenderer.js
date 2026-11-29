@@ -952,7 +952,8 @@ var CardRenderer = {
           (forceCropped || !this.zoomed) &&
           !isEncounter &&
           pixi_draggingCard !== this &&
-		  !PlayerHand(viewingPlayer).includes(this.card);
+		  !PlayerHand(viewingPlayer).includes(this.card) &&
+		  !(this.form && this.form.whole); //a played card shows whole while it resolves (portrait.js)
         this.tileActive = false;
         if (useCropped && this.form && this.form.kind !== "card") {
           this.ApplyTile(showFace, stateChanged);

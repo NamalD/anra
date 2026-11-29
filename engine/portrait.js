@@ -412,7 +412,8 @@ function ApplyPortraitLayout() {
   var resolving = runner.resolvingCards.concat(corp.resolvingCards);
   for (var i = 0; i < resolving.length; i++) {
     var off = (i - 0.5 * (resolving.length - 1)) * 40;
-    put(resolving[i], 0.5 * S.width + off, midY, { kind: "card", w: S.hand.w });
+    //the opponent's card at half the screen's width while it resolves (#10)
+    put(resolving[i], 0.5 * S.width + off, midY, { kind: "card", whole: true, w: resolving[i].player != viewingPlayer ? 0.5 * S.width : S.hand.w });
   }
 
   //HANDS: the viewer's fanned at the bottom; the opponent's off screen above unless it holds a choice (accessing HQ)
@@ -645,7 +646,8 @@ function ApplyLandscapeLayout() {
   var resolving = runner.resolvingCards.concat(corp.resolvingCards);
   for (var i = 0; i < resolving.length; i++) {
     var off = (i - 0.5 * (resolving.length - 1)) * 40;
-    put(resolving[i], 0.5 * S.width + off, midY, { kind: "card", w: S.hand.w });
+    //the opponent's card at a readable size while it resolves (#10)
+    put(resolving[i], 0.5 * S.width + off, midY, { kind: "card", whole: true, w: resolving[i].player != viewingPlayer ? 1.7 * S.hand.w : S.hand.w });
   }
 
   //HANDS along the bottom; the lowest part of the cards runs under the dock

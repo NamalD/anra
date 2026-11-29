@@ -1321,9 +1321,14 @@ async function Main() {
 	  //active player is AI controlled
 	  activePlayer.AI.CommandChoice(optionList)
 		.then((result) => {
-		  //a choice the AI finished thinking about while paused lands only after the pause
-		  if (typeof Hud !== "undefined" && Hud.Pause.hold(function () { ExecuteChosen(optionList[result]); })) return;
-		  ExecuteChosen(optionList[result]);
+		  //a choice the AI finished thinking about while paused lands only after the pause; an install first shows
+		  //its tell (board-fx.js)
+		  var go = function () {
+		    if (typeof Hud !== "undefined" && Hud.Pause.hold(go)) return;
+		    ExecuteChosen(optionList[result]);
+		  };
+		  if (typeof BoardFx !== "undefined") BoardFx.command(optionList[result], go);
+		  else go();
 		})
 		.catch((e) => {
 		  LogError(e);
