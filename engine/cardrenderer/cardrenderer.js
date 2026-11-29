@@ -53,6 +53,37 @@ var MASK_OFFSET_TOP = Object.freeze({ x: 0, y: 86 });
 var MASK_OFFSET_ICE = Object.freeze({ x: 70, y: 0 });
 
 var CardRenderer = {
+  //card travel (#9): game speed shortens it (Fast halves it); a staggered move waits its turn in the stagger
+  TravelSpeed: function () {
+    return typeof Feel !== "undefined" ? Math.max(1, Feel.speed() / 2) : 1;
+  },
+  travelCounts: {},
+  travelReset: false,
+  //tag a card's next trip: kind (draw, install, discard, return or null) and its place among cards leaving the same
+  //pile in this task, 90 ms apart (the opening deal, Draw, a mulligan's return)
+  TagTravel: function (renderer, kind, pileKey) {
+    var self = CardRenderer;
+    var n = self.travelCounts[pileKey] || 0;
+    self.travelCounts[pileKey] = n + 1;
+    if (!self.travelReset) {
+      self.travelReset = true;
+      setTimeout(function () {
+        self.travelCounts = {};
+        self.travelReset = false;
+      }, 0);
+    }
+    var delay = (n * 90) / self.TravelSpeed();
+    renderer.travelTag = { kind: kind, delay: delay, at: performance.now() };
+    //the next step waits for a staggered deal to land (the AI's 350 ms beat would otherwise talk over it)
+    if (n > 0 && typeof Feel !== "undefined") Feel.hold(delay + 300 / self.TravelSpeed());
+    //each card into or out of a hand swishes as it leaves, pitched up the stagger (mobile/feedback.js "draw")
+    if ((kind === "draw" || kind === "return") && typeof Feedback !== "undefined") {
+      var side = renderer.card && renderer.card.player ? EventSide(renderer.card.player) : null;
+      setTimeout(function () {
+        Feedback.play("draw", { side: side, step: n, x: EventX(renderer.card) });
+      }, delay);
+    }
+  },
   //pile the cards on top of each other. first is on bottom of pile.
   Cascade: class {
     constructor(cards, xStep, yStep, hostingX, faceDownOffset = 0) {
@@ -379,7 +410,6 @@ var CardRenderer = {
       this.flipProgress = -1.0; //-1 = fully face down, 0 = neither, 1 = fully face up
       this.zoomed = false;
       this.canView = false;
-      this.speed = 30;
       this.storedRotation = 0;
       this.storedPosition = { x: 0, y: 0 };
       this.destinationPosition = { x: 0, y: 0 };
@@ -864,7 +894,6 @@ var CardRenderer = {
       this.glowEpoch = -1;
       this.badgeEpoch = -1;
       this.dispDiff = { x: 0, y: 0, r: 0, invLength: 0 };
-      this.deltaVec = { x: 0, y: 0, r: 0 };
       //Feel (mobile/feel.js): Feel.juice writes a scale/rotation offset here, which the tick lays over the animated
       //values each frame and takes off again the next, so a wobble ends exactly where the card is; fadeMs runs the
       //120 ms fade that replaces travel under reduced motion
@@ -1176,53 +1205,74 @@ var CardRenderer = {
           dispDiff.x = this.destinationPosition.x - this.sprite.x;
           dispDiff.y = this.destinationPosition.y - this.sprite.y;
         }
-        dispDiff.r = destRot - this.sprite.rotation;
+        //travel (#9): each new destination starts a time-based, emphasized-decelerate path from wherever the card is
+        //now, so a card never jumps; MoveCardTriggers tags a move (draw arcs, install lifts, discard tumbles) and its
+        //place in a multi-card stagger. Under reduced motion the card lands at once and fades in.
         var sqDist = dispDiff.x * dispDiff.x + dispDiff.y * dispDiff.y;
-        var deltaVec = this.deltaVec;
-        deltaVec.r = 0;
-        if (sqDist < 1) {
-          deltaVec.x = 0;
-          deltaVec.y = 0;
-        } else {
-          dispDiff.invLength = 1 / Math.sqrt(sqDist);
-          var spdMult = delta * this.speed * dispDiff.invLength;
-          if (spdMult > 1) spdMult = 1;
-		  //speed up if far (arbitrary, tweak to feel right)
-		  if (sqDist > 1000000) spdMult *= 3; 
-		  else if (sqDist > 300000) spdMult *= 2;
-          deltaVec.x = dispDiff.x * spdMult;
-          deltaVec.y = dispDiff.y * spdMult;
-        }
-        if (dispDiff.r > Math.PI) dispDiff.r -= 2.0 * Math.PI;
-        else if (dispDiff.r < -Math.PI) dispDiff.r += 2.0 * Math.PI;
-        var rspeed = 0.1;
-        if (this.card.player != viewingPlayer) {
-          if (this.card == accessingCard) rspeed = 100;
-          //fixes a spinny glitch
-          else rspeed = 0.5;
-        }
-        if (Math.abs(dispDiff.r) < rspeed * delta) {
-          deltaVec.r = dispDiff.r;
-        } else {
-          if (dispDiff.r < 0) deltaVec.r = -rspeed * delta;
-          else if (dispDiff.r > 0) deltaVec.r = rspeed * delta;
-        }
-
+        var travelObj = this.zoomed === true || this.sprite.dragging === true ? this.storedPosition : this.sprite;
+        var travelMode = travelObj === this.sprite ? 1 : 2;
+        var destX = this.destinationPosition.x;
+        var destY = this.destinationPosition.y;
+        var now = performance.now();
+        var tw = this.travel;
+        this.travelP = 1;
+        //a hitch (texture loading at the opening deal, a GC pause) pauses travel instead of skipping it: the trip's
+        //clock moves on by the time the frame lost
+        var frameMs = cardRenderer.app.ticker.elapsedMS;
+        if (tw && frameMs > 50) tw.t0 += frameMs - 16.7;
+        if (this.travelTag && frameMs > 50) this.travelTag.at += frameMs - 16.7;
         if (reduced && this.sprite.dragging !== true) {
-          //reduced motion: no travel, the card fades in where it lands
           if (sqDist > 64 && this.sprite.visible) this.fadeMs = 0;
-          deltaVec.x = dispDiff.x;
-          deltaVec.y = dispDiff.y;
-          deltaVec.r = dispDiff.r;
-        }
-        if (this.zoomed === true || this.sprite.dragging === true) {
-          this.storedPosition.x += deltaVec.x;
-          this.storedPosition.y += deltaVec.y;
+          travelObj.x = destX;
+          travelObj.y = destY;
+          this.sprite.rotation = destRot;
+          this.travel = null;
+          this.travelTag = null;
         } else {
-          this.sprite.x += deltaVec.x;
-          this.sprite.y += deltaVec.y;
+          if (!tw || Math.abs(tw.tx - destX) > 0.5 || Math.abs(tw.ty - destY) > 0.5 || Math.abs(tw.tr - destRot) > 0.001 || tw.mode !== travelMode) {
+            var dr = destRot - this.sprite.rotation;
+            while (dr > Math.PI) dr -= 2.0 * Math.PI;
+            while (dr < -Math.PI) dr += 2.0 * Math.PI;
+            var dist = Math.sqrt(sqDist);
+            var tag = this.travelTag && now - this.travelTag.at < 1500 ? this.travelTag : null;
+            this.travelTag = null;
+            if (dist < 0.5 && Math.abs(dr) < 0.001) {
+              this.travel = tw = null;
+              travelObj.x = destX;
+              travelObj.y = destY;
+            } else {
+              //short hops (a held card lifting) are quick; travel across the board takes 250-400 ms
+              var ms = dist < 60 ? 120 + dist : 250 + Math.min(150, (dist - 60) / 5);
+              ms /= CardRenderer.TravelSpeed();
+              this.travel = tw = {
+                fx: travelObj.x, fy: travelObj.y, fr: this.sprite.rotation, dr: dr,
+                tx: destX, ty: destY, tr: destRot, mode: travelMode,
+                t0: now + (tag ? tag.delay : 0), ms: ms, kind: tag ? tag.kind : null,
+                arc: tag && tag.kind === "draw" ? Math.min(80, dist * 0.3) : 0,
+                tumble: tag && tag.kind === "discard" ? (Math.random() < 0.5 ? -0.2 : 0.2) : 0,
+              };
+            }
+          }
+          if (tw) {
+            var tp = (now - tw.t0) / tw.ms;
+            if (tp < 0) tp = 0;
+            if (tp >= 1) {
+              travelObj.x = tw.tx;
+              travelObj.y = tw.ty;
+              this.sprite.rotation = tw.tr;
+              this.travel = null;
+            } else {
+              var te = 1 - Math.pow(1 - tp, 4); //emphasized decelerate: leaves briskly, settles without overshoot
+              var bump = Math.sin(Math.PI * tp);
+              travelObj.x = tw.fx + (tw.tx - tw.fx) * te;
+              //a draw arcs up the screen (the world is turned round in corp view)
+              travelObj.y = tw.fy + (tw.ty - tw.fy) * te + (cardRenderer.world.rotation > 1 ? 1 : -1) * tw.arc * bump;
+              this.sprite.rotation = tw.fr + tw.dr * te + tw.tumble * bump;
+              this.travelP = tp;
+            }
+          }
         }
-        this.sprite.rotation += deltaVec.r;
+        this.travelKind = tw ? tw.kind : null;
         this.glowSprite.rotation = this.sprite.rotation;
         //the glow follows game state, so it's recomputed only when that changes
         //(a new glow epoch), on hover (the pointer handlers call UpdateGlow)
@@ -1232,14 +1282,16 @@ var CardRenderer = {
           this.UpdateGlow();
         }
 
-        var flipSpeed = reduced ? 2 : 0.1;
+        //flips take 200 ms (design.md §7); a drawn card turns over at the top of its arc
+        var flipStep = reduced ? 2 : cardRenderer.app.ticker.elapsedMS / 100;
+        if (this.travelKind === "draw" && this.travelP < 0.45) flipStep = 0;
         if (showFace && this.flipProgress < 1.0) {
           //flipping face up
-          this.flipProgress += flipSpeed * delta;
+          this.flipProgress += flipStep;
           if (this.flipProgress > 0.0) this.SetTextureToFront();
         } else if (!showFace && this.flipProgress > -1.0) {
           //flipping face down
-          this.flipProgress -= flipSpeed * delta;
+          this.flipProgress -= flipStep;
           if (this.flipProgress < 0.0) this.SetTextureToBack();
         } //in desired state already
         else {
@@ -1445,13 +1497,15 @@ var CardRenderer = {
           this.fadeMs += cardRenderer.app.ticker.elapsedMS;
           this.sprite.alpha *= Math.min(1, this.fadeMs / 120);
         }
-        //juice on top of everything else
+        //juice on top of everything else, with an install's 1.03 lift-and-settle (both come off again next frame)
         var jz = this.sprite.anraJuice;
-        if (jz.s !== 0 || jz.r !== 0) {
-          this.sprite.scale.y *= 1 + jz.s;
-          this.sprite.scale.x *= 1 + jz.s;
+        var lift = this.travelKind === "install" && this.travelP < 1 ? 0.03 * Math.sin(Math.PI * this.travelP) : 0;
+        if (jz.s !== 0 || jz.r !== 0 || lift !== 0) {
+          var js = (1 + jz.s) * (1 + lift) - 1;
+          this.sprite.scale.y *= 1 + js;
+          this.sprite.scale.x *= 1 + js;
           this.sprite.rotation += jz.r;
-          juiced.s = jz.s;
+          juiced.s = js;
           juiced.r = jz.r;
         }
 

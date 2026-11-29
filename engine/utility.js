@@ -2296,8 +2296,18 @@ function ResetProperties(card) {
  * @param {Card[]} locationto destination array
  */
 function MoveCardTriggers(card, locationfrom, locationto) {
-  Emit("move", { player: EventSide(card.player), card: EventCard(card), from: EventPlace(locationfrom), to: EventPlace(locationto) });
+  var fromName = EventPlace(locationfrom), toName = EventPlace(locationto);
+  Emit("move", { player: EventSide(card.player), card: EventCard(card), from: fromName, to: toName });
   card.renderer.sprite.visible = true; //all card moves are visible
+  //how the card travels there (cardrenderer.js TagTravel, #9)
+  if (!rewinding && card.renderer && typeof CardRenderer !== "undefined") {
+    var travel = null;
+    if ((fromName == "Stack" || fromName == "R&D") && (toName == "Grip" || toName == "HQ")) travel = "draw";
+    else if (toName == "installed" && fromName != "installed") travel = "install";
+    else if (toName == "Heap" || toName == "Archives") travel = "discard";
+    else if ((fromName == "Grip" || fromName == "HQ") && (toName == "Stack" || toName == "R&D")) travel = "return";
+    CardRenderer.TagTravel(card.renderer, travel, fromName || "?");
+  }
   if (locationto !== null) {
     if (
       locationto == corp.archives.cards ||

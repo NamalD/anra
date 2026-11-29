@@ -333,11 +333,10 @@
     } },
     draw: { bus: "sfx", gain: 0.85, vib: 6, fn: function (v, d) {
       var s = sideOf(d);
-      var n = Math.max(1, Math.min(5, (d && d.total) || 1));
-      for (var i = 0; i < n; i++) {
-        var f = (s.corp ? 900 : 1300) * s.k * Math.pow(1.09, i); //a multi-draw climbs
-        noise(v, i * 0.075, 0.12, f, 0.2, { to: 1.9 });
-      }
+      //one card's swish, played by its trip as it leaves the pile (cardrenderer.js TagTravel); a multi-card deal climbs
+      //0.85-1.05 across the hand in step with the cards' 90 ms stagger
+      var step = Math.min(4, (d && d.step) || 0);
+      noise(v, 0, 0.12, (s.corp ? 1050 : 1500) * s.k * (0.85 + 0.05 * step), 0.2, { to: 1.9 });
     } },
     trash: { bus: "sfx", gain: 0.85, vib: 10, fn: function (v, d) {
       var s = sideOf(d);
@@ -619,7 +618,7 @@
       });
     };
     on("feedback", function (e) { return e.name; }, function (e) { return e.detail || {}; });
-    on("draw", "draw", function (e) { return e.count > 0 ? { side: e.player, total: e.count } : false; });
+    //draws sound per card from the card's trip (cardrenderer.js TagTravel), so the opening deal and a mulligan do too
     on("install", "install");
     on("play", "play");
     on("trash", "trash");
