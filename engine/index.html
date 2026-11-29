@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Netrunner: Solo Mode</title>
+  <title>Anra</title>
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="menu.css" />
   <style>
@@ -89,69 +89,72 @@
   <!-- build:precons -->
 </head>
 <body class="no-scroll">
+  <div class="menu-bg" aria-hidden="true">
+    <div class="field"></div>
+    <div class="hero" id="menu-hero"><img alt="" id="menu-hero-img"></div>
+    <div class="hero-scrim"></div>
+    <div class="atmo"></div><div class="noise"></div><div class="vignette"></div>
+  </div>
   <div class="app">
     <header class="brand">
-      <div class="brand-mark" aria-hidden="true"></div>
-      <div class="brand-text">
-        <h1 class="brand-title">Netrunner</h1>
-        <p class="brand-sub">Solo mode</p>
-      </div>
+      <div class="brand-eb"><span class="eyebrow">Netrunner · Solo</span></div>
+      <h1 class="wordmark">Anra</h1>
+      <div class="rule brand-rule"><i></i></div>
     </header>
 
     <main class="menu-items">
       <div class="menu-layout">
-        <section class="match-preview" aria-label="Quick game">
-          <div class="match-head">
-            <span class="eyebrow">Quick game</span>
-            <button class="icon-button shuffle-button" onclick="selectRandomDecks()" aria-label="Shuffle the matchup" title="Shuffle the matchup"></button>
+        <section class="quick panel blur strong" aria-label="Quick game">
+          <div class="ticks"></div>
+          <div class="quick-head">
+            <span class="label lg strong">Quick game</span>
+            <button class="ibtn shuffle-button" onclick="selectRandomDecks()" aria-label="Shuffle the matchup" title="Shuffle the matchup" style="--icon:var(--icon-shuffle)"></button>
           </div>
-          <div class="match-portraits" onclick="selectRandomDecks()">
-            <div class="portrait-wrapper">
-              <div class="portrait-container" id="player-portrait">
-                <img class="portrait" src="" alt="">
-              </div>
-              <div class="portrait-label">You</div>
+          <div class="match" onclick="selectRandomDecks()">
+            <div class="who">
+              <div class="portrait-frame" id="player-portrait"><img class="portrait" src="" alt=""><i class="fs"></i></div>
+              <span class="eyebrow side" id="player-side">You · Runner</span>
+              <div class="who-name" id="player-name"></div>
             </div>
-            <div class="vs-text">vs</div>
-            <div class="portrait-wrapper">
-              <div class="portrait-container" id="ai-portrait">
-                <img class="portrait" src="" alt="">
-              </div>
-              <div class="portrait-label">CPU</div>
+            <div class="vs" aria-hidden="true"><i></i><span>VS</span></div>
+            <div class="who">
+              <div class="portrait-frame" id="ai-portrait"><img class="portrait" src="" alt=""><i class="fs"></i></div>
+              <span class="eyebrow side" id="ai-side">CPU · Corp</span>
+              <div class="who-name" id="ai-name"></div>
             </div>
           </div>
-          <div class="menu-item menu-item-primary" onclick="handleMenu('quick', event)">Play</div>
+          <button class="btn primary block menu-item menu-item-primary" id="quick-play" onclick="handleMenu('quick', event)"><i class="glyph l" style="--icon:var(--icon-run)"></i><span id="quick-play-label">Play</span></button>
         </section>
 
-        <nav class="menu-buttons" id="menu-buttons">
-          <div class="menu-item" data-icon="custom" onclick="handleMenu('custom', event)">
-            <span class="mi-title">Custom game</span><span class="mi-sub">Choose your deck and opponent</span>
+        <nav class="menu-buttons modes" id="menu-buttons">
+          <div class="row menu-item" data-icon="custom" onclick="handleMenu('custom', event)">
+            <i class="glyph" style="--icon:var(--icon-sliders)"></i><div class="mi-text"><div class="t mi-title">Custom game</div><div class="s mi-sub">Choose your deck and opponent</div></div><span class="chev"></span>
           </div>
           <div class="menu-item-container" id="gauntlet-container">
-            <div class="menu-item" data-icon="gauntlet" id="gauntlet-main" onclick="handleMenu('tournament', event)">
-              <span class="mi-title">Gauntlet</span><span class="mi-sub">Take on a run of corps, upgrade as you go</span>
+            <div class="row menu-item" data-icon="gauntlet" id="gauntlet-main" onclick="handleMenu('tournament', event)">
+              <i class="glyph" style="--icon:var(--icon-ladder)"></i><div class="mi-text"><div class="t mi-title">Gauntlet</div><div class="s mi-sub">A run of corps<span class="gauntlet-progress"></span></div></div><span class="chev"></span>
             </div>
-            <div class="gauntlet-submenu" id="gauntlet-submenu" style="display:none;">
-              <div class="menu-item-sub" onclick="handleGauntletNew(event)">New gauntlet</div>
-              <div class="menu-item-sub disabled" id="gauntlet-continue-btn" onclick="handleGauntletContinue(event)">Continue</div>
+            <div class="row gauntlet-submenu" id="gauntlet-submenu" style="display:none;">
+              <i class="glyph" style="--icon:var(--icon-ladder)"></i>
+              <button class="btn ghost sm menu-item-sub" onclick="handleGauntletNew(event)">New gauntlet</button>
+              <button class="btn ghost sm accentline menu-item-sub disabled" id="gauntlet-continue-btn" onclick="handleGauntletContinue(event)">Continue</button>
             </div>
           </div>
-          <div class="menu-item" data-icon="tutorial" onclick="handleMenu('tutorial', event)">
-            <span class="mi-title">Tutorial</span><span class="mi-sub">Learn to play in eight short lessons</span>
+          <div class="row menu-item" data-icon="tutorial" onclick="handleMenu('tutorial', event)">
+            <i class="glyph" style="--icon:var(--icon-book)"></i><div class="mi-text"><div class="t mi-title">Tutorial</div><div class="s mi-sub">Six lessons and two guided games</div></div><span class="chev"></span>
           </div>
-          <div class="menu-item" data-icon="achievements" onclick="handleMenu('achievements', event)">
-            <span class="mi-title">Achievements</span><span class="mi-sub"><span class="achievement-percent">0%</span> unlocked</span>
+          <div class="row menu-item" data-icon="achievements" onclick="handleMenu('achievements', event)">
+            <i class="glyph" style="--icon:var(--icon-medal)"></i><div class="mi-text"><div class="t mi-title">Achievements</div><div class="s mi-sub"><span class="achievement-count">0 of 0</span> unlocked</div></div><span class="chev"></span>
           </div>
-          <div class="menu-item" data-icon="settings" onclick="handleMenu('settings', event)">
-            <span class="mi-title">Settings</span><span class="mi-sub">Speed, sound, card sets and data</span>
+          <div class="row menu-item" data-icon="settings" onclick="handleMenu('settings', event)">
+            <i class="glyph" style="--icon:var(--icon-gear)"></i><div class="mi-text"><div class="t mi-title">Settings</div><div class="s mi-sub">Speed, sound, card sets, card art</div></div><span class="chev"></span>
           </div>
         </nav>
 
-        <div class="menu-panel credits-panel" id="credits-panel" style="display:none;">
-          <div class="panel-header credits-header-row">
-            <button class="panel-back credits-back" onclick="closeCredits()" aria-label="Back"></button>
-            <div class="panel-title credits-title">Credits</div>
-          </div>
+        <div class="menu-scrim" id="menu-scrim" onclick="closeAllMenuPanels()"></div>
+
+        <div class="menu-panel sheet tall panel sheetfill credits-panel" id="credits-panel" style="display:none;" role="dialog" aria-labelledby="credits-title">
+          <div class="panel-header"><div class="handle"></div><h2 class="panel-title" id="credits-title">Credits</h2></div>
           <div class="panel-body credits-scroll">
             <h3>About Netrunner Solo Mode</h3>
             <p>This Netrunner Solo Mode extension for the Chiriboga engine is developed by <a href="https://github.com/drbo6" target="_blank" rel="noopener">DrBo6</a>. It adds a more refined interface and game modes to the game.
@@ -168,16 +171,14 @@
             <p>Chiriboga includes cards from <a href="https://nullsignal.games" target="_blank">Null Signal's</a> <em>System Gateway</em> and <em>System Update 2021</em>.
             Its card art & symbols are property of Null Signal Games and used under <a href="https://creativecommons.org/licenses/by-nd/4.0/" target="_blank" rel="noopener">CC BY-ND 4.0</a>. This is a fan implementation and it is not endorsed by NSG.</p>
             <p>All trademarks, card imagery, and faction symbols remain property of their respective owners.</p>
-            <p>Inter typeface by Rasmus Andersson (<a href="https://rsms.me/inter/" target="_blank" rel="noopener">SIL Open Font License</a>).</p>
+            <p>Inter typeface by Rasmus Andersson (<a href="https://rsms.me/inter/" target="_blank" rel="noopener">SIL Open Font License</a>). Marcellus typeface by Astigmatic (<a href="https://openfontlicense.org/" target="_blank" rel="noopener">SIL Open Font License</a>).</p>
             <p class="tiny-note">Open source spirit: Contributions and feedback welcome.</p>
           </div>
+          <div class="foot"><button class="btn ghost panel-close" onclick="closeCredits()">Close</button></div>
         </div>
 
-        <div class="menu-panel settings-panel" id="settings-panel" style="display:none;">
-          <div class="panel-header settings-header-row">
-            <button class="panel-back settings-back" onclick="closeSettings()" aria-label="Back"></button>
-            <div class="panel-title settings-title">Settings</div>
-          </div>
+        <div class="menu-panel sheet tall panel sheetfill settings-panel" id="settings-panel" style="display:none;" role="dialog" aria-labelledby="settings-title">
+          <div class="panel-header"><div class="handle"></div><h2 class="panel-title" id="settings-title">Settings</h2></div>
           <div class="panel-body settings-content">
             <div class="settings-section-header">General</div>
             <div class="settings-card">
@@ -275,6 +276,14 @@
               </div>
             </div>
 
+            <div class="settings-section-header">Card art</div>
+            <div class="settings-card">
+              <div class="settings-group" title="Download card images so the game looks right offline">
+                <label class="settings-label">Card images<span class="settings-hint">Download art for offline play</span></label>
+                <button class="settings-btn" onclick="location.href='mobile/setup.html'">Open</button>
+              </div>
+            </div>
+
             <div class="settings-section-header">Data</div>
             <div class="settings-card">
               <div class="settings-group" title="Export all local data including settings and gauntlet saves">
@@ -288,13 +297,11 @@
               </div>
             </div>
           </div>
+          <div class="foot"><button class="btn ghost panel-close" onclick="closeSettings()">Close</button></div>
         </div>
 
-        <div class="menu-panel achievements-panel" id="achievements-panel" style="display:none;">
-          <div class="panel-header achievements-header-row">
-            <button class="panel-back achievements-back" onclick="closeAchievements()" aria-label="Back"></button>
-            <div class="panel-title achievements-title">Achievements</div>
-          </div>
+        <div class="menu-panel sheet tall panel sheetfill achievements-panel" id="achievements-panel" style="display:none;" role="dialog" aria-labelledby="achievements-title">
+          <div class="panel-header"><div class="handle"></div><h2 class="panel-title" id="achievements-title">Achievements</h2></div>
           <div class="panel-body achievements-content">
             <div class="settings-section-header achievements-section-header">High scores</div>
             <div class="high-scores-list" id="high-scores-list">
@@ -305,6 +312,7 @@
               <!-- Populated by JavaScript -->
             </div>
           </div>
+          <div class="foot"><button class="btn ghost panel-close" onclick="closeAchievements()">Close</button></div>
         </div>
 
         <!-- Data management modal -->
@@ -318,11 +326,8 @@
           </div>
         </div>
 
-        <div class="menu-panel tutorial-panel" id="tutorial-panel" style="display:none;">
-          <div class="panel-header tutorial-header-row">
-            <button class="panel-back tutorial-back" onclick="closeTutorial()" aria-label="Back"></button>
-            <div class="panel-title tutorial-title">Tutorial</div>
-          </div>
+        <div class="menu-panel sheet tall panel sheetfill tutorial-panel" id="tutorial-panel" style="display:none;" role="dialog" aria-labelledby="tutorial-title">
+          <div class="panel-header"><div class="handle"></div><h2 class="panel-title" id="tutorial-title">Tutorial</h2></div>
           <div class="panel-body" id="tutorial-buttons">
             <div id="tutorial-grid">
               <div class="tutorial-item" onclick="startTutorial(0)"><span class="tutorial-number">1</span><span class="tutorial-label">Clicks and runs</span></div>
@@ -335,12 +340,13 @@
               <div class="tutorial-item" onclick="window.location.href='engine.html?ap=6&p=c&c=N4IglgJgpgdgLmOBPEAuAzABkwdhwGhAGMBDAJwgGc0BtLTdA+x-ZgTle3Q-oBZNOmfoN4AmEQFZJIgGyyRTbL0WYZvQWo0qZ27T2wz9uAfRwnsOAIyCrN8afsXHudDden1Hm1NM+LEgF0AXyA&r=N4IglgJgpgdgLmOBPEAuAzABkwdgGwA0IAxgIYBOEAzmgNpbaEOZPYCMATAQ59++n0xsALILYBWMZJ4AOQR0zzFDDm3lqVrTBy0cc8-SrlH5x7BwCc8qwyyC7t5dnRdbr5wNufnwgLoBfIA&t=1'"><span class="tutorial-number">8</span><span class="tutorial-label">Play the runner starter deck</span></div>
             </div>
           </div>
+          <div class="foot"><button class="btn ghost panel-close" onclick="closeTutorial()">Close</button></div>
         </div>
       </div>
     </main>
 
     <footer class="meta-stack">
-      <span class="version">v0.6.13-BETA</span>
+      <span class="version">v0.6.13</span>
       <span class="meta-dot" aria-hidden="true">·</span>
       <a class="status-item" href="#" onclick="openCredits(); return false;">Credits</a>
     </footer>
@@ -539,6 +545,9 @@
     
     // Update the achievement percentage display in the menu
     function updateAchievementDisplay() {
+      var data = getAchievements(), list = data.achievements || [];
+      var achieved = list.filter(function (a) { return a.achieved; }).length;
+      document.querySelectorAll('.achievement-count').forEach(function (el) { el.textContent = achieved + ' of ' + list.length; });
       var percent = getAchievementPercentage();
       var displays = document.querySelectorAll('.achievement-percent');
       for (var i = 0; i < displays.length; i++) {
@@ -1077,8 +1086,15 @@
     // Function to update portraits: deal the two identities onto the table
     function updatePortraits() {
       if (playerDeck && aiDeck) {
-        setPortrait('player-portrait', cardSet[playerDeck.identity]);
-        setPortrait('ai-portrait', cardSet[aiDeck.identity]);
+        var playerId = cardSet[playerDeck.identity], aiId = cardSet[aiDeck.identity];
+        var playerIsRunner = playerId && playerId.player === runner;
+        setPortrait('player-portrait', playerId, 'player-name');
+        setPortrait('ai-portrait', aiId, 'ai-name');
+        setSideEyebrow('player-side', 'You', playerIsRunner);
+        setSideEyebrow('ai-side', 'CPU', !playerIsRunner);
+        var label = document.getElementById('quick-play-label');
+        if (label) label.textContent = playerIsRunner ? 'Play as Runner' : 'Play as Corp';
+        setMenuHero(playerIsRunner ? aiId : playerId);
         var shuffle = document.querySelector('.shuffle-button');
         if (shuffle) {
           shuffle.classList.remove('spin');
@@ -1088,13 +1104,48 @@
         if (window.Feedback) Feedback.play('deal');
       }
     }
-    function setPortrait(id, identity) {
+    // Faction of an identity as the design token that tints its stripe.
+    var FACTION_TOKENS = { 'Anarch': 'anarch', 'Criminal': 'criminal', 'Shaper': 'shaper', 'Haas-Bioroid': 'hb', 'Jinteki': 'jinteki', 'NBN': 'nbn', 'Weyland Consortium': 'weyland' };
+    function factionToken(card) { return (card && FACTION_TOKENS[card.faction]) || 'neutral'; }
+    function identityImage(card) { return 'images/' + card.imageFile.replace('.png', '.jpg'); }
+    function setSideEyebrow(id, who, isRunner) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = who + ' · ' + (isRunner ? 'Runner' : 'Corp');
+      el.classList.toggle('runner', isRunner);
+      el.classList.toggle('corp', !isRunner);
+    }
+    // The corp identity's art fills the top of the menu, under the scrim. If
+    // the art isn't downloaded the field alone shows, which is finished too.
+    function setMenuHero(identity) {
+      var img = document.getElementById('menu-hero-img');
+      if (!img || !identity) return;
+      var src = identityImage(identity);
+      img.classList.remove('loaded');
+      img.dataset.src = src;
+      // The service worker answers missing art with an SVG text card; that
+      // is no backdrop, so only real art is shown.
+      fetch(src).then(function (res) {
+        var type = res.headers.get('content-type') || '';
+        if (!res.ok || type.indexOf('svg') !== -1 || img.dataset.src !== src) return;
+        img.onload = function () { if (img.dataset.src === src) img.classList.add('loaded'); };
+        img.src = src;
+      }).catch(function () {});
+    }
+    function setPortrait(id, identity, nameId) {
       var container = document.getElementById(id);
       if (!container || !identity) return;
       var img = container.querySelector('.portrait');
       img.classList.remove('loaded');
       img.onload = function () { img.classList.add('loaded'); };
-      img.src = 'images/' + identity.imageFile.replace('.png', '.jpg');
+      img.src = identityImage(identity);
+      var stripe = container.querySelector('.fs');
+      if (stripe) stripe.style.background = 'var(--' + factionToken(identity) + ')';
+      container.dataset.initial = (identity.title || '?').charAt(0);
+      var name = nameId && document.getElementById(nameId);
+      // Corp titles are 'Faction: Name', runner titles 'Name: Tagline'.
+      var parts = (identity.title || '').split(':');
+      if (name) name.textContent = (identity.player !== runner && parts.length > 1 ? parts[1] : parts[0]).trim();
       container.classList.remove('dealt');
       void container.offsetWidth;
       container.classList.add('dealt');
@@ -1713,14 +1764,17 @@
 
     // Menu panels (credits, settings, achievements, tutorial) open as
     // full-screen sheets over the menu and slide away when closed.
+    var MENU_PANELS = ['tutorial-panel', 'achievements-panel', 'settings-panel', 'credits-panel'];
     function openMenuPanel(id) {
       var panel = document.getElementById(id);
       if (panel.style.display === 'flex' && !panel.classList.contains('closing')) {
         closeMenuPanel(id);
         return false;
       }
+      MENU_PANELS.forEach(function (other) { if (other !== id) closeMenuPanel(other); });
       panel.classList.remove('closing');
       panel.style.display = 'flex';
+      document.getElementById('menu-scrim').classList.add('on');
       var body = panel.querySelector('.panel-body');
       if (body) body.scrollTop = 0;
       return true;
@@ -1729,6 +1783,11 @@
       var panel = document.getElementById(id);
       if (panel.style.display === 'none') return;
       panel.classList.add('closing');
+      var stillOpen = MENU_PANELS.some(function (other) {
+        var el = document.getElementById(other);
+        return el && el.style.display === 'flex' && !el.classList.contains('closing');
+      });
+      if (!stillOpen) document.getElementById('menu-scrim').classList.remove('on');
       var done = function () {
         panel.removeEventListener('animationend', done);
         if (!panel.classList.contains('closing')) return;
@@ -1738,12 +1797,28 @@
       panel.addEventListener('animationend', done);
       setTimeout(done, 400); // in case animations are off
     }
+    function closeAllMenuPanels() { MENU_PANELS.forEach(closeMenuPanel); }
     // The system back gesture closes an open panel instead of leaving the app.
     window.addEventListener('keydown', function (e) {
-      if (e.key !== 'Escape') return;
-      ['tutorial-panel', 'achievements-panel', 'settings-panel', 'credits-panel'].forEach(function (id) {
-        var el = document.getElementById(id);
-        if (el && el.style.display === 'flex') closeMenuPanel(id);
+      if (e.key === 'Escape') closeAllMenuPanels();
+    });
+    // A sheet follows a downward drag on its header and closes past 80px.
+    MENU_PANELS.forEach(function (id) {
+      var panel = document.getElementById(id), head = panel && panel.querySelector('.panel-header');
+      if (!head) return;
+      var startY = null;
+      head.addEventListener('touchstart', function (e) { startY = e.touches[0].clientY; panel.style.transition = 'none'; }, { passive: true });
+      head.addEventListener('touchmove', function (e) {
+        if (startY === null) return;
+        panel.style.transform = 'translateY(' + Math.max(0, e.touches[0].clientY - startY) + 'px)';
+      }, { passive: true });
+      head.addEventListener('touchend', function (e) {
+        if (startY === null) return;
+        var dy = e.changedTouches[0].clientY - startY;
+        startY = null;
+        panel.style.transition = '';
+        panel.style.transform = '';
+        if (dy > 80) closeMenuPanel(id);
       });
     });
     // Coming back to the menu with the browser's back/forward cache.
@@ -2013,7 +2088,7 @@
           var exportDate = importWrapper.exportDate ? new Date(importWrapper.exportDate).toLocaleDateString() : 'Unknown';
           var message = 'Restore data from this backup?';
           message += '<br><br>Backup date: <strong>' + exportDate + '</strong>';
-          message += '<br><br><span style="color:var(--crt-green-muted);font-size:11px;">This will overwrite your current settings and saves.</span>';
+          message += '<br><br><span style="color:var(--warning);font-size:12.5px;">This will overwrite your current settings and saves.</span>';
           
           showDataConfirm('RESTORE DATA', message, function() {
             // Import each validated key
@@ -2082,6 +2157,22 @@
       return false;
     }
     
+    // "3 of 8 beaten" under Gauntlet while a run is saved.
+    function updateGauntletProgress() {
+      var el = document.querySelector('.gauntlet-progress');
+      if (!el) return;
+      el.textContent = '';
+      try {
+        var save = JSON.parse(localStorage.getItem('chiriboga-gauntlet-save') || 'null');
+        if (!save || !save.g) return;
+        var state = JSON.parse(LZString.decompressFromEncodedURIComponent(save.g));
+        if (state && typeof state.defeated === 'number' && state.gauntletLength) {
+          el.innerHTML = ' · <b>' + state.defeated + ' of ' + state.gauntletLength + ' beaten</b>';
+        }
+      } catch (e) {}
+    }
+    document.addEventListener('DOMContentLoaded', updateGauntletProgress);
+
     // Update the continue button state
     function updateGauntletContinueButton() {
       var continueBtn = document.getElementById('gauntlet-continue-btn');

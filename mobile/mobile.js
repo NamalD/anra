@@ -85,21 +85,4 @@
     document.addEventListener("pointerdown", keepAwake, { once: true });
     keepAwake();
   }
-
-  if (page === "index") {
-    document.addEventListener("DOMContentLoaded", addMenuEntries);
-  }
-
-  function addMenuEntries() {
-    var setupUrl = "mobile/setup.html";
-    var menu = document.getElementById("menu-buttons");
-    if (!menu || menu.querySelector(".anra-images-entry")) return;
-    var item = document.createElement("div");
-    item.className = "menu-item anra-images-entry";
-    item.dataset.icon = "images";
-    item.innerHTML =
-      '<span class="mi-title">Card images</span><span class="mi-sub">Download art for offline play</span>';
-    item.addEventListener("click", function () { location.href = setupUrl; });
-    menu.appendChild(item);
-  }
 })();

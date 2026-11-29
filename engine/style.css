@@ -113,7 +113,6 @@ body.run-active{--accent:var(--ember);--accent-strong:var(--ember-strong);--acce
   --fast: var(--t-fade);
   --med: var(--t-enter);
   --slow: var(--t-travel);
-  --crt-green-muted: var(--text-2);
 }
 
 /* ---- Glyphs (design.md §4; docs/mockups/_glyphs.html) --------------------

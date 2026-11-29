@@ -83,6 +83,7 @@ const SCENES = [
     const trigger = panel === "credits" ? p.locator("a:has-text('Credits')").first() : p.locator(`.menu-item:has-text("${panel[0].toUpperCase() + panel.slice(1)}")`).first();
     await trigger.click(); await sleep(500); await shot(p, `menu-${panel}`);
   }]),
+  ["menu-settings-land", async (p) => { await p.locator('.menu-item:has-text("Settings")').first().click(); await sleep(500); await shot(p, "menu-settings-land"); }, true],
   ["menu-gauntlet", async (p) => { await p.locator('.menu-item:has-text("Gauntlet")').first().click(); await sleep(400); await shot(p, "menu-gauntlet"); }],
   ["card-images", async (p) => { await p.goto(base + "mobile/setup.html", { waitUntil: "networkidle" }); await sleep(500); await shot(p, "card-images"); }],
   ["deckbuilder", async (p) => { await p.goto(base + "decklauncher.html?p=r", { waitUntil: "networkidle" }); await sleep(2000); await shot(p, "deckbuilder"); }],
