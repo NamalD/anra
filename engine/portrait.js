@@ -156,7 +156,7 @@ function BoardPlacer(corpView, w, h, fx, fy) {
 //in Render(). Positions are worked out on screen (spec px) and mapped into the field, which is turned half a circle
 //for the corp; Board's layer is turned back so its labels read upright. Returns the field size and where the pool
 //counters go (they move into the status strip with the HUD workstream).
-function ApplyPortraitLayout(L) {
+function ApplyPortraitLayout() {
   var corpView = viewingPlayer == corp;
   var U = Board.U;
   var S = PortraitSpec;
@@ -488,7 +488,7 @@ var LandscapeSpec = {
   hand: { w: 88, h: 123, room: 104, gap: 12, maxStep: 48, spread: 260, maxTilt: 5, totalTilt: 24, lower: 12 },
 };
 
-function ApplyLandscapeLayout(L) {
+function ApplyLandscapeLayout() {
   var corpView = viewingPlayer == corp;
   var U = Board.U;
   var S = LandscapeSpec;

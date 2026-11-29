@@ -524,30 +524,6 @@ function RandomTint(card, i) {
   card.renderer.Tint(0, 0, 90 + 10 * Math.sin(2.0 * i));
 }
 
-function FanHand(player) {
-  var handOfCards = runner.grip;
-  if (player == corp) handOfCards = corp.HQ.cards;
-  var totalFanRotation = 5.0 * handOfCards.length;
-  if (player == corp) totalFanRotation *= -1;
-  if (viewingPlayer == corp) totalFanRotation *= -1;
-  var fanIterator = 0;
-  if (handOfCards.length > 1)
-    fanIterator = totalFanRotation / (handOfCards.length - 1);
-  else totalFanRotation = 0;
-  for (var i = 0; i < handOfCards.length; i++) {
-    var rotAmt = -totalFanRotation * 0.5 + fanIterator * i;
-    var offsetY = -350 * Math.cos(1.7 * rotAmt * (Math.PI / 180)) + 300;
-    if (player == corp) rotAmt += 180;
-    handOfCards[i].renderer.SetRotation(rotAmt);
-    var nonViewingHandOffsetY = 35;
-    if (player == corp) {
-      offsetY *= -1;
-      if (viewingPlayer == runner) offsetY -= nonViewingHandOffsetY;
-    } else if (viewingPlayer == corp) offsetY += nonViewingHandOffsetY;
-    handOfCards[i].renderer.destinationPosition.y += offsetY;
-  }
-}
-
 //render everything (update all card renderers)
 // the server area is stored in each server as xStart and xEnd for hover checking
 var zoomedCards = [];
@@ -751,30 +727,6 @@ function Render() {
 
   cardRenderer.HideParticleContainers(); //so they don't influence extents
 
-  var tightXStep = -0.3;
-  var tightYStep = -0.5;
-  var spreadXStep = 100;
-  var scoreAreaXStep = 30;
-  var spreadYStep = -15;
-  var corpHeaderFooter = 480;
-  var runnerHeaderFooter = 480;
-  if (viewingPlayer == corp) {
-    tightXStep *= -1;
-    tightYStep *= -1;
-    spreadXStep *= -1;
-    scoreAreaXStep *= -1;
-    spreadYStep *= -1;
-    corpHeaderFooter = 480;
-    runnerHeaderFooter = 480;
-    $("#header").css("width", runnerHeaderFooter + "px");
-    $("#footer").css("width", corpHeaderFooter + "px");
-  } else {
-    $("#header").css("width", corpHeaderFooter + "px");
-    $("#footer").css("width", runnerHeaderFooter + "px");
-  }
-
-  var hostingX = 15; //was 30
-
   zoomedCards = []; //RenderCards will fill this with any zoomed cards (because they are temporarily unzoomed for placement and sizing)
 
   //Render all RFG'd cards out of screen
@@ -782,265 +734,42 @@ function Render() {
     removedFromGame[i].renderer.destinationPosition.x = -1000;
   }
 
-  //Runner
-  var resourcesCascade = new CardRenderer.Cascade(
-    RenderCards(runner.rig.resources, NoTint),
-    180,
-    0,
-    hostingX
-  );
-  var hardwareCascade = new CardRenderer.Cascade(
-    RenderCards(runner.rig.hardware, NoTint),
-    180,
-    0,
-    hostingX
-  );
-  var programsCascade = new CardRenderer.Cascade(
-    RenderCards(runner.rig.programs, NoTint),
-    180,
-    0,
-    hostingX
-  );
-  var heapCascade = new CardRenderer.Cascade(
-    RenderCards(runner.heap, NoTint),
-    tightXStep,
-    tightYStep,
-    hostingX
-  );
-  if (heapCascade.width < 180) heapCascade.width = 180; //leave a pre-prepared blank area for heap
-  var stackCascade = new CardRenderer.Cascade(
-    RenderCards(runner.stack, RandomTint),
-    tightXStep,
-    tightYStep,
-    hostingX
-  );
-  var gripCascade;
-  if (viewingPlayer == runner)
-    gripCascade = new CardRenderer.Cascade(
-      RenderCards(runner.grip, FaceUpNoTint),
-      spreadXStep,
-      0,
-      hostingX
-    );
-  else
-    gripCascade = new CardRenderer.Cascade(
-      RenderCards(runner.grip, NoTint),
-      spreadXStep * 0.7,
-      0,
-      hostingX
-    );
-  var identityCascade = new CardRenderer.Cascade(
-    RenderCards([runner.identityCard], NoTint),
-    spreadXStep,
-    spreadYStep,
-    hostingX
-  );
-  var stolenCascade = new CardRenderer.Cascade(
-    RenderCards(runner.scoreArea, ZeroRotationNoTint),
-    (viewingPlayer==corp?-1:1)*scoreAreaXStep,
-    -spreadYStep,
-    hostingX
-  );
-  var runnerResolvingCascade = new CardRenderer.Cascade(
-    RenderCards(runner.resolvingCards, NoTint),
-    spreadXStep,
-    0,
-    hostingX
-  );
-  var verticalRowSpacing = -70;
-  var stolenIdentitySpacing = 30;
-  var stolenIdentityOffsetY = 0;
-  var stackHeapSpacingX = 30;
-  var stackHeapSpacingY = 0;
-  var runnerLargestHeight = Math.max(
-    resourcesCascade.height + hardwareCascade.height + programsCascade.height,
-    identityCascade.height + stackCascade.height
-  );
+  //the HUD's header and footer panels (restyled by workstream 5)
+  $("#header").css("width", "480px");
+  $("#footer").css("width", "480px");
 
-  //Corp
-  var corpHandCascade;
-  if (viewingPlayer == corp)
-    corpHandCascade = new CardRenderer.Cascade(
-      RenderCards(corp.HQ.cards, FaceUpNoTint),
-      spreadXStep,
-      0,
-      hostingX
-    );
-  else
-    corpHandCascade = new CardRenderer.Cascade(
-      RenderCards(corp.HQ.cards, NoTint),
-      spreadXStep * 0.7,
-      0,
-      hostingX
-    );
-  var scoredCascade = new CardRenderer.Cascade(
-    RenderCards(corp.scoreArea, NoTint),
-    (viewingPlayer==runner?-1:1)*scoreAreaXStep,
-    spreadYStep,
-    hostingX
-  );
-  var totalServersWidth = 0;
-  var iceSeparationY = 100;
-  var archivesCardsCascade = new CardRenderer.Cascade(
-    RenderCards(corp.archives.cards, TintAndRotateIfFaceDown),
-    tightXStep,
-    tightYStep,
-    hostingX,
-    -30
-  );
-  var archivesRootCascade = new CardRenderer.Cascade(
-    RenderCards(corp.archives.root, TintIfFaceDown),
-    spreadXStep,
-    0,
-    hostingX
-  );
-  var archivesIceCascade = new CardRenderer.Cascade(
-    RenderCards(corp.archives.ice, RotateNoTint),
-    0,
-    iceSeparationY,
-    hostingX
-  );
-  var archivesWidth = Math.max(
-    archivesCardsCascade.width,
-    archivesRootCascade.width,
-    archivesIceCascade.width,
-    150
-  ); //the 150 is just arbitrary aesthetics when archives empty/unprotected/unupgraded
-  totalServersWidth += archivesWidth;
-  var RnDCardsCascade = new CardRenderer.Cascade(
-    RenderCards(corp.RnD.cards, TintIfFaceDown),
-    tightXStep,
-    tightYStep,
-    hostingX
-  );
-  var RnDRootCascade = new CardRenderer.Cascade(
-    RenderCards(corp.RnD.root, TintIfFaceDown),
-    spreadXStep,
-    0,
-    hostingX
-  );
-  var RnDIceCascade = new CardRenderer.Cascade(
-    RenderCards(corp.RnD.ice, RotateNoTint),
-    0,
-    iceSeparationY,
-    hostingX
-  );
-  var RnDWidth = Math.max(
-    RnDCardsCascade.width,
-    RnDRootCascade.width,
-    RnDIceCascade.width
-  );
-  totalServersWidth += RnDWidth;
-  var HQCardsCascade = new CardRenderer.Cascade(
-    RenderCards([corp.identityCard], NoTint),
-    spreadXStep,
-    0,
-    hostingX
-  );
-  var HQRootCascade = new CardRenderer.Cascade(
-    RenderCards(corp.HQ.root, TintIfFaceDown),
-    spreadXStep,
-    0,
-    hostingX
-  );
-  var HQIceCascade = new CardRenderer.Cascade(
-    RenderCards(corp.HQ.ice, RotateNoTint),
-    0,
-    iceSeparationY,
-    hostingX
-  );
-  var HQWidth = Math.max(
-    HQCardsCascade.width,
-    HQRootCascade.width,
-    HQIceCascade.width
-  );
-  totalServersWidth += HQWidth;
-  var serverSeparationY = 20;
-  var rootHeight =
-    Math.max(
-      archivesRootCascade.height,
-      RnDRootCascade.height,
-      HQRootCascade.height
-    ) + serverSeparationY;
-  var serverCardsHeight =
-    Math.max(
-      archivesCardsCascade.height,
-      RnDCardsCascade.height,
-      HQCardsCascade.height
-    ) + serverSeparationY;
-  var archivesHeight =
-    rootHeight + serverCardsHeight + archivesIceCascade.height;
-  var RnDHeight = rootHeight + serverCardsHeight + RnDIceCascade.height;
-  var HQHeight = rootHeight + serverCardsHeight + HQIceCascade.height;
-  var largestServerHeight = Math.max(archivesHeight, RnDHeight, HQHeight);
-  var remoteCascades = [];
+  //reset every card's face, rotation and tint for this render; the layout then places them
+  RenderCards(runner.rig.resources, NoTint);
+  RenderCards(runner.rig.hardware, NoTint);
+  RenderCards(runner.rig.programs, NoTint);
+  RenderCards(runner.heap, NoTint);
+  RenderCards(runner.stack, RandomTint);
+  RenderCards(runner.grip, viewingPlayer == runner ? FaceUpNoTint : NoTint);
+  RenderCards([runner.identityCard], NoTint);
+  RenderCards(runner.scoreArea, ZeroRotationNoTint);
+  RenderCards(runner.resolvingCards, NoTint);
+  RenderCards(corp.HQ.cards, viewingPlayer == corp ? FaceUpNoTint : NoTint);
+  RenderCards(corp.scoreArea, NoTint);
+  RenderCards(corp.archives.cards, TintAndRotateIfFaceDown);
+  RenderCards(corp.archives.root, TintIfFaceDown);
+  RenderCards(corp.archives.ice, RotateNoTint);
+  RenderCards(corp.RnD.cards, TintIfFaceDown);
+  RenderCards(corp.RnD.root, TintIfFaceDown);
+  RenderCards(corp.RnD.ice, RotateNoTint);
+  RenderCards([corp.identityCard], NoTint);
+  RenderCards(corp.HQ.root, TintIfFaceDown);
+  RenderCards(corp.HQ.ice, RotateNoTint);
   for (var i = 0; i < corp.remoteServers.length; i++) {
-    var remoteCardsCascade = new CardRenderer.Cascade(
-      RenderCards(corp.remoteServers[i].root, NoTint),
-      spreadXStep,
-      0,
-      hostingX
-    );
-    var remoteIceCascade = new CardRenderer.Cascade(
-      RenderCards(corp.remoteServers[i].ice, RotateNoTint),
-      0,
-      iceSeparationY,
-      hostingX
-    );
-    var remoteWidth = Math.max(
-      remoteCardsCascade.width,
-      remoteIceCascade.width
-    );
-    totalServersWidth += remoteWidth;
-    remoteCascades.push({
-      cards: remoteCardsCascade,
-      ice: remoteIceCascade,
-      width: remoteWidth,
-    });
-    var remoteHeight =
-      rootHeight + serverCardsHeight + remoteCascades[i].ice.height;
-    if (remoteHeight > largestServerHeight) largestServerHeight = remoteHeight;
+    RenderCards(corp.remoteServers[i].root, NoTint);
+    RenderCards(corp.remoteServers[i].ice, RotateNoTint);
   }
-  totalServersWidth += 250; //arbitrary space for null server (remote placeholder)
-  var corpResolvingCascade = new CardRenderer.Cascade(
-    RenderCards(corp.resolvingCards, NoTint),
-    spreadXStep,
-    0,
-    hostingX
-  );
+  RenderCards(corp.resolvingCards, NoTint);
 
-  var arbitraryHistorySpacer = 55;
+  var arbitraryHistorySpacer = 55; //grid view margin
   ResetServerGeometry();
   //the board layouts (portrait.js) follow docs/design.md §6 Board for an upright or a sideways screen
   var layout = IsPortraitLayout() ? ApplyPortraitLayout : ApplyLandscapeLayout;
-  var layoutResult = layout({
-    hostingX: hostingX,
-    resources: resourcesCascade,
-    hardware: hardwareCascade,
-    programs: programsCascade,
-    heap: heapCascade,
-    stack: stackCascade,
-    grip: gripCascade,
-    identity: identityCascade,
-    stolen: stolenCascade,
-    runnerResolving: runnerResolvingCascade,
-    corpHand: corpHandCascade,
-    scored: scoredCascade,
-    archivesRoot: archivesRootCascade,
-    archivesCards: archivesCardsCascade,
-    archivesIce: archivesIceCascade,
-    archivesWidth: archivesWidth,
-    RnDRoot: RnDRootCascade,
-    RnDCards: RnDCardsCascade,
-    RnDIce: RnDIceCascade,
-    RnDWidth: RnDWidth,
-    HQRoot: HQRootCascade,
-    HQCards: HQCardsCascade,
-    HQIce: HQIceCascade,
-    HQWidth: HQWidth,
-    remoteCascades: remoteCascades,
-    corpResolving: corpResolvingCascade,
-  });
+  var layoutResult = layout();
   var w = layoutResult.w;
   var h = layoutResult.h;
   var attackedServerGlow = layoutResult.attackedServerGlow;
