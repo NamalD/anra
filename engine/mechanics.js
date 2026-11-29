@@ -58,6 +58,7 @@ function Bypass() {
 function Advance(card) {
   if (typeof card.advancement === "undefined") card.advancement = 0;
   card.advancement++;
+  Emit("advance", { card: EventCard(card), count: card.advancement, x: EventX(card) });
   Log("Card advanced");
   AutomaticTriggers("automaticOnAdvance", [card]);
   //Also fire responseOnAdvance for triggers that may cause phase changes (e.g. Oaktown + Zwicky)
@@ -365,7 +366,7 @@ function Rez(card, ignoreAllCosts=false, onRezResolve=null, context=null, allowC
   //all costs paid? rez it.	
   card.rezzed = true;
   card.renderer.FaceUp(); //in case Render is not forthcoming
-  Emit("rez", { card: EventCard(card), cardType: card.cardType });
+  Emit("rez", { card: EventCard(card), cardType: card.cardType, cost: card.rezCost || 0, x: EventX(card) });
   Log("Corp rezzed " + GetTitle(card, true));
   var finishRez = function(cardsTrashed) {
     //call the resolve callback
@@ -505,7 +506,8 @@ function Trash(cards, canBePrevented, afterTrashing, context, fromDamage) {
 	    encountering = false;
 	    subroutine = -1;
 	  }
-	  //now move it
+	  //now move it (cards lost to damage sound as the damage, not as trashing)
+	  if (!fromDamage) Emit("trash", { player: EventSide(card.player), card: EventCard(card), x: EventX(card) });
 	  MoveCard(card, PlayerTrashPile(card.player));
 	  if (card.player == runner) card.faceUp = true;
 	  Log(GetTitle(card, true) + " trashed");
@@ -727,7 +729,7 @@ function Install(
 					"a card in root of " + CardServerName(installingCard, true);
 				else if (CheckCardType(installingCard, ["ice"]))
 				  outStr = "ice protecting " + CardServerName(installingCard, true);
-				Emit("install", { player: EventSide(installingCard.player), card: EventCard(installingCard), cardType: PlayerCanLook(viewingPlayer, installingCard) ? installingCard.cardType : null, server: installingCard.player == corp ? CardServerName(installingCard, true) : null });
+				Emit("install", { player: EventSide(installingCard.player), card: EventCard(installingCard), cardType: PlayerCanLook(viewingPlayer, installingCard) ? installingCard.cardType : null, server: installingCard.player == corp ? CardServerName(installingCard, true) : null , x: EventX(installingCard) });
 				Log(PlayerName(installingCard.player) + " installed " + outStr);
 				//if unique or a console, old one is immediately and unpreventably trashed (except if facedown, and facedown cards don't count for check)
 				var cardToReplace = null;
@@ -890,7 +892,7 @@ function Play(card, onPlayResolve, context) {
 			card.playCost = 'X';
 		}
 		if (runner.AI != null) runner.AI.LoseInfoAboutHQCards(card);
-		Emit("play", { player: EventSide(card.player), card: EventCard(card), cardType: card.cardType });
+		Emit("play", { player: EventSide(card.player), card: EventCard(card), cardType: card.cardType , x: EventX(card) });
 		Log('Played "' + GetTitle(card, true) + '"');
 		AutomaticTriggers("automaticOnPlay", [card]);
 		card.Resolve.call(card, params);
@@ -931,7 +933,7 @@ function Break(subroutine) {
       particleSystems.breaksubroutine
     );
   }
-  Emit("break", { ice: EventCard(card), subroutine: subroutine.text });
+  Emit("break", { ice: EventCard(card), subroutine: subroutine.text , x: EventX(card) });
   Log('Subroutine "' + subroutine.text + '" broken');
   
   // Trigger responseOnSubroutineBroken for cards like Flux Capacitor
@@ -1014,6 +1016,7 @@ function TriggerAbility(card, ability, onTriggerResolve, context) {
  */
 function Discard(card) {
   if (card.player == runner) card.faceUp = true;
+  Emit("discard", { player: EventSide(card.player), card: EventCard(card), x: EventX(card) });
   Log(PlayerName(card.player)+' discarded "' + GetTitle(card, true) + '"');
   MoveCard(card, PlayerTrashPile(card.player));
   return card;
@@ -1035,8 +1038,7 @@ function Damage(damageType, num, canBePrevented, afterTrashing, context) {
   var applyDamage = function() {
 	//opportunity for prevention has passed, intended.damage will now be done
     Emit("damage", { kind: intended.damageType, amount: intended.damage });
-    Log("Runner takes " + intended.damage + " " + intended.damageType + " damage");
-    if (intended.damage > 0) PlayFeedback("damage");
+    Log("Runner takes " + intended.damage + " " + intended.damageType + " damage"); //sound: the damage event, by kind
 	if (intended.damageType == "core") {
 		runner.coreDamage++;
 	}
@@ -1080,6 +1082,7 @@ function Purge() {
 		card.virus = 0;
 	}
   });
+  Emit("purge", { count: numPurged });
   Log("Virus counters purged");
   TriggeredResponsePhase(playerTurn, "responseOnPurge", [numPurged], function () {}, "Purged");
 }
@@ -1511,6 +1514,7 @@ function ShuffleInto(cards, destination) {
 function Derez(card) {
   if (card.rezzed) card.knownToRunner = true;
   card.rezzed = false;
+  Emit("derez", { card: EventCard(card), x: EventX(card) });
   Log(GetTitle(card, true) + " derezzed");
   //trigger responseOnDerez for cards that care about derezzing
   //Note: TriggeredResponsePhase already has an early-exit if no triggers exist,
@@ -1615,6 +1619,7 @@ function EndTheRun(canBePrevented = true) {
   function applyEndRun() {
     if (intended.endRun) {
       intended.endRun = false;
+      Emit("end-the-run", { server: EventServer(attackedServer) });
       RunUnsuccessful();
     }
   }
@@ -1845,6 +1850,7 @@ function Expose(card) {
     intended.expose.knownToRunner = true; // Runner now knows what this card is
     intended.expose.renderer.FaceUp(); // Update the visual display
     if (!intended.expose.renderer.zoomed) intended.expose.renderer.ToggleZoom();
+    Emit("expose", { card: EventCard(intended.expose), x: EventX(intended.expose) });
     Log(GetTitle(intended.expose) + " exposed");
     function decisionCallback(params) {
       if (intended.expose.renderer.zoomed)

@@ -444,6 +444,39 @@ What workstream 5 landed. `engine/hud.js` owns the status strip and dock; `engin
 - Game over: `PlayerWin` calls `Hud.ShowResults(winner, reason)`, a scrim and results panel after a 1s hold; the game-over phase's footer buttons are mirrored into the panel (the dock's copy is hidden). The match ledger is #20's.
 - Still to come: the encounter and access sheets (§6 Run state), the deck info sheet's identity hero, ledger and card grid, and the dock's held-card context and outcome chip (#16).
 
+### Sound and vibration
+
+`mobile/feedback.js` (#26) synthesises every sound with WebAudio; there are no audio files.
+
+- **Mix.** Four buses: sfx, ambient, voice and ui. All but ui pass through a duck stage (gain plus lowpass), then a limiter (DynamicsCompressor), then master. One procedural reverb send. Sliders: Master, Effects, Interface, on a v² curve; each applies live and plays a confirm on release. A Music level and switch drive the ambient bus. Their Settings row arrives with the bed (#74), so no dead control shows today.
+- **Duck.** While any Dialog layer is open (sheet, menu, card reader), everything but the interface drops 7 dB behind a 900 Hz lowpass over 150 ms. `mobile/dialog.js` fires `anra-layer` on document for each open and close. The reader whooshes on open and close.
+- **Voices.** Each voice pans from the card's screen position (`EventX`), detunes ±4%, and may send to the reverb. The Corp's timbre is glassy, low sine; the Runner's is bright triangle and noise. The opponent's sounds sit lower and 35% quieter. A timbre never comes from a card the viewer can't see.
+- **Scheduler.** At most 4 voices start in any 120 ms. A repeated tick within 110 ms merges. Climax cues (score, damage, win, lose) are never dropped.
+- **Vocabulary**, by event:
+
+| Event | Sound | Vibration |
+|---|---|---|
+| draw | swish per card, rising across a multi-draw | 6 |
+| install | thud: Corp glass, Runner triangle | 12 |
+| play | two-note pluck | 10 |
+| trash / discard | tear (three or two highpass grains) | 10 |
+| advance | mechanical double click | 8 |
+| purge | falling sweep | 20-20-20 |
+| expose | glass shimmer | 10 |
+| rez / derez | lowpass opening / closing, deeper for a higher rez cost | 10-30-22 / 10 |
+| subroutine | square strike with low thump | 30 |
+| break | snip | 6-20-6 |
+| end-the-run | deep thud with reverb | 60 |
+| access | three rising blips | 8-40-8 |
+| trace, trace-result | ping; two up on a hit, one falling on a miss | 8-80-8 |
+| tags | three-tap echo | 20-30-20-30-20 |
+| damage | net zap, meat thump, core drone | by kind |
+| turn | two rising glass notes for the viewer, two falling for the opponent | 14 |
+| drag | lift swish; a drop where the card can't go plays "blocked" | 6; 40-60-40 |
+
+- **Vibration.** Off / Light / Medium / Strong scale the buzz durations (0 / 0.6 / 1 / 1.5); gaps keep their length. A density governor allows 5 a second, then half that after 10 in two seconds.
+- **Lifecycle.** The audio context starts on the first tap, or at load in the installed app. It suspends when the page is hidden and resumes when shown. Undo and leaving cut every sounding tail. First launch asks once: "Play with sound?" (`anra.soundAsked`). Prefs live in `anra-feedback` and travel with the backup.
+
 ### Feel
 
 `mobile/feel.js` (#8) times all game motion, so speed, reduced motion and the frame budget agree everywhere.

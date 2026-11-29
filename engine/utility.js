@@ -1441,7 +1441,6 @@ function AnnounceTurn(player) {
     void dock.offsetWidth; //restart the animation
     dock.classList.add("turn-sweep");
   }
-  if (player == viewingPlayer) PlayFeedback("confirm");
 }
 
 //GAME EVENTS (mobile/events.js, tracker #7): one typed, frozen event per game moment. Payloads name cards with
@@ -1457,6 +1456,19 @@ function EventSide(player) {
 }
 function EventCard(card) {
   return card ? GetTitle(card, true) : null;
+}
+//where a card sits across the screen, -1 (left) to 1 (right), for stereo pan; 0 when it isn't drawn. Screen space,
+//so the corp view's rotated board pans the right way
+function EventX(card) {
+  try {
+    if (!card || !card.renderer || !card.renderer.sprite || !card.renderer.sprite.visible) return 0;
+    var g = card.renderer.sprite.getGlobalPosition();
+    var w = cardRenderer.app.renderer.width / cardRenderer.app.renderer.resolution;
+    var x = (2 * g.x) / w - 1;
+    return Math.max(-1, Math.min(1, Math.round(x * 100) / 100));
+  } catch (e) {
+    return 0;
+  }
 }
 function EventServer(server) {
   return server ? ServerName(server) : null;
@@ -1480,9 +1492,10 @@ function EventPlace(loc) {
  *
  * @method PlayFeedback
  * @param {String} name e.g. "run", "damage", "score", "win", "lose"
+ * @param {Object} [detail] {player, step, total, x} (mobile/feedback.js)
  */
-function PlayFeedback(name) {
-  Emit("feedback", { name: name }); //mobile/feedback.js plays it
+function PlayFeedback(name, detail) {
+  Emit("feedback", { name: name, detail: detail || null }); //mobile/feedback.js plays it
 }
 
 /**

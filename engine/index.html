@@ -191,17 +191,26 @@
                 </div>
               </div>
               <div class="settings-group">
-                <label class="settings-label" for="sound-toggle">Sound effects</label>
+                <label class="settings-label" for="sound-toggle">Sound</label>
                 <div class="settings-switch">
                   <input type="checkbox" id="sound-toggle" onchange="Feedback.setSound(this.checked)">
                   <label for="sound-toggle" class="switch-label"></label>
                 </div>
               </div>
-              <div class="settings-group">
-                <label class="settings-label" for="haptics-toggle">Vibration</label>
-                <div class="settings-switch">
-                  <input type="checkbox" id="haptics-toggle" onchange="Feedback.setHaptics(this.checked)">
-                  <label for="haptics-toggle" class="switch-label"></label>
+              <div class="settings-group settings-group-stacked">
+                <div class="volumes">
+                  <label class="vol"><span>Master</span><input type="range" min="0" max="1" step="0.05" data-level="master" aria-label="Master volume"></label>
+                  <label class="vol"><span>Effects</span><input type="range" min="0" max="1" step="0.05" data-level="sfx" aria-label="Effects volume"></label>
+                  <label class="vol"><span>Interface</span><input type="range" min="0" max="1" step="0.05" data-level="ui" aria-label="Interface volume"></label>
+                </div>
+              </div>
+              <div class="settings-group" title="How strongly the phone vibrates">
+                <label class="settings-label">Vibration</label>
+                <div class="segmented" id="vibration-settings">
+                  <label><input type="checkbox" data-vibration="off" onchange="setVibration('off')"><span>Off</span></label>
+                  <label><input type="checkbox" data-vibration="light" onchange="setVibration('light')"><span>Light</span></label>
+                  <label><input type="checkbox" data-vibration="medium" onchange="setVibration('medium')"><span>Med</span></label>
+                  <label><input type="checkbox" data-vibration="strong" onchange="setVibration('strong')"><span>Strong</span></label>
                 </div>
               </div>
               <div class="settings-group" title="Where choices and confirmations open in portrait">
@@ -840,7 +849,8 @@
       // Sound and vibration live in mobile/feedback.js
       if (window.Feedback) {
         document.getElementById('sound-toggle').checked = Feedback.sound;
-        document.getElementById('haptics-toggle').checked = Feedback.haptics;
+        syncVibration();
+        Feedback.bindSliders(document.getElementById('settings-panel') || document);
       }
       
       // Update stepper button states
@@ -1972,6 +1982,30 @@
       document.getElementById('confirmleave-settings-toggle').checked = Dialog.pref('anra.confirmLeave', '1') !== '0';
       document.getElementById('motion-settings-toggle').checked = Motion.pref() === 'reduced';
     }
+    // First launch: one sheet asks whether to play with sound, so nobody is surprised by it on a bus or in bed. The
+    // answering tap also unlocks audio.
+    function askSound() {
+      if (Dialog.pref('anra.soundAsked', '') === '1') return;
+      Dialog.open({
+        title: 'Play with sound?',
+        prompt: 'Anra marks game moments with sound and vibration. You can change either in Settings.',
+        options: [{ label: 'Sound on', value: true, primary: true }, { label: 'Silent', value: false }],
+        cancel: false
+      }).then(function (on) {
+        Dialog.setPref('anra.soundAsked', '1');
+        Feedback.setSound(on !== false);
+        document.getElementById('sound-toggle').checked = Feedback.sound;
+      });
+    }
+    window.addEventListener('load', function () { setTimeout(askSound, 300); });
+    function syncVibration() {
+      var level = Feedback.vibration;
+      document.querySelectorAll('#vibration-settings input').forEach(function (i) { i.checked = i.dataset.vibration === level; });
+    }
+    function setVibration(level) {
+      Feedback.setVibration(level);
+      syncVibration();
+    }
     function setDialogPosition(pos) {
       Dialog.setPref('anra.dialogPosition', pos);
       syncDialogPrefs();
@@ -2008,6 +2042,12 @@
       ]);
     }
 
+    // What a backup carries: the engine's chiriboga* keys and Anra's own prefs (sound, vibration, motion, dialogs).
+    // #38's prefs registry replaces this prefix test.
+    function isBackupKey(key) {
+      return key.indexOf('chiriboga') === 0 || key === 'anra-feedback' || key.indexOf('anra.') === 0;
+    }
+
     // Export all localStorage data to a JSON file
     function exportLocalData() {
       try {
@@ -2017,7 +2057,7 @@
         for (var i = 0; i < localStorage.length; i++) {
           var key = localStorage.key(i);
           // Only export chiriboga-related keys
-          if (key && key.indexOf('chiriboga') === 0) {
+          if (key && isBackupKey(key)) {
             exportData[key] = localStorage.getItem(key);
           }
         }
@@ -2081,7 +2121,7 @@
           var skippedKeys = 0;
           for (var key in importWrapper.data) {
             if (importWrapper.data.hasOwnProperty(key)) {
-              if (typeof key === 'string' && key.indexOf('chiriboga') === 0) {
+              if (typeof key === 'string' && isBackupKey(key)) {
                 validKeys[key] = importWrapper.data[key];
               } else {
                 skippedKeys++;

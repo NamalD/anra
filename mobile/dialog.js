@@ -77,6 +77,12 @@
     }
   }
 
+  //"anra-layer" on document whenever a layer opens or closes: {el, opening, open (layers now open)}; sound ducks under
+  //open layers (mobile/feedback.js)
+  function announce(el, opening) {
+    document.dispatchEvent(new CustomEvent("anra-layer", { detail: { el: el, opening: opening, open: stack.length } }));
+  }
+
   function restack() {
     for (var i = 0; i < stack.length; i++) {
       var l = stack[i];
@@ -142,6 +148,7 @@
       restack();
       hold();
       focusInto(layer);
+      if (i < 0) announce(el, true);
       return layer;
     },
 
@@ -159,6 +166,7 @@
         } catch (e) {}
       }
       if (stack.length === 0) release();
+      announce(el, false);
     },
 
     show: function (target, opts) {

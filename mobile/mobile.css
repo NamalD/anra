@@ -294,6 +294,8 @@ html.anra-installed .fullscreen-button {
 .dlg-panel > .foot .btn { flex: 1; min-width: 0; }
 .dlg-panel > .foot .btn.confirm { flex: 1.6; }
 .dlg-panel:focus { outline: none; }
+/* a layer's panel takes focus so Tab and screen readers start inside it (Dialog focusInto); it isn't a control, so no ring */
+[tabindex="-1"]:focus { outline: none; }
 .modal.closing .dlg-panel, .modal.closing .solo-menu { animation: dlg-panel-out var(--t-exit, 160ms) var(--ease-exit, ease-in) forwards; }
 @keyframes dlg-panel-out { to { opacity: 0; transform: translateY(8px); } }
 
@@ -324,3 +326,39 @@ html.anra-installed .fullscreen-button {
   font-synthesis: none;
   white-space: nowrap;
 }
+
+/* Volume sliders (mobile/feedback.js Feedback.bindSliders): a hairline track, the filled part gold, a small
+   parchment thumb; 44px rows for the thumb */
+.volumes { display: flex; flex-direction: column; grid-column: 1 / -1; }
+.volumes .vol { display: flex; align-items: center; gap: 14px; min-height: 44px; font-size: 15px; color: var(--text-2); }
+.volumes .vol > span { flex: 0 0 76px; }
+.volumes input[type="range"] {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  margin: 0;
+  background: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+}
+.volumes input[type="range"]::-webkit-slider-runnable-track { height: 2px; background: var(--line); }
+.volumes input[type="range"]::-moz-range-track { height: 2px; background: var(--line); }
+.volumes input[type="range"]::-moz-range-progress { height: 2px; background: var(--gold-line); }
+.volumes input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -8px;
+  border-radius: 50%;
+  background: var(--text);
+  border: 1px solid var(--gold-line);
+}
+.volumes input[type="range"]::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--text);
+  border: 1px solid var(--gold-line);
+}
+.volumes input[type="range"]:focus-visible { outline: 1px solid var(--gold-line); outline-offset: 2px; }

@@ -1396,6 +1396,7 @@ phases.runSubroutines = {
   },
   Resolve: {
     trigger: function (params) {
+      Emit("subroutine", { ice: EventCard(params.card), text: params.ability.text || null, x: EventX(params.card) });
       Trigger(params.card, params.ability, params.choice, "Firing");
       //note: the below code is immediately executed, even if the Trigger involves pseudophases...
       subroutine++;
@@ -1529,7 +1530,7 @@ phases.runAccessingCard = {
 	//add to accessed list to prevent accessing it a second time
     if (accessingCard.cardLocation == attackedServer.root) accessedCards.root.push(accessingCard);
 	else accessedCards.cards.push(accessingCard);
-    Emit("access", { server: EventServer(attackedServer), card: EventCard(accessingCard), cardType: PlayerCanLook(viewingPlayer, accessingCard) ? accessingCard.cardType : null });
+    Emit("access", { server: EventServer(attackedServer), card: EventCard(accessingCard), cardType: PlayerCanLook(viewingPlayer, accessingCard) ? accessingCard.cardType : null , x: EventX(accessingCard) });
     if (viewingPlayer == runner) {
       accessingCard.renderer.canView = true;
       SetHistoryThumbnail(accessingCard.imageFile, "Access");

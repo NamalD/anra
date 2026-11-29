@@ -1702,7 +1702,9 @@ var CardRenderer = {
       if (this.card.availability == 2) {
         //i.e. drag and drop to choose
         if (pixi_playThreshold(this.card)) {
-          if (ResolveClick(this.card)) {
+          var dropped = ResolveClick(this.card);
+          if (!dropped) PlayFeedback("blocked"); //dropped where it can't go
+          if (dropped) {
             this.card.storedPosition.x = this.x;
             this.card.storedPosition.y = this.y;
             this.card.destinationPosition.x = this.x;
@@ -2760,6 +2762,7 @@ function pixi_onDragEnd(event) {
   pixi_mousePosition = event.data.getLocalPosition(this.parent);
   this.alpha = 1;
   this.dragging = false;
+  this.lifted = false;
   pixi_draggingCard = null;
   // set the interaction data to null
   this.data = null;
@@ -2786,6 +2789,10 @@ function pixi_onDragMove(event) {
     pixi_holdCard.UpdateGlow();
   }
 
+  if (this.dragging && !this.lifted) {
+    this.lifted = true;
+    PlayFeedback("lift", { x: EventX(this.card.card) });
+  }
   if (this.dragging) {
     this.position.x = pixi_mousePosition.x;
     this.position.y = pixi_mousePosition.y;

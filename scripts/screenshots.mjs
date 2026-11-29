@@ -29,6 +29,8 @@ async function newPage(landscape) {
     deviceScaleFactor: 2,
     hasTouch: true,
   });
+  // The first-launch "Play with sound?" sheet would cover every menu shot; it has its own check.
+  await context.addInitScript(() => { try { localStorage.setItem("anra.soundAsked", "1"); } catch (e) {} });
   const page = await context.newPage();
   const label = () => page.url().split("/").pop().split("?")[0] || "?";
   page.on("console", (m) => { if (m.type() === "error") errors.push(`[${label()}] ${m.text()}`); });
