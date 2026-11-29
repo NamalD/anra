@@ -363,6 +363,8 @@ function ApplyPortraitLayout() {
 
   //DIVIDER
   Board.Divider(BX(S.margin), BX(S.width - S.margin), BY(dividerY));
+  //the run route turns along the divider (cardrenderer/runfx.js), in card coordinates
+  if (typeof RunFx !== "undefined") RunFx.SetDivider({ y: corpView ? h - fy(dividerY) : fy(dividerY) });
 
   //RUNNER ZONE
   var rx = R.rigX;
@@ -594,6 +596,7 @@ function ApplyLandscapeLayout() {
   //DIVIDER between the zones
   var splitX = 0.5 * (S.split + S.runnerLeft);
   Board.Rule(fx(splitX), fy(S.rowsTop - 4), fx(splitX), fy(S.rowsTop + nRows * S.rowStep - 4));
+  if (typeof RunFx !== "undefined") RunFx.SetDivider({ x: corpView ? w - fx(splitX) : fx(splitX) });
 
   //RUNNER ROWS: identity with stack and heap, then the rig
   var rl = S.runnerLeft;

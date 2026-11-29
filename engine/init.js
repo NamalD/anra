@@ -138,6 +138,7 @@ function Init() {
 	logDisabled = savedLogState;
 	RenderRewindOptions();
 	Render();
+	document.body.classList.toggle('run-active', attackedServer != null); //undoing out of a run drops the ember accent
 	Main();
 	Dialog.hide('#menu');
 	
@@ -882,31 +883,10 @@ function Render() {
 	zoomedCards[i].renderer.storedRotation = savedStoredRot;
   }
 
-  //highlight approached/encountered ice
-  if (approachIce > -1) {
-    glow = 0; //by default assume approaching
-    if (movement) glow = 3;
-    //movement
-    else if (CheckEncounter()) {
-      glow = 1; //encountering
-      var installedCards = InstalledCards(runner);
-      for (var i = 0; i < installedCards.length; i++) {
-        var card = installedCards[i];
-        if (CheckSubType(card, "Icebreaker")) {
-          if (CheckStrength(card)) glow = 2; //interfacing
-        }
-      }
-    }
-    if (approachIce < attackedServer.ice.length)
-      cardRenderer.UpdateGlow(attackedServer.ice[approachIce].renderer, glow);
-  } else if (attackedServer != null && attackedServerGlow.x !== 0) {
-    cardRenderer.UpdateGlow(
-      null,
-      1,
-      attackedServerGlow.x,
-      attackedServerGlow.y
-    );
-  } else cardRenderer.UpdateGlow(null, 0);
+  //the run on the board: route, marker, encountered ice and dimmed servers (cardrenderer/runfx.js, #12); the old
+  //ice_white glow sprite stays hidden
+  cardRenderer.UpdateGlow(null, 0);
+  if (typeof RunFx !== "undefined") RunFx.Sync();
   
   //render choices made for card abilities
   cardRenderer.RenderChosens(cardRenderer.wordStyle);

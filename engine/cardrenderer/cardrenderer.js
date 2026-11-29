@@ -57,6 +57,7 @@ var CardRenderer = {
   TravelSpeed: function () {
     return typeof Feel !== "undefined" ? Math.max(1, Feel.speed() / 2) : 1;
   },
+  clock: 0,
   travelCounts: {},
   travelReset: false,
   //tag a card's next trip: kind (draw, install, discard, return or null) and its place among cards leaving the same
@@ -73,7 +74,7 @@ var CardRenderer = {
       }, 0);
     }
     var delay = (n * 90) / self.TravelSpeed();
-    renderer.travelTag = { kind: kind, delay: delay, at: performance.now() };
+    renderer.travelTag = { kind: kind, delay: delay, at: self.clock };
     //the next step waits for a staggered deal to land (the AI's 350 ms beat would otherwise talk over it)
     if (n > 0 && typeof Feel !== "undefined") Feel.hold(delay + 300 / self.TravelSpeed());
     //each card into or out of a hand swishes as it leaves, pitched up the stagger (mobile/feedback.js "draw")
@@ -1214,14 +1215,11 @@ var CardRenderer = {
         var travelMode = travelObj === this.sprite ? 1 : 2;
         var destX = this.destinationPosition.x;
         var destY = this.destinationPosition.y;
-        var now = performance.now();
+        //trips run on the travel clock, which a hitch (texture loading at the opening deal, a GC pause) holds back
+        //rather than letting cards skip to the end
+        var now = CardRenderer.clock;
         var tw = this.travel;
         this.travelP = 1;
-        //a hitch (texture loading at the opening deal, a GC pause) pauses travel instead of skipping it: the trip's
-        //clock moves on by the time the frame lost
-        var frameMs = cardRenderer.app.ticker.elapsedMS;
-        if (tw && frameMs > 50) tw.t0 += frameMs - 16.7;
-        if (this.travelTag && frameMs > 50) this.travelTag.at += frameMs - 16.7;
         if (reduced && this.sprite.dragging !== true) {
           if (sqDist > 64 && this.sprite.visible) this.fadeMs = 0;
           travelObj.x = destX;
@@ -1498,9 +1496,19 @@ var CardRenderer = {
           this.fadeMs += cardRenderer.app.ticker.elapsedMS;
           this.sprite.alpha *= Math.min(1, this.fadeMs / 120);
         }
+        //a run (runfx.js): the encountered ice lifts to 1.1 over 200 ms and the rest of the corp's board eases to .6
+        var runStep = reduced ? 1 : cardRenderer.app.ticker.elapsedMS / 200;
+        var liftGoal = this.runLift ? 1 : 0;
+        var dimGoal = this.runDim ? 1 : 0;
+        this.runLiftNow = this.runLiftNow || 0;
+        this.runDimNow = this.runDimNow || 0;
+        if (this.runLiftNow !== liftGoal) this.runLiftNow = liftGoal > this.runLiftNow ? Math.min(liftGoal, this.runLiftNow + runStep) : Math.max(liftGoal, this.runLiftNow - runStep);
+        if (this.runDimNow !== dimGoal) this.runDimNow = dimGoal > this.runDimNow ? Math.min(dimGoal, this.runDimNow + runStep) : Math.max(dimGoal, this.runDimNow - runStep);
+        if (this.runDimNow > 0) this.sprite.alpha *= 1 - 0.4 * this.runDimNow;
         //juice on top of everything else, with an install's 1.03 lift-and-settle (both come off again next frame)
         var jz = this.sprite.anraJuice;
         var lift = this.travelKind === "install" && this.travelP < 1 ? 0.03 * Math.sin(Math.PI * this.travelP) : 0;
+        if (this.runLiftNow > 0) lift = (1 + lift) * (1 + 0.1 * this.runLiftNow) - 1;
         if (jz.s !== 0 || jz.r !== 0 || lift !== 0) {
           var js = (1 + jz.s) * (1 + lift) - 1;
           this.sprite.scale.y *= 1 + js;
@@ -1874,6 +1882,18 @@ var CardRenderer = {
       var w = window.innerWidth;
       var h = window.innerHeight;
       this.app = new PIXI.Application(w, h, { transparent: true });
+      //the travel clock (#9): real time, but a frame moves it on 50 ms at most, so a hitch pauses card travel and
+      //staggers instead of skipping them; ticks before the cards do
+      var clockLast = 0;
+      this.app.ticker.add(
+        function () {
+          var t = performance.now();
+          CardRenderer.clock += clockLast ? Math.min(50, t - clockLast) : 16.7;
+          clockLast = t;
+        },
+        null,
+        PIXI.UPDATE_PRIORITY ? PIXI.UPDATE_PRIORITY.HIGH : 25
+      );
       //Everything on the board lives in `world`, which carries the field's
       //pivot and the corp view's half turn (ChangeSide). Its fixed layers set
       //the draw order, bottom to top:
