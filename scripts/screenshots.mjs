@@ -18,7 +18,8 @@ fs.mkdirSync(out, { recursive: true });
 
 const server = args.base ? null : await serve("dist");
 const base = args.base || server.url;
-const browser = await firefox.launch();
+// Headless still plays through the desktop's real speakers; keep it silent.
+const browser = await firefox.launch({ firefoxUserPrefs: { "media.volume_scale": "0.0" } });
 const errors = [];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
