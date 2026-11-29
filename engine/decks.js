@@ -148,19 +148,32 @@ function InstanceCard(
     //create all the counters
     for (var i = 0; i < counterList.length; i++) {
       if (typeof card[counterList[i]] !== "undefined") card[counterList[i]] = 0;
-      var counter = cardRenderer.CreateCounter(
-        countersUI[counterList[i]].texture,
-        card,
-        counterList[i],
-        1,
-        true
-      );
-      counter.SetPosition(card.renderer.sprite.x, card.renderer.sprite.y);
-      card.renderer.sprite.addChild(counter.sprite);
-      card.renderer.sprite.addChild(counter.richText);
     }
+    CreateCardCounters(card);
   }
   return card;
+}
+
+/**
+ * Create a card's counter displays (one per key in counterList, hidden at
+ * zero) and attach them to its sprite so they move with the card.
+ *
+ * @method CreateCardCounters
+ * @param {Card} card card whose renderer was just created
+ */
+function CreateCardCounters(card) {
+  for (var i = 0; i < counterList.length; i++) {
+    var counter = cardRenderer.CreateCounter(
+      countersUI[counterList[i]].texture,
+      card,
+      counterList[i],
+      1,
+      true
+    );
+    counter.SetPosition(card.renderer.sprite.x, card.renderer.sprite.y);
+    card.renderer.sprite.addChild(counter.sprite);
+    card.renderer.sprite.addChild(counter.richText);
+  }
 }
 /**
  * Create card instances from definition and push into an array. Returns an array of cards pushed.<br/>Nothing is logged.

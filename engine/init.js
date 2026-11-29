@@ -127,18 +127,8 @@ function Init() {
 				var frontTexture = cardRenderer.LoadTexture("images/" + ChangeImageFileToJPG(card.imageFile));
 				card.renderer = cardRenderer.CreateCard(card, frontTexture, backTextures, glowTextures, strengthInfo);
 				
-				//recreate counters
-				for (var j = 0; j < counterList.length; j++) {
-					if (typeof card[counterList[j]] !== "undefined") {
-						var counter = cardRenderer.CreateCounter(
-							countersUI[counterList[j]].texture,
-							card,
-							counterList[j],
-							1,
-							true
-						);
-					}
-				}
+				//recreate counters (on the card, keeping their restored values)
+				CreateCardCounters(card);
 			}
 		}
 	}
@@ -2521,18 +2511,8 @@ function debugAddCardToHand() {
   var frontTexture = cardRenderer.LoadTexture("images/" + ChangeImageFileToJPG(newCard.imageFile));
   newCard.renderer = cardRenderer.CreateCard(newCard, frontTexture, backTextures, glowTextures, strengthInfo);
   
-  // Create counters for the card if it has any counter properties
-  for (var j = 0; j < counterList.length; j++) {
-    if (typeof newCard[counterList[j]] !== "undefined") {
-      cardRenderer.CreateCounter(
-        countersUI[counterList[j]].texture,
-        newCard,
-        counterList[j],
-        1,
-        true
-      );
-    }
-  }
+  // Create the card's counters on the card
+  CreateCardCounters(newCard);
   
   // Add to hand
   destination.push(newCard);
