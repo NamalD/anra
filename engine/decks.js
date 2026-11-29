@@ -107,7 +107,7 @@ function InstanceCard(
       trashCostTexture = strengthTextures.ctc;
   }
   var strengthInfo = { texture: null, num: 0, ice: false, cost: costTexture, trashCost: trashCostTexture };
-  if (typeof (card.strength !== "undefined")) {
+  if (typeof card.strength !== "undefined") {
     if (card.cardType == "ice")
       strengthInfo = {
         texture: strengthTextures.ice,

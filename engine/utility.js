@@ -1002,37 +1002,12 @@ function OptionsAreOnlyUniqueSubroutines() {
  * @returns {Boolean} true or false
  */
 function MouseIsOverServer(server) {
+  //the board layouts (portrait.js) give every server, and the new remote slot, a rectangle in field units
+  var area = server == null ? corp.newRemoteSlot : server;
+  if (!area || typeof area.yStart === "undefined") return false;
   var mousePos = cardRenderer.MousePosition();
-  var y = mousePos.y;
-  var x = mousePos.x;
-  if (corp.newRemoteSlot) {
-    //portrait layout: servers are in rows, so check both coordinates
-    if (server == null) {
-      var slot = corp.newRemoteSlot;
-      return x > slot.xStart && x < slot.xEnd && y > slot.yStart && y < slot.yEnd;
-    }
-    if (server == corp.archives) return x < corp.RnD.xStart && InServerRow(server, y);
-    return x > server.xStart && x < server.xEnd && InServerRow(server, y);
-  }
-  if (y < pixi_playY) return false;
-
-  if (x == 0) {
-    if (y == 0) return false; //prevent glitch on touch devices
-  }
-
-  if (server == null) {
-    //install in new remote - only valid if not hovering past the other servers > remoteServers[highest].xEnd
-    var largestServerX = corp.HQ.xEnd;
-    if (corp.remoteServers.length > 0)
-      largestServerX = corp.remoteServers[corp.remoteServers.length - 1].xEnd;
-    if (x > largestServerX && x < largestServerX + 300) return true;
-  } else if (server == corp.archives) {
-    if (x < corp.RnD.xStart) return true;
-  } //other specific server - must hover over it
-  else {
-    if (x > server.xStart && x < server.xEnd) return true;
-  }
-  return false;
+  if (mousePos.x == 0 && mousePos.y == 0) return false; //prevent glitch on touch devices
+  return mousePos.x > area.xStart && mousePos.x < area.xEnd && mousePos.y > area.yStart && mousePos.y < area.yEnd;
 }
 
 /**

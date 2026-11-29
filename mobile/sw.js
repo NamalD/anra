@@ -119,20 +119,21 @@ async function fetchCardArt(code) {
 // ---------------------------------------------------------------------------
 // Placeholders
 
+// Faction colours from docs/design.md §2 (--anarch ... --neutral).
 const FACTION_COLOURS = {
-  anarch: "#e2531c",
-  criminal: "#2a6fd1",
-  shaper: "#44a83c",
-  "haas-bioroid": "#7b47c0",
-  jinteki: "#c0262d",
-  nbn: "#e2a91c",
-  "weyland-consortium": "#2f6f5e",
-  neutral: "#8b9599",
-  "neutral-runner": "#8b9599",
-  "neutral-corp": "#8b9599",
+  anarch: "#e8784a",
+  criminal: "#5b8be6",
+  shaper: "#62c15e",
+  "haas-bioroid": "#a070d0",
+  jinteki: "#c9506a",
+  nbn: "#f0d24a",
+  "weyland-consortium": "#5fa870",
+  neutral: "#a7a9ac",
+  "neutral-runner": "#a7a9ac",
+  "neutral-corp": "#a7a9ac",
   adam: "#b59b49",
   apex: "#a33a2b",
-  "sunny-lebeau": "#5d5d5d",
+  "sunny-lebeau": "#8b8b8b",
 };
 
 let cardIndex = null;
@@ -204,24 +205,29 @@ function svgDoc(body, bg) {
   );
 }
 
+// Text card for a card whose art isn't available (.textcard in docs/mockups/_base.css): faction stripe, type
+// eyebrow, title, stat badges and the card text. It is 300x421, a pixel taller than NetrunnerDB's 300x420 art, which
+// is how the board knows to draw the card's tiles as text cards (engine/cardrenderer/board.js DrawTile).
 function cardSvg(c) {
-  const colour = FACTION_COLOURS[c.faction_code] || "#8b9599";
-  const font = "font-family='Play, Helvetica, Arial, sans-serif'";
+  const colour = FACTION_COLOURS[c.faction_code] || FACTION_COLOURS.neutral;
+  const sans = "font-family='Inter, system-ui, sans-serif'";
+  const serif = "font-family='Marcellus, Georgia, serif'";
+  const h = 421;
   const parts = [];
-  parts.push(`<rect x="10" y="10" width="${W - 20}" height="${H - 20}" rx="9" fill="#14191c" stroke="${colour}" stroke-width="4"/>`);
-  parts.push(`<rect x="10" y="10" width="${W - 20}" height="58" rx="9" fill="${colour}"/>`);
-
-  const titleLines = wrap(c.title, 22).slice(0, 2);
-  titleLines.forEach((t, i) => {
-    const y = titleLines.length === 1 ? 48 : 34 + i * 25;
-    parts.push(`<text x="${W / 2}" y="${y}" ${font} font-size="22" font-weight="bold" fill="#fff" text-anchor="middle">${esc(t)}</text>`);
-  });
+  parts.push(`<defs><linearGradient id="t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#151e29"/><stop offset="1" stop-color="#0f1620"/></linearGradient>` +
+    `<clipPath id="k"><rect width="${W}" height="${h}" rx="17"/></clipPath></defs>`);
+  parts.push(`<g clip-path="url(#k)"><rect width="${W}" height="${h}" fill="url(#t)"/><rect width="${W}" height="10" fill="${colour}"/></g>`);
+  parts.push(`<rect x="1.5" y="1.5" width="${W - 3}" height="${h - 3}" rx="16" fill="none" stroke="rgba(236,230,214,.18)" stroke-width="3"/>`);
 
   const type = (c.type_code || "").replace(/-/g, " ").toUpperCase();
-  const typeLine = c.keywords ? `${type}: ${c.keywords}` : type;
-  parts.push(`<text x="${W / 2}" y="94" ${font} font-size="15" fill="${colour}" font-weight="bold" text-anchor="middle">${esc(typeLine)}</text>`);
+  const typeLine = c.keywords ? `${type}: ${c.keywords.toUpperCase()}` : type;
+  parts.push(`<text x="24" y="62" ${sans} font-size="17" font-weight="600" letter-spacing="2.4" fill="rgba(236,230,214,.56)">${esc(typeLine)}</text>`);
+  const titleLines = wrap(c.title, 15).slice(0, 2);
+  titleLines.forEach((t, i) => {
+    parts.push(`<text x="24" y="${104 + i * 38}" ${serif} font-size="34" fill="rgba(236,230,214,.92)">${esc(t)}</text>`);
+  });
 
-  // Stat badges along the top of the text box.
+  // Stat badges (.badge): value in gold over a small label.
   const stats = [];
   if (c.cost != null) stats.push([c.type_code === "ice" || c.type_code === "asset" || c.type_code === "upgrade" ? "REZ" : "COST", c.cost]);
   if (c.advancement_cost != null) stats.push(["ADV", c.advancement_cost]);
@@ -232,27 +238,27 @@ function cardSvg(c) {
   if (c.base_link != null) stats.push(["LINK", c.base_link]);
   if (c.minimum_deck_size != null) stats.push(["DECK", c.minimum_deck_size]);
   if (c.influence_limit != null) stats.push(["INF", c.influence_limit]);
-  const bw = 52;
-  const startX = W / 2 - (stats.length * (bw + 6) - 6) / 2;
-  stats.forEach(([label, value], i) => {
-    const x = startX + i * (bw + 6);
-    parts.push(`<rect x="${x}" y="108" width="${bw}" height="46" rx="6" fill="#222b30" stroke="${colour}" stroke-width="1.5"/>`);
-    parts.push(`<text x="${x + bw / 2}" y="138" ${font} font-size="22" font-weight="bold" fill="#fff" text-anchor="middle">${esc(value)}</text>`);
-    parts.push(`<text x="${x + bw / 2}" y="150" ${font} font-size="9" fill="#9fb0b8" text-anchor="middle">${label}</text>`);
+  const top = 104 + titleLines.length * 38;
+  stats.slice(0, 5).forEach(([label, value], i) => {
+    const x = 24 + 26 + i * 62;
+    parts.push(`<circle cx="${x}" cy="${top + 18}" r="25" fill="rgba(9,13,18,.92)" stroke="rgba(217,179,95,.55)" stroke-width="2.5"/>`);
+    parts.push(`<text x="${x}" y="${top + 27}" ${sans} font-size="24" font-weight="700" fill="#f1d389" text-anchor="middle">${esc(value)}</text>`);
+    parts.push(`<text x="${x}" y="${top + 64}" ${sans} font-size="12" font-weight="600" letter-spacing="1.4" fill="rgba(236,230,214,.56)" text-anchor="middle">${label}</text>`);
   });
 
   const text = (c.stripped_text || "").replace(/\s*\[subroutine\]\s*/gi, "\n↳ ");
-  let lines = wrap(text, 33);
-  const maxLines = 15;
+  let lines = wrap(text, 31);
+  const textTop = top + (stats.length ? 100 : 30);
+  const maxLines = Math.max(1, Math.floor((h - 50 - textTop) / 20));
   if (lines.length > maxLines) lines = lines.slice(0, maxLines - 1).concat(["…"]);
   lines.forEach((l, i) => {
-    parts.push(`<text x="22" y="${180 + i * 15.5}" ${font} font-size="13" fill="#e8eef0">${esc(l)}</text>`);
+    parts.push(`<text x="24" y="${textTop + i * 20}" ${sans} font-size="15" fill="rgba(236,230,214,.72)">${esc(l)}</text>`);
   });
 
   const factionName = (c.faction_code || "").replace(/-/g, " ").toUpperCase();
   const inf = c.faction_cost ? " · " + "●".repeat(Math.min(c.faction_cost, 5)) : "";
-  parts.push(`<text x="${W / 2}" y="${H - 22}" ${font} font-size="12" fill="${colour}" text-anchor="middle">${esc(factionName + inf)}</text>`);
-  return svgDoc(parts.join(""), "#000");
+  parts.push(`<text x="24" y="${h - 22}" ${sans} font-size="12" font-weight="600" letter-spacing="1.8" fill="${colour}">${esc(factionName + inf)}</text>`);
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${h}" viewBox="0 0 ${W} ${h}">${parts.join("")}</svg>`;
 }
 
 function blankCardSvg(label) {
@@ -262,24 +268,35 @@ function blankCardSvg(label) {
   );
 }
 
+// Card back (.back.corp / .back.runner): gradient, hatching (a grid for the corp, diagonals for the runner), inner
+// border, the sigil and the side's name. The board draws the same back in code for its tiles (Board.BackTexture).
 function backSvg(isCorp) {
-  const [top, bottom, accent] = isCorp ? ["#1f3560", "#0e1830", "#7fb0ff"] : ["#5a2420", "#25100e", "#ff9a7e"];
+  const [top, bottom, hatch] = isCorp ? ["#14212f", "#0b131c", "rgba(110,152,200,.08)"] : ["#261b16", "#140e0b", "rgba(210,144,95,.09)"];
   const label = isCorp ? "CORP" : "RUNNER";
+  const k = W / 86; // spec px to image px
+  let lines = "";
+  if (isCorp) {
+    for (let x = 6 * k; x < W; x += 6 * k) lines += `<line x1="${x}" y1="0" x2="${x}" y2="${H}" stroke="${hatch}" stroke-width="${k}"/>`;
+    for (let y = 6 * k; y < H; y += 6 * k) lines += `<line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="${hatch}" stroke-width="${k}"/>`;
+  } else {
+    for (let d = -H; d < W + H; d += 5 * k) lines += `<line x1="${d}" y1="0" x2="${d + H}" y2="${H}" stroke="${hatch}" stroke-width="${k}"/>`;
+  }
+  const s = 0.46 * W; // sigil size
   const cx = W / 2;
   const cy = H / 2;
-  let lines = "";
-  for (let x = -H; x < W; x += 18) lines += `<line x1="${x}" y1="${H}" x2="${x + H}" y2="0" stroke="#fff" stroke-opacity=".035" stroke-width="2"/>`;
-  return svgDoc(
-    `<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${bottom}"/></linearGradient>` +
-      `<clipPath id="c"><rect x="10" y="10" width="${W - 20}" height="${H - 20}" rx="10"/></clipPath></defs>` +
-      `<rect x="10" y="10" width="${W - 20}" height="${H - 20}" rx="10" fill="url(#g)"/>` +
-      `<g clip-path="url(#c)">${lines}</g>` +
-      `<rect x="10.5" y="10.5" width="${W - 21}" height="${H - 21}" rx="10" fill="none" stroke="${accent}" stroke-opacity=".35"/>` +
-      `<circle cx="${cx}" cy="${cy - 14}" r="46" fill="none" stroke="${accent}" stroke-opacity=".55" stroke-width="3"/>` +
-      `<circle cx="${cx}" cy="${cy - 14}" r="34" fill="${accent}" fill-opacity=".12"/>` +
-      `<path d="M${cx - 16} ${cy + 2}V${cy - 30}l32 32V${cy - 30}" fill="none" stroke="${accent}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>` +
-      `<text x="${cx}" y="${cy + 72}" font-family="Inter, system-ui, sans-serif" font-size="20" font-weight="700" letter-spacing="6" fill="${accent}" fill-opacity=".8" text-anchor="middle">${label}</text>`,
-    "#0b0c0f",
+  const u = s / 64;
+  const ink = "rgba(236,230,214,.5)";
+  return (
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">` +
+    `<defs><linearGradient id="g" x1=".33" y1="0" x2=".67" y2="1"><stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${bottom}"/></linearGradient>` +
+    `<clipPath id="c"><rect width="${W}" height="${H}" rx="${5 * k}"/></clipPath></defs>` +
+    `<g clip-path="url(#c)"><rect width="${W}" height="${H}" fill="url(#g)"/>${lines}</g>` +
+    `<rect x="${4.5 * k}" y="${4.5 * k}" width="${W - 9 * k}" height="${H - 9 * k}" rx="${3 * k}" fill="none" stroke="rgba(236,230,214,.12)" stroke-width="${k}"/>` +
+    `<rect x="${k / 2}" y="${k / 2}" width="${W - k}" height="${H - k}" rx="${5 * k}" fill="none" stroke="rgba(236,230,214,.18)" stroke-width="${k}"/>` +
+    `<g transform="translate(${cx - s / 2} ${cy - s / 2}) scale(${u})" fill="none" stroke="${ink}" stroke-width="1.2">` +
+    `<circle cx="32" cy="32" r="24"/><path d="M32 12L52 32 32 52 12 32Z"/><circle cx="32" cy="32" r="3" fill="${ink}" stroke="none"/></g>` +
+    `<text x="${cx + 1.35 * k}" y="${H * 0.93}" font-family="Marcellus, Georgia, serif" font-size="${9 * k}" letter-spacing="${2.7 * k}" fill="rgba(236,230,214,.45)" text-anchor="middle">${label}</text>` +
+    `</svg>`
   );
 }
 
@@ -314,16 +331,17 @@ function glyphSvg(name) {
   if (n.includes("known")) return disc("#2a8a5a", "👁");
   if (n.includes("broken")) return disc("#555", "✕");
   if (n.includes("subroutine")) return sq(32, `<path d="M8 16h40l-10-10M48 16l-10 10" transform="scale(0.6)" stroke="#fff" stroke-width="6" fill="none"/>`);
-  // Highlights drawn around selectable cards, at the same 0.5 scale as cards.
+  // Highlights drawn around selectable cards, at the same 0.5 scale as cards: a 1px rim with a soft 14px glow
+  // (.card.rim), white so the board tints it (BoardPalette).
   if (n === "glow_white" || n === "glow_white_cropped" || n === "glow_white_ice") {
     const pad = n === "glow_white" ? 30 : 16;
     const gw = W + pad * 2;
     const gh = H + pad * 2;
     return (
       `<svg xmlns="http://www.w3.org/2000/svg" width="${gw}" height="${gh}" viewBox="0 0 ${gw} ${gh}">` +
-      `<defs><filter id="b" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="${pad / 3}"/></filter></defs>` +
-      `<rect x="${pad * 0.6}" y="${pad * 0.6}" width="${gw - pad * 1.2}" height="${gh - pad * 1.2}" rx="20" fill="none" stroke="#fff" stroke-width="${pad * 0.8}" filter="url(#b)"/>` +
-      `<rect x="${pad * 0.8}" y="${pad * 0.8}" width="${gw - pad * 1.6}" height="${gh - pad * 1.6}" rx="18" fill="none" stroke="#fff" stroke-width="5"/>` +
+      `<defs><filter id="b" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="${pad / 2.5}"/></filter></defs>` +
+      `<rect x="${pad - 2}" y="${pad - 2}" width="${W + 4}" height="${H + 4}" rx="16" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="${pad * 0.5}" filter="url(#b)"/>` +
+      `<rect x="${pad - 2}" y="${pad - 2}" width="${W + 4}" height="${H + 4}" rx="16" fill="none" stroke="#fff" stroke-width="4"/>` +
       `</svg>`
     );
   }

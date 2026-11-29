@@ -2,33 +2,49 @@
 //Ideally we would remove the object 'namespace' encapsulation and CardRenderer. references and instead use export/import
 //I did have it like that at first but my current project has a bunch of old non-module scripts and the two approaches weren't playing nicely
 
-//Colours for the board, shared with init.js. Highlight glows are white
-//textures tinted with these; counters are white icons tinted per type with
-//the number drawn on top.
+//Colours for the board, shared with init.js (docs/design.md §2 BoardPalette). Highlight rims and glows are white
+//textures tinted with these; counters are white icons tinted per type with the number drawn on top. The values are
+//the design tokens' defaults; Read() takes them from the CSS, and runs again when body.run-active turns the accent
+//ember for a run.
 var BoardPalette = {
-  select: 0xa898ff, //hovered or chosen (was purple)
-  available: 0xffffff, //can be chosen
-  danger: 0xff5a66, //encountering, or a warning highlight
-  progress: 0x5aa9ff, //in progress, not a choice to click
-  warn: 0xffc94a, //interfacing / alternative choice
+  select: 0x8fd6e3, //hovered or chosen
+  available: 0x8fd6e3, //can be chosen
+  progress: 0x8fd6e3, //accessed, or in progress and not a choice
+  danger: 0xef6a4f, //encountering, or a warning highlight
+  run: 0xef6a4f, //attacked server, route
+  warn: 0xe6a24e, //interfacing / alternative choice
+  success: 0x8fc78a, //stealable or legal in an access
+  gold: 0xd9b35f,
+  goldBright: 0xf1d389,
+  text: 0xece6d6,
   counterText: "#ffffff",
   counterStroke: "#0b0c0f",
-  counterTints: {
-    creditPool: 0xc0912e,
-    credits: 0xc0912e,
-    clickTracker: 0x5c6ae0,
-    _renderOnlyHandSize: 0x6b7488,
-    tags: 0xd0572f,
-    _renderOnlyMU: 0x8f6ae6,
-    badPublicity: 0x5d626e,
-    coreDamage: 0xc03c50,
-    advancement: 0x3279d6,
-    virus: 0xc03c50,
-    power: 0x9256d6,
-    agenda: 0x2f9e6d,
-  },
   CounterTint: function (key) {
-    return this.counterTints[key] || 0x4c5466;
+    var t = {
+      creditPool: this.gold,
+      credits: this.gold,
+      advancement: this.gold,
+      clickTracker: this.text,
+      _renderOnlyHandSize: this.text,
+      tags: this.warn,
+      badPublicity: this.warn,
+      coreDamage: this.danger,
+    }[key];
+    return t === undefined ? this.select : t;
+  },
+  Read: function () {
+    if (typeof getComputedStyle === "undefined" || !document.body) return;
+    var css = getComputedStyle(document.body);
+    var hex = function (name, fallback) {
+      var v = css.getPropertyValue(name).trim();
+      return /^#[0-9a-f]{6}$/i.test(v) ? parseInt(v.slice(1), 16) : fallback;
+    };
+    this.select = this.available = this.progress = hex("--accent", this.select);
+    this.danger = this.run = hex("--ember", this.danger);
+    this.warn = hex("--warning", this.warn);
+    this.success = hex("--success", this.success);
+    this.gold = hex("--gold", this.gold);
+    this.goldBright = hex("--gold-bright", this.goldBright);
   },
 };
 
@@ -656,6 +672,19 @@ var CardRenderer = {
       this.glowSprite.anchor.set(0.5, 0.5);
       this.glowSprite.visible = false;
 
+      //Tile form (docs/design.md §6 Board): the layout sets this.form for a card shown as a tile, ice strip or pile
+      //on the board, or a full card at a given width; null is a full card at sprite scale 0.5. See ApplyTile.
+      this.form = null;
+      this.tileActive = false; //this frame draws the tile
+      this.tileKey = "";
+      this.tileFront = null; //this card's painted tile (see Board.DrawTile)
+      this.tileBack = null; //the shared back for its size, or its own canvas when the back carries a count
+      this.tileCanvas = null;
+      this.tileTexture = null;
+      this.tileForm = null;
+      this.bake = { stale: true }; //what the tile canvas last showed (see ApplyTile)
+      this.tileHitArea = new PIXI.Rectangle(0, 0, 1, 1);
+
       this.hover = false;
       this.availability = 0;
       this.UpdateGlow = function () {
@@ -743,6 +772,11 @@ var CardRenderer = {
           }
         }
       };
+      var computeGlow = this.UpdateGlow;
+      this.UpdateGlow = function () {
+        computeGlow.call(this);
+        this.glowLit = this.glowSprite.visible;
+      };
       // events for drag and drop
       this.sprite
         .on("pointerdown", pixi_onDragStart)
@@ -819,10 +853,10 @@ var CardRenderer = {
       });
 
       this.SetTextureToFront = function () {
-        this.sprite.texture = this.frontTexture;
+        this.sprite.texture = this.tileActive ? this.tileFront : this.frontTexture;
       };
       this.SetTextureToBack = function () {
-        this.sprite.texture = this.backTexture;
+        this.sprite.texture = this.tileActive ? this.tileBack : this.backTexture;
       };
 
       //add a ticker for this card (Destroy removes it)
@@ -877,7 +911,10 @@ var CardRenderer = {
           !isEncounter &&
           pixi_draggingCard !== this &&
 		  !PlayerHand(viewingPlayer).includes(this.card);
-        if (useCropped) {
+        this.tileActive = false;
+        if (useCropped && this.form && this.form.kind !== "card") {
+          this.ApplyTile(showFace, stateChanged);
+        } else if (useCropped) {
           if (this.costSprite != null) {
             if (showFace && 1 * this.costText.text != this.printedCost) {
               this.costSprite.visible = true;
@@ -1060,10 +1097,19 @@ var CardRenderer = {
 			this.agendaPointsText.y=-51;
 		  }
         }
+        //a tile draws its own badges and name; the full card's overlays come back when it is shown whole
+        var fullCard = !this.tileActive;
+        if (this.strengthSprite) this.strengthSprite.renderable = fullCard;
+        if (this.costSprite) this.costSprite.renderable = fullCard;
+        if (this.trashCostSprite) this.trashCostSprite.renderable = fullCard;
+        if (this.agendaPointsText) this.agendaPointsText.renderable = fullCard;
+        this.typeText.renderable = fullCard;
+        //cards under the top of a pile are hidden (a dim pile would show them through); the heap is dim
+        this.sprite.alpha = !this.tileActive ? 1 : this.form.hidden ? 0 : this.form.dim ? 0.5 : 1;
         //show visible effect for broken subroutines when relevant
         if (typeof this.brokenSprites !== "undefined") {
           for (var i = 0; i < this.brokenSprites.length; i++) {
-            this.brokenSprites[i].visible = this.card.subroutines[i].broken;
+            this.brokenSprites[i].visible = fullCard && this.card.subroutines[i].broken;
             this.brokenSprites[i].x = maskOffset.x + 8;
           }
         }
@@ -1207,7 +1253,7 @@ var CardRenderer = {
         this.knownSprite.anchor.set(-0.35, 1.2);
 	    if (Math.round(Math.abs(2*this.knownSprite.rotation/Math.PI)) == 1) this.knownSprite.anchor.set(-1, 0.6);
         //change scale as required
-        var scalingratio = 0.5;
+        var scalingratio = this.BaseScale();
         if (this.zoomed && (this.faceUp || this.canView)) {
           scalingratio = fieldZoom;
 		  //load high-res version, if not already loaded/loading
@@ -1286,14 +1332,14 @@ var CardRenderer = {
             this.card === GetMostRelevantIce()
           )
         ) {
-          scalingratio = 0.5; //this is different to forceCropped since it also unzooms dragging cards
+          scalingratio = this.BaseScale(); //this is different to forceCropped since it also unzooms dragging cards
           //special rules for facedown cards
           if (!this.faceUp) {
             this.flipProgress = -1.0;
             this.SetTextureToBack();
           }
-		  //special rules for installed ice (to keep it sideways unless zoomed)
-          if (this.card.cardType == "ice") {
+		  //special rules for installed ice (to keep it sideways unless zoomed); an ice strip stays level
+          if (this.card.cardType == "ice" && !this.tileActive) {
             if (CheckInstalled(this.card)) {
               this.sprite.rotation = 0.5 * Math.PI;
             }
@@ -1378,10 +1424,126 @@ var CardRenderer = {
         this.glowSprite.y = this.sprite.y;
         this.glowSprite.rotation = this.sprite.rotation;
         this.glowSprite.scale = this.sprite.scale;
+        if (this.tileActive) {
+          //a tile's glow sprite carries its contact shadow, and the rim when it is highlighted
+          this.glowSprite.texture = this.glowLit ? this.rimLit : this.rimUnlit;
+          this.glowSprite.visible = true;
+          this.glowSprite.anchor.set(0.5, 0.5);
+          this.glowSprite.scale.x = (Board.U / Board.RES) * Math.abs(this.flipProgress);
+          this.glowSprite.scale.y = Board.U / Board.RES;
+          this.glowSprite.alpha = this.sprite.alpha;
+        }
       };
       app.ticker.add(this.tick, this);
     }
 	
+    //Sprite scale for the current form: a tile or strip is form.w spec px wide whatever its texture's size,
+    //a full card at form.w spec px, otherwise the classic 0.5.
+    BaseScale() {
+      var f = this.form;
+      if (!f) return 0.5;
+      if (this.tileActive) return (f.w * Board.U) / this.sprite.texture.frame.width;
+      if (f.kind === "card") return (f.w * Board.U) / 300;
+      return 0.5;
+    }
+
+    //One frame of the tile path. The tile is drawn once into this card's own canvas (art crop, rounded corners,
+    //name strip, stripe, badges, counters) and redrawn only when what it shows changes; the full-card masks are not
+    //used. Nothing here allocates on a frame where nothing changed.
+    ApplyTile(showFace, stateChanged) {
+      var f = this.form;
+      var bake = this.bake;
+      if (f !== this.tileForm) {
+        //forms are rebuilt every Render; only a different size or look needs new textures
+        this.tileForm = f;
+        var key = f.kind + ":" + f.w + "x" + f.h + ":" + (f.zoom || 1) + ":" + (f.top || 0) + ":" + (f.back || "") + ":" + (f.stripe ? 1 : 0);
+        if (key !== this.tileKey) {
+          this.tileKey = key;
+          var isCorp = this.card.player == corp;
+          this.tileBackShared = Board.BackTexture(isCorp, f.w, f.h, f.kind === "ice" ? "ice" : f.back || "card");
+          this.rimLit = Board.RimTexture(f.w, f.h, true);
+          this.rimUnlit = Board.RimTexture(f.w, f.h, false);
+          bake.stale = true;
+        }
+      }
+      this.tileActive = true;
+      //piles always show their back
+      var face = showFace && f.kind !== "pile";
+      this.sprite.mask = null;
+      this.dummy.mask = null;
+      this.defaultMask.visible = this.dummyDefaultMask.visible = false;
+      this.fullMask.visible = this.dummyFullMask.visible = false;
+      if (this.iceMask) this.iceMask.visible = this.dummyIceMask.visible = false;
+      this.sprite.anchor.set(0.5, 0.5);
+
+      //what the tile shows; redraw when it changes (the image loading counts as a change)
+      if (stateChanged || bake.counterKey === undefined) bake.counterKey = Board.CounterKey(this.card);
+      var image = this.loresTexture.baseTexture;
+      var loaded = image.hasLoaded && image.width > 0;
+      var strength = face && this.strengthText ? this.strengthText.text : "";
+      var count = f.count === undefined || f.count === null ? "" : f.count;
+      if (
+        bake.stale ||
+        bake.face !== face ||
+        bake.loaded !== loaded ||
+        bake.strength !== strength ||
+        bake.count !== count ||
+        bake.counters !== bake.counterKey ||
+        bake.fonts !== Board.fontsReady
+      ) {
+        bake.stale = false;
+        bake.face = face;
+        bake.loaded = loaded;
+        bake.strength = strength;
+        bake.count = count;
+        bake.counters = bake.counterKey;
+        bake.fonts = Board.fontsReady;
+        var ownCanvas = face || count !== "" || bake.counters !== "";
+        if (ownCanvas) {
+          if (!this.tileCanvas) this.tileCanvas = document.createElement("canvas");
+          Board.DrawTile(this.tileCanvas, {
+            w: f.w,
+            h: f.h,
+            kind: f.kind,
+            face: face,
+            image: loaded ? image.source : null,
+            imageW: image.width,
+            imageH: image.height,
+            zoom: f.zoom || 1,
+            top: f.top || 0,
+            name: this.card.title,
+            glyph: f.kind === "ice" ? Board.IceGlyph(this.card) : null,
+            stripe: f.stripe ? Board.FactionColour(this.card) : null,
+            faction: Board.FactionColour(this.card),
+            type: this.card.cardType + (this.card.subTypes && this.card.subTypes.length ? ": " + this.card.subTypes.join(" · ") : ""),
+            cost: Board.PrintedCost(this.card),
+            strength: String(strength),
+            count: String(count),
+            counters: Board.Counters(this.card),
+            back: this.tileBackShared.baseTexture.source,
+          });
+          if (!this.tileTexture) this.tileTexture = PIXI.Texture.fromCanvas(this.tileCanvas);
+          else this.tileTexture.baseTexture.update();
+        }
+        if (face) {
+          this.tileFront = this.tileTexture;
+          this.tileBack = this.tileBackShared;
+        } else {
+          //a face-down card (or a pile) shows its back on both sides of a flip
+          this.tileBack = ownCanvas ? this.tileTexture : this.tileBackShared;
+          this.tileFront = this.tileBack;
+        }
+      }
+      //the texture itself is chosen by the flip below (SetTextureToFront/Back); size the hit area to it
+      var tex = face ? this.tileFront : this.tileBack;
+      var hit = this.tileHitArea;
+      hit.width = tex.frame.width;
+      hit.height = tex.frame.height;
+      hit.x = -0.5 * hit.width;
+      hit.y = -0.5 * hit.height;
+      this.sprite.hitArea = hit;
+    }
+
 	//destroys all the sprites
 	Destroy() {
 		this.app.ticker.remove(this.tick, this);
@@ -1638,6 +1800,19 @@ var CardRenderer = {
       }, this);
       this.app.world = this.world;
       this.app.layers = this.layers;
+      Board.Init(this); //plinths, zone labels and the divider, in bg
+      //the palette follows the tokens, including the ember swap while body.run-active is set
+      BoardPalette.Read();
+      if (typeof MutationObserver !== "undefined") {
+        var runActive = document.body.classList.contains("run-active");
+        new MutationObserver(function () {
+          var now = document.body.classList.contains("run-active");
+          if (now === runActive) return;
+          runActive = now;
+          BoardPalette.Read();
+          if (cardRenderer) cardRenderer.MarkStateDirty();
+        }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+      }
 
       //Per-frame code re-reads game state (glows, strength and cost badges)
       //only when this changes: Render and zoom/drag bump it, and the main
@@ -2163,8 +2338,8 @@ var CardRenderer = {
           Render(); //force the visual change
         }
 
-        //click can choose server, if relevant
-        if (OptionsAreOnlyUniqueServers()) {
+        //click can choose server, if relevant (not when the gesture panned the corp zone)
+        if (OptionsAreOnlyUniqueServers() && !Board.ScrollConsumed()) {
           for (var i = 0; i < validOptions.length; i++) {
             if (MouseIsOverServer(validOptions[i].server))
               ResolveClick(validOptions[i].server);
@@ -2277,6 +2452,13 @@ var CardRenderer = {
         //most are zero counters hidden on cards: nothing to draw or animate
         //(Update() shows one when its value changes, and it ticks from then)
         if (!counter.sprite.visible) {
+          counter.glowSprite.visible = false;
+          continue;
+        }
+        //a card shown as a tile draws its counters into the tile (Board.DrawCounters)
+        var onTile = parent.card !== undefined && parent.card.tileActive;
+        counter.sprite.renderable = counter.richText.renderable = !onTile;
+        if (onTile) {
           counter.glowSprite.visible = false;
           continue;
         }

@@ -80,7 +80,7 @@ body.run-active{--accent:var(--ember);--accent-strong:var(--ember-strong);--acce
 
 ### Board layers (PixiJS)
 
-Everything on the board is a child of `cardRenderer.world`, which carries the field pivot and the corp view's half turn. Its fixed layers, `cardRenderer.layers`, set the draw order from the bottom: `bg` (backdrop art), `zones` (server and run indicators, pile counts, counter glows), `cards` (every card in cascade order, glow under its card, hosted cards over the host; server labels), `fx` (effects that play over the cards; chosen-server markers), `ui` (counters, then a zoomed card). New board art goes in the layer it belongs to rather than straight on `app.stage`, so it keeps its place when `Render()` re-orders the cards.
+Everything on the board is a child of `cardRenderer.world`, which carries the field pivot and the corp view's half turn. Its fixed layers, `cardRenderer.layers`, set the draw order from the bottom: `bg` (backdrop art), `zones` (server and run indicators, pile counts, counter glows), `cards` (every card in cascade order, glow under its card, hosted cards over the host; server labels), `fx` (effects that play over the cards; chosen-server markers), `ui` (counters, then a zoomed card). New board art goes in the layer it belongs to rather than straight on `app.stage`, so it keeps its place when `Render()` re-orders the cards. The zone art (plinths, labels, rules, slots: `Board.layer`) is the first child of `bg`; the corp zone's scroll fades are in `fx`.
 
 ### BoardPalette (PixiJS)
 
@@ -234,9 +234,9 @@ Tiles `.tile` 78x60 (86px wide in the left column): art cropped 13px from the to
 
 Ice strips `.ice` 86x40: art band, 17px name strip with a type glyph (barrier, code gate, sentry) before the name, strength badge top-right. States: `.rim.ember` lifted 4px for the encountered ice, `.dim` for passed or irrelevant ice, `.back` for unrezzed (gradient strip with the word UNREZZED and a lock glyph in Marcellus 11px).
 
-Face-down backs `.back`: corp is a cool gradient with a 6px grid hatch at 8%, an inner hairline inset 4px, a 46%-wide diamond sigil at .5, and the word CORP at 9px .3em; runner is a warm gradient with a diagonal hatch and no word. `.pile` adds two offset copies for a stack. Both are drawn in Pixi as `Graphics` into a cached `RenderTexture` per side and size.
+Face-down backs `.back`: corp is a cool gradient with a 6px grid hatch at 8%, an inner hairline inset 4px, a 46%-wide diamond sigil at .5, and the word CORP at 9px .3em; runner is a warm gradient with a diagonal hatch and no word. `.pile` adds two offset copies for a stack. Both are drawn with canvas 2D into a texture cached per side, size and kind (`Board.BackTexture`).
 
-Text card `.textcard`: surface gradient, 3px faction stripe, type eyebrow, Marcellus title, Inter rules text at 11.5px when the size allows; the small 78x60 variant shows type and name only. This is what a missing NetrunnerDB image produces, both in Pixi (Graphics + two `PIXI.Text`) and in `<img>` contexts (sw.js SVG, which keeps a serif fallback).
+Text card `.textcard`: surface gradient, 3px faction stripe, type eyebrow, Marcellus title, Inter rules text at 11.5px when the size allows; the small 78x60 variant shows type and name only. This is what a missing NetrunnerDB image produces: sw.js answers with a 300x421 SVG text card (serif fallback for `<img>`), one pixel taller than NetrunnerDB's 300x420 art, and a board tile that sees that size draws itself as a text card (`Board.DrawTextCard`).
 
 Badges `.badge`: 22px circle (18px small) on `rgba(9,13,18,.92)`; cost in `--gold-bright`, strength in `--text` with a hairline, advancement as an 18px rotated square with the count in gold.
 
@@ -260,7 +260,9 @@ Portrait layout (CSS px). Status strip 0-54. Corp zone: four 86px columns at x 1
 
 Servers five and over: columns squeeze to 76px, then the corp zone scrolls horizontally behind a fade mask and auto-scrolls to the attacked column; five or more ice overlap by 14px. Corp view (ChangeSide) mirrors the zones with the runner's rig on top at .62 and the corp's hand fanned below; the Pixi `boardLayer` counter-rotates so labels stay upright.
 
-Landscape (915x412): status strip stays, the corp zone takes the left 55% with ice to the right of each server card, the rig the right 45%, the hand fans along the bottom at 88x123, the dock is 48px with the prompt inline at the left.
+Landscape (915x412): status strip stays, the corp zone takes the left 55% with ice to the right of each server card, the rig the right 45%, the hand fans along the bottom at 88x123, the dock is 48px with the prompt inline at the left. In spec px (`LandscapeSpec`): rows 40 tall on a 48 step from y10, labels in the first 100px of each zone, server card and piles 60x40, upgrades beside the server card, ice strips 64x40 on a 68 step (squeezed to fit before x503), a vertical rule at x515, runner rows from x527 (IDENTITY with stack and heap, then PROGRAMS, HARDWARE with MU, RESOURCES) of 64x40 tiles on a 70 step; the GRIP label and fan below the rows.
+
+Both layouts add SCORED and STOLEN after the remotes (labelled with agenda points) when either has cards, and NEW SERVER in corp view. Until the status strip (#5) carries the click, credit and hand pools, they sit on the board: on the divider's right and beside the GRIP label in portrait, under the GRIP label and at the bottom right in landscape.
 
 Highlight language. Tap-affordance = accent rim (`available`); selected = accent rim with glow (`select`); attacked or selected server = ember frame on the plinth; accessed card = accent rim; danger (trap, flatline risk, unpayable) = ember rim; stealable agenda = success rim; everything uninvolved in a run = .42. Drop targets during drag are plinths with an inset accent hairline and the label in `--text-2`.
 
@@ -423,6 +425,14 @@ Legacy aliases, kept in a marked block only because `mobile.css` and `mobile/set
 ### Glyphs
 
 CSS mask tokens on `:root`, 16px grid, 1.5px stroke, drawn from `docs/mockups/_glyphs.html`: `--icon-credit --icon-click --icon-mu --icon-tag --icon-agenda --icon-hand --icon-cards --icon-damage --icon-sub --icon-barrier --icon-codegate --icon-sentry --icon-menu --icon-log --icon-close --icon-chev --icon-chevl --icon-chevd --icon-run --icon-jack --icon-lock --icon-search --icon-shuffle --icon-sliders --icon-ladder --icon-book --icon-medal --icon-gear --icon-plus --icon-minus --icon-check --icon-eye --icon-pack --icon-trash --icon-swap --icon-link --icon-deck --icon-expand --icon-bug`; `--icon-chevron` aliases `--icon-chev` for the existing HUD selectors. Use them as `<i class="glyph" style="--icon:var(--icon-credit)"></i>` (`.glyph` is `1em`, `currentColor`; `.s .m .l .xl` = 12/14/18/22px) or on a `::before` with `mask: var(--icon-x) center / contain no-repeat`. `.g` sizes an inline `<svg><use href="#g-…">` from the mockup sprite the same way. `menu.css` and `decks.css` use these; `decks.css` adds only `--icon-chevron-down` and `--icon-back` for the gauntlet dialogs.
+
+### Board renderer
+
+What workstream 4 landed. `engine/portrait.js` holds both layouts (`ApplyPortraitLayout`, `ApplyLandscapeLayout`), which `Render()` in `engine/init.js` picks by window shape; the old desktop field layout is gone. Layouts work in spec px (the mockup's CSS px at 412 wide) and convert through `fieldZoom = Board.U / fit`, where `Board.U` = 150/86 field units per spec px. `BoardPlacer` positions cards, undoes the corp view's half turn and keeps draw order; `MeasureHud` and `FitField` are shared. Every server, and the corp's new-remote slot, gets a rectangle (`xStart xEnd yStart yEnd`) that `MouseIsOverServer` tests.
+
+Each placed card gets a form (`renderer.form`, cleared at the top of `RenderCard`): `kind` `tile`, `ice`, `pile` or `card`, width `w`, height `h`, art `zoom` and `top` offset (spec px at 86 wide, scaled by the layout), and `back`, `stripe`, `count`, `dim`, `hidden`. A `card` form is a full card at `w` spec px; the others take the tile path (`Card.ApplyTile`): the card draws itself once into its own canvas with `Board.DrawTile` and redraws only when face, image, strength, count, counters or fonts change, so a quiet board does no canvas work. Backs and rims (`Board.RimTexture`: contact shadow, and a white rim tinted by the glow when lit) are shared per size. Canvas art is drawn at `Board.RES` (3) pixels per spec px.
+
+`engine/cardrenderer/board.js` draws the zone art (`Plinth`, `Slot`, `Rule`/`Divider`, `Label` from a pool) between `Board.Begin` and `Board.End` on every Render, and owns the corp zone's horizontal scroll in portrait (`ScrollZone`, `ScrollBy`; a pan is not a tap, see `Board.ScrollConsumed`). Labels wait for Marcellus and Inter to load and then redraw in place.
 
 ### Components
 
