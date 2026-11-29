@@ -1,0 +1,896 @@
+/* ==========================================================================
+   Deck builder (decklauncher) and Gauntlet pages.
+   Loaded after style.css, which provides the tokens and shared components.
+
+   Layout
+   - Phones in portrait: one column. Identity, stats and actions on top,
+     the deck list, then the card grid.
+   - Wider screens (landscape phones, tablets, desktop): a sticky sidebar
+     on the left holds everything but the card grid, which fills the rest.
+   ========================================================================== */
+
+:root {
+  --icon-chevron-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --icon-back: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m15 5-7 7 7 7'/%3E%3C/svg%3E");
+  --card-radius: 4.6% / 3.3%;
+  --gutter: 16px;
+}
+
+/* ---- Page frame --------------------------------------------------------- */
+
+/* Body is the scroll container on these pages */
+
+/* Top bar: back to the menu and the page title */
+
+/* Small section headings ("Current deck") */
+
+/* ---- Identity, stats and opponent ---------------------------------------- */
+
+/* Problems the deck parser reports land in #output as plain text */
+
+/* Collection row expands into a per-faction breakdown */
+
+/* Opponent box (deck builder): a header that expands to the identity */
+
+/* Gauntlet opponent gallery (legacy, kept in case it is shown) */
+
+/* Pool check messages (gauntlet), inserted after the identity image */
+body.gauntlet-page .pool-verification-alert, body.gauntlet-page .pool-verification-warning {
+  order: 10;
+  flex: 1 1 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--ember-line);
+  border-radius: var(--r-tile);
+  background: var(--ember-soft);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+  animation: sheet-in var(--t-travel) var(--ease-enter);
+}
+body.gauntlet-page .pool-verification-warning {
+  border-color: rgba(243, 185, 79, 0.42);
+  background: var(--warning-soft);
+}
+body.gauntlet-page .pool-verification-alert strong {
+  color: var(--ember);
+}
+body.gauntlet-page .pool-verification-warning strong {
+  color: var(--warning);
+}
+
+/* ---- Action buttons ----------------------------------------------------- */
+
+/* Cycling buttons show what they set on top and the current value below */
+
+/* ---- Deck list ---------------------------------------------------------- */
+
+/* Deck builder: editable text list */
+
+/* Gauntlet: read-only list grouped by type */
+body.gauntlet-page div#deck {
+  min-height: 80px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-tile);
+  background: var(--surface);
+  font-size: 14px;
+  color: var(--text-3);
+  white-space: normal;
+}
+body.gauntlet-page div#deck:empty::before {
+  content: "No cards yet";
+  display: block;
+  padding: 24px 0;
+  text-align: center;
+  color: var(--text-off);
+}
+body.gauntlet-page .deck-category + .deck-category {
+  margin-top: 6px;
+}
+body.gauntlet-page .deck-category-header {
+  padding: 10px 10px 4px;
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--text-off);
+  font-variant-numeric: tabular-nums;
+}
+body.gauntlet-page .deck-card-entry {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 6px 10px;
+  border-radius: var(--r-card);
+  cursor: pointer;
+  transition: background var(--t-fade) var(--ease-enter), transform var(--t-fade) var(--ease-enter);
+}
+body.gauntlet-page .deck-card-entry:active {
+  background: var(--surface-3);
+  transform: scale(0.98);
+}
+@media (hover: hover) {
+  body.gauntlet-page .deck-card-entry:hover {
+    background: var(--surface-2);
+  }
+}
+body.gauntlet-page .deck-card-info {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+body.gauntlet-page .deck-card-count {
+  flex: none;
+  min-width: 24px;
+  color: var(--text-off);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+body.gauntlet-page .deck-card-title {
+  color: var(--text);
+  font-weight: 500;
+}
+body.gauntlet-page .deck-card-subtype {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: var(--r-tile);
+  background: var(--surface-3);
+  color: var(--text-3);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* jQuery UI autocomplete under the deck textarea */
+.ui-autocomplete.ui-menu.ui-widget-content {
+  max-height: 40vh;
+  overflow-y: auto;
+  padding: 4px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-tile);
+  background: var(--surface-2);
+  color: var(--text);
+  box-shadow: var(--shadow-lift);
+  font-family: var(--font);
+  font-size: 15px;
+  z-index: 10002;
+}
+.ui-autocomplete .ui-menu-item-wrapper {
+  margin: 0;
+  padding: 10px 12px;
+  border: 0 !important;
+  border-radius: var(--r-card);
+  color: var(--text);
+}
+.ui-autocomplete .ui-menu-item-wrapper.ui-state-active {
+  margin: 0;
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+/* ---- Card grid ---------------------------------------------------------- */
+
+/* Copies in the deck (gauntlet: in deck / owned), top right of the art */
+
+/* [−][+] (gauntlet: [−][sell][+]) as one segmented control */
+
+/* ---- Dialogs ------------------------------------------------------------ */
+
+.solo-menu .logo-text {
+  font-size: 22px;
+}
+.solo-menu > .logo-text {
+  padding-right: 44px;
+}
+.logo-text.is-danger {
+  color: var(--ember);
+}
+.logo-text.is-success {
+  color: var(--success);
+}
+
+.dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--text-3);
+}
+.dialog-body strong {
+  color: var(--text);
+  font-weight: 650;
+}
+.dialog-body input[type="text"] {
+  width: 100%;
+  min-height: 48px;
+}
+.dialog-note {
+  font-size: 13px;
+  color: var(--text-off);
+}
+.dialog-message:empty {
+  display: none;
+}
+.dialog-message {
+  font-size: 14px;
+  font-weight: 500;
+}
+.msg-error {
+  color: var(--ember);
+}
+.msg-ok {
+  color: var(--success);
+}
+
+.dialog-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.dialog-actions.row {
+  flex-direction: row;
+}
+.dialog-actions .button {
+  width: 100%;
+  flex: 1 1 0;
+}
+
+/* Small coloured tag ("Boss perk", "Disabled") */
+
+/* Highlighted block: warnings, losses */
+body.gauntlet-page .callout {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--ember-line);
+  border-radius: var(--r-tile);
+  background: var(--ember-soft);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.5;
+}
+body.gauntlet-page .callout .callout-title {
+  color: var(--ember);
+  font-weight: 650;
+}
+body.gauntlet-page .callout.warning {
+  border-color: rgba(243, 185, 79, 0.42);
+  background: var(--warning-soft);
+}
+body.gauntlet-page .callout.warning .callout-title {
+  color: var(--warning);
+}
+
+/* Credits: a pill with the credit icon */
+body.gauntlet-page .credit-icon {
+  display: inline-block;
+  width: auto;
+  height: 1em;
+  vertical-align: -0.14em;
+  margin: 0 1px;
+}
+body.gauntlet-page .credits-pill {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--r-tile);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  color: var(--text);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+body.gauntlet-page .credits-pill .credits-label {
+  font-weight: 500;
+  color: var(--text-3);
+}
+
+/* Option buttons with a price/chance on the right */
+body.gauntlet-page .option-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+body.gauntlet-page .option-list > .button {
+  width: 100%;
+}
+body.gauntlet-page .option-list > .button.option {
+  justify-content: space-between;
+  text-align: left;
+  gap: 12px;
+}
+body.gauntlet-page .option .option-meta {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+body.gauntlet-page .option .option-cost {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--text);
+}
+body.gauntlet-page .option .option-chance {
+  padding: 2px 8px;
+  border-radius: var(--r-tile);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 13px;
+}
+body.gauntlet-page .option .tag {
+  align-self: center;
+}
+body.gauntlet-page .shop-summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 14px;
+  color: var(--text-3);
+}
+body.gauntlet-page .shop-summary strong {
+  color: var(--text);
+  font-weight: 650;
+}
+body.gauntlet-page .option:disabled .option-chance {
+  background: var(--surface-3);
+  color: var(--text-3);
+}
+
+/* Credits breakdown after a win */
+
+body.gauntlet-page .ledger-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  font-size: 14px;
+  color: var(--text-3);
+}
+body.gauntlet-page .ledger-row .ledger-value {
+  font-weight: 650;
+  color: var(--text);
+}
+body.gauntlet-page .ledger-row .ledger-value.positive {
+  color: var(--success);
+}
+body.gauntlet-page .ledger-row .ledger-value.negative {
+  color: var(--ember);
+}
+body.gauntlet-page .ledger-total {
+  margin-top: 4px;
+  padding: 10px 0 6px;
+  border-top: 1px solid var(--line-strong);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+}
+body.gauntlet-page .ledger-note {
+  padding-bottom: 6px;
+  font-size: 12px;
+  color: var(--text-off);
+}
+
+/* Opponent picker (select next opponent, hack opponent) */
+body.gauntlet-page .select-opponent-gallery, body.gauntlet-page .hack-opponent-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 16px 10px;
+}
+body.gauntlet-page .select-opponent-item, body.gauntlet-page .hack-opponent-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  cursor: pointer;
+  animation: pop-in var(--t-enter) var(--ease-enter) backwards;
+  transition: transform var(--t-fade) var(--ease-enter);
+}
+body.gauntlet-page .select-opponent-item:nth-child(2), body.gauntlet-page .hack-opponent-item:nth-child(2) { animation-delay: 25ms; }
+body.gauntlet-page .select-opponent-item:nth-child(3), body.gauntlet-page .hack-opponent-item:nth-child(3) { animation-delay: 50ms; }
+body.gauntlet-page .select-opponent-item:nth-child(4), body.gauntlet-page .hack-opponent-item:nth-child(4) { animation-delay: 75ms; }
+body.gauntlet-page .select-opponent-item:nth-child(5), body.gauntlet-page .hack-opponent-item:nth-child(5) { animation-delay: 100ms; }
+body.gauntlet-page .select-opponent-item:nth-child(6), body.gauntlet-page .hack-opponent-item:nth-child(6) { animation-delay: 125ms; }
+body.gauntlet-page .select-opponent-item:nth-child(n+7), body.gauntlet-page .hack-opponent-item:nth-child(n+7) { animation-delay: 150ms; }
+body.gauntlet-page .select-opponent-item:active, body.gauntlet-page .hack-opponent-item:active {
+  transform: scale(0.95);
+}
+body.gauntlet-page .select-opponent-img, body.gauntlet-page .hack-opponent-img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 300 / 419;
+  object-fit: cover;
+  border-radius: var(--card-radius);
+  background: var(--surface-2);
+  box-shadow: var(--shadow-contact);
+  transition: box-shadow var(--t-fade) var(--ease-enter), filter var(--t-enter) var(--ease-enter);
+}
+body.gauntlet-page .select-opponent-name, body.gauntlet-page .hack-opponent-name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  max-width: 100%;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  color: var(--text);
+}
+@media (hover: hover) {
+  body.gauntlet-page .select-opponent-item:not(.defeated):not(.locked):hover .select-opponent-img, body.gauntlet-page .hack-opponent-item:not(.defeated):not(.locked):hover .hack-opponent-img {
+    box-shadow: 0 0 0 2px var(--accent), var(--shadow-contact);
+  }
+  body.gauntlet-page .select-opponent-item.boss:not(.defeated):not(.locked):hover .select-opponent-img, body.gauntlet-page .hack-opponent-item.boss:not(.defeated):not(.locked):hover .hack-opponent-img {
+    box-shadow: 0 0 0 2px var(--ember), var(--shadow-contact);
+  }
+}
+
+/* Bosses: red ring and name, plus a tag */
+body.gauntlet-page .select-opponent-item.boss .select-opponent-img, body.gauntlet-page .hack-opponent-item.boss .hack-opponent-img {
+  box-shadow: 0 0 0 2px var(--ember-line), var(--shadow-contact);
+}
+body.gauntlet-page .select-opponent-item.boss .select-opponent-name, body.gauntlet-page .hack-opponent-item.boss .hack-opponent-name {
+  color: var(--ember);
+}
+/* State tag over the art: Boss / Beaten / Locked */
+body.gauntlet-page .select-opponent-item::before, body.gauntlet-page .hack-opponent-item::before {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1;
+  padding: 3px 8px;
+  border-radius: var(--r-tile);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+body.gauntlet-page .select-opponent-item.boss::before, body.gauntlet-page .hack-opponent-item.boss::before {
+  content: "Boss";
+  background: var(--ember);
+  color: #22070a;
+}
+body.gauntlet-page .select-opponent-item.defeated::before, body.gauntlet-page .hack-opponent-item.defeated::before {
+  content: "Beaten";
+  background: var(--success);
+  color: #04180f;
+}
+body.gauntlet-page .select-opponent-item.locked::before, body.gauntlet-page .hack-opponent-item.locked::before {
+  content: "Locked";
+  background: var(--surface-3);
+  color: var(--text);
+}
+body.gauntlet-page .select-opponent-item.boss.locked::before, body.gauntlet-page .hack-opponent-item.boss.locked::before {
+  content: "Locked boss";
+}
+body.gauntlet-page .select-opponent-item.defeated, body.gauntlet-page .select-opponent-item.locked, body.gauntlet-page .hack-opponent-item.defeated, body.gauntlet-page .hack-opponent-item.locked {
+  cursor: default;
+  pointer-events: none;
+}
+body.gauntlet-page .select-opponent-item.defeated .select-opponent-img, body.gauntlet-page .select-opponent-item.locked .select-opponent-img, body.gauntlet-page .hack-opponent-item.defeated .hack-opponent-img, body.gauntlet-page .hack-opponent-item.locked .hack-opponent-img {
+  filter: grayscale(1) brightness(0.55);
+}
+body.gauntlet-page .select-opponent-item.defeated .select-opponent-name, body.gauntlet-page .select-opponent-item.locked .select-opponent-name, body.gauntlet-page .hack-opponent-item.defeated .hack-opponent-name, body.gauntlet-page .hack-opponent-item.locked .hack-opponent-name {
+  color: var(--text-off);
+}
+
+/* Card thumbnails inside dialogs (pack contents, lost cards) */
+body.gauntlet-page .thumb-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 10px;
+}
+body.gauntlet-page .thumb-grid.large {
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+}
+body.gauntlet-page .thumb {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  cursor: pointer;
+  animation: pop-in var(--t-enter) var(--ease-enter) backwards;
+}
+body.gauntlet-page .thumb:nth-child(2) { animation-delay: 30ms; }
+body.gauntlet-page .thumb:nth-child(3) { animation-delay: 60ms; }
+body.gauntlet-page .thumb:nth-child(4) { animation-delay: 90ms; }
+body.gauntlet-page .thumb:nth-child(5) { animation-delay: 120ms; }
+body.gauntlet-page .thumb:nth-child(n+6) { animation-delay: 150ms; }
+body.gauntlet-page .thumb img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 300 / 419;
+  object-fit: cover;
+  border-radius: var(--card-radius);
+  background: var(--surface-2);
+  box-shadow: var(--shadow-contact);
+  transition: transform var(--t-fade) var(--ease-enter);
+}
+body.gauntlet-page .thumb:active img {
+  transform: scale(0.95);
+}
+body.gauntlet-page .thumb span {
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.25;
+  text-align: center;
+  color: var(--text-3);
+  overflow-wrap: anywhere;
+}
+body.gauntlet-page .callout .thumb img {
+  box-shadow: 0 0 0 2px var(--ember-line), var(--shadow-contact);
+}
+
+/* Opponent decklist (after a successful hack) */
+body.gauntlet-page .decklist-container {
+  max-height: min(50dvh, 420px);
+  overflow-y: auto;
+  padding: 4px 14px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-tile);
+  background: var(--surface-2);
+  font-size: 14px;
+  color: var(--text);
+}
+body.gauntlet-page .decklist-type {
+  padding: 10px 0 4px;
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--text-off);
+}
+body.gauntlet-page .decklist-line {
+  display: flex;
+  gap: 8px;
+  padding: 3px 0;
+}
+body.gauntlet-page .decklist-line .decklist-count {
+  min-width: 24px;
+  color: var(--text-off);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Plain list (sold cards) */
+body.gauntlet-page .plain-list {
+  margin: 0;
+  padding: 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-tile);
+  background: var(--surface-2);
+  list-style: none;
+  font-size: 14px;
+  color: var(--text);
+}
+body.gauntlet-page .plain-list li {
+  padding: 4px 0;
+}
+
+/* Sell card dialog */
+body.gauntlet-page .sell-modal-card {
+  display: block;
+  width: 132px;
+  margin: 0 auto;
+  border-radius: var(--card-radius);
+  box-shadow: var(--shadow-lift);
+  animation: pop-in var(--t-travel) var(--ease-enter);
+}
+body.gauntlet-page .sell-modal-name {
+  font-size: 17px;
+  font-weight: 650;
+  color: var(--text);
+  text-align: center;
+}
+body.gauntlet-page .sell-modal-text {
+  text-align: center;
+}
+body.gauntlet-page .sell-modal-stepper {
+  align-self: center;
+}
+body.gauntlet-page .sell-modal-qty {
+  min-width: 44px;
+  font-size: 18px;
+}
+body.gauntlet-page .sell-modal-credit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 14px;
+  color: var(--text-3);
+}
+body.gauntlet-page .sell-modal-credit-value {
+  font-weight: 700;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Saved decks list (deck builder) */
+#load-deck-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: min(55dvh, 440px);
+  overflow-y: auto;
+}
+.load-deck-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 12px 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-tile);
+  background: var(--surface-2);
+  animation: sheet-in var(--t-enter) var(--ease-enter) backwards;
+}
+.load-deck-info {
+  flex: 1;
+  min-width: 0;
+}
+.load-deck-name {
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.load-deck-meta {
+  font-size: 13px;
+  color: var(--text-3);
+}
+.load-deck-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: none;
+}
+.load-deck-buttons .button {
+  min-height: 38px;
+  padding: 6px 14px;
+  font-size: 14px;
+}
+.button.danger-ghost {
+  color: var(--ember);
+}
+
+/* ---- Card lightbox on phones -------------------------------------------- */
+
+@media (max-width: 860px) {
+  #lightbox {
+    padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+  }
+  #lightbox-content {
+    width: 100%;
+    padding: 16px;
+  }
+  #lightbox-body {
+    gap: 14px;
+    max-height: calc(100dvh - 56px);
+  }
+  #lightbox-img {
+    width: min(64vw, 270px);
+    max-width: none;
+  }
+  #lightbox-text {
+    padding: 0 4px;
+    overflow: visible;
+  }
+  #lightbox-prev, #lightbox-next {
+    top: min(45vw, 188px);
+    width: 44px;
+    height: 44px;
+  }
+}
+#lightbox-text pre {
+  margin: 8px 0 0;
+  white-space: pre-wrap;
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text-3);
+}
+/* The NSG icons are served as coloured glyph discs (see mobile/sw.js), so
+   the shared rule that whitens .card-icon in card text would blank them. */
+#lightbox .card-text-info .card-icon {
+  filter: none;
+}
+#lightbox-text .card-influence {
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+/* ---- Wider screens: sidebar + grid -------------------------------------- */
+
+/* Short landscape phones: tighter sidebar, lightbox card fits the height */
+@media (orientation: landscape) and (max-height: 500px) {
+  #lightbox-img {
+    width: auto;
+    max-width: 40vw;
+    max-height: calc(100dvh - 110px);
+  }
+  #lightbox-body {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+  #lightbox-text {
+    overflow-y: auto;
+    max-height: calc(100dvh - 110px);
+  }
+  #lightbox-prev, #lightbox-next {
+    top: 50%;
+  }
+}
+
+/* ==========================================================================
+   Deck page (docs/design.md §6 Deck builder): the deck builder and the
+   gauntlet's deck tuning share this layout. Built from style.css components.
+   ========================================================================== */
+
+body.deck-page{margin:0;background:var(--field);color:var(--text);overflow-x:hidden}
+.deck-bg{position:fixed;inset:0;z-index:0;pointer-events:none}
+.deck-bg .atmo{opacity:.35}
+body.deck-page #contentcontainer{position:relative;z-index:1;display:block;max-width:560px;margin:0 auto;padding:0 0 calc(24px + env(safe-area-inset-bottom))}
+body.deck-page #dataentry{display:block;width:auto;max-width:none;padding:0;margin:0;overflow:visible;position:static;height:auto;background:none;border:0}
+
+/* Top bar: back, deck name, actions. */
+.topnav{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:4px;height:52px;padding:env(safe-area-inset-top) 4px 0;background:linear-gradient(180deg,rgba(11,16,23,.97),rgba(11,16,23,.86));border-bottom:1px solid var(--line)}
+.topnav .ttl{flex:1;min-width:0;margin:0;font-family:var(--font-display);font-size:17px;font-weight:400;letter-spacing:.02em;color:var(--text);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-synthesis:none}
+.topnav .chip{margin-right:6px}
+
+/* Identity hero: art cropped to the illustration under a scrim; the
+   transparent select over it opens the native identity picker. */
+.dhero{position:relative;height:180px;overflow:hidden;background:var(--surface)}
+.dhero img{position:absolute;width:200%;left:-50%;top:-84%;filter:saturate(.85);max-width:none}
+.dhero img[src=""]{display:none}
+.dhero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,16,23,.35),rgba(11,16,23,.15) 35%,rgba(11,16,23,.78) 72%,var(--field) 100%)}
+.dhero .txt{position:absolute;left:16px;right:16px;bottom:10px;z-index:1;pointer-events:none}
+.dhero .nm{display:flex;align-items:center;gap:8px;margin-top:6px;font-family:var(--font-display);font-size:26px;line-height:1.05;color:var(--ink);font-synthesis:none}
+.dhero .nm .glyph{color:var(--text-3)}
+.dhero .sub{margin-top:5px;font-size:13px;line-height:1.35;color:var(--text-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dhero .hero-select{position:absolute;inset:0;z-index:2;width:100%;height:100%;opacity:0;cursor:pointer;-webkit-appearance:none;appearance:none}
+.dhero .hero-select:disabled{cursor:default}
+.dhero:has(.hero-select:disabled) .nm .glyph{display:none}
+.dhero:has(.hero-select:focus-visible){outline:2px solid var(--accent-line);outline-offset:-2px}
+
+/* Stats panel with the bar ledger, tag and primary. */
+.deck-page .stats{margin:-6px 16px 0;padding:14px 16px 16px}
+.deck-page .stats .hd{display:flex;align-items:center;justify-content:space-between;height:26px}
+.deck-page #output{display:block;margin:6px 0 0;padding:0;background:none;border:0;min-height:0}
+.deck-page .stats .ledger .lr{min-height:30px;padding:2px 0;align-items:center}
+.deck-page .stats .ledger .k{width:98px;flex:none;font-size:12.5px}
+.deck-page .stats .ledger .barw{flex:1;margin:0 12px}
+.deck-page .stats .ledger .bar{display:block}
+.deck-page .stats .ledger .v{min-width:44px;font-size:13px;text-align:right}
+.deck-page #launch{min-height:48px;margin-top:12px;width:100%}
+.deck-page #launch:disabled{opacity:.38}
+
+.deck-page .textrow{margin:12px 16px 0;height:40px}
+.deck-page .textrow .btn.text{min-height:40px;font-size:12px;letter-spacing:.14em}
+.deck-page .sect{margin:16px 16px 0}
+.deck-page .sect .label{color:var(--text-2)}
+.deck-page #type-seg{margin:12px 16px 0}
+
+/* The collection grid: three .gcard tiles per row with 44px steppers. */
+body.deck-page #cardcontainer{display:grid;grid-template-columns:repeat(3,120px);justify-content:space-between;gap:12px 0;margin:12px 16px 0;padding:0;width:auto;height:auto;overflow:visible;background:none}
+.deck-page .gcard .art img{cursor:zoom-in}
+.deck-page .gcard .cnt{transition:background var(--t-release)}
+@media (max-width:399px){body.deck-page #cardcontainer{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.deck-page .gcard{width:auto}}
+
+/* Deck sheet: precon, sort, set, list, opponent. */
+.deck-scrim{position:fixed;inset:0;z-index:29;background:var(--scrim);opacity:0;pointer-events:none;transition:opacity var(--t-exit) var(--ease-exit)}
+.deck-scrim.on{opacity:1;pointer-events:auto;transition:opacity var(--t-enter) var(--ease-enter)}
+.deck-sheet{flex-direction:column;overflow:hidden;max-width:560px;margin:0 auto}
+.deck-sheet .sheet-title{margin:0 0 4px;font-family:var(--font-display);font-size:22px;font-weight:400;color:var(--text);font-synthesis:none}
+.deck-sheet .sheet-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0 -16px;padding:0 16px 8px}
+.deck-sheet .sheet-group{display:flex;flex-direction:column;gap:8px;padding:12px 0;border-top:1px solid var(--line-faint)}
+.deck-sheet .sheet-group:first-child{border-top:0}
+.deck-sheet .sheet-group>.btn{align-self:flex-start}
+.deck-sheet select{min-height:44px}
+.deck-sheet textarea#deck{width:100%;box-sizing:border-box;min-height:180px;resize:vertical;padding:10px 12px;font:13px/1.5 var(--font);color:var(--text);background:var(--ghost-fill);border:1px solid var(--line);border-radius:0}
+.deck-sheet textarea#deck:focus{outline:none;border-color:var(--accent-line)}
+.deck-sheet .problem{font-size:13px;color:var(--ember)}
+.deck-sheet .opp{display:flex;align-items:center;gap:12px;min-height:56px;padding:0;margin:0;border:0;background:none;color:var(--text-2);font:15px var(--font);text-align:left;cursor:pointer}
+.deck-sheet .opp img{width:40px;height:56px;object-fit:cover;object-position:50% 20%;border-radius:var(--r-card);box-shadow:var(--shadow-contact)}
+.deck-sheet .opp .glyph{margin-left:auto;color:var(--text-off)}
+.deck-sheet .foot{flex:none;border-top:1px solid var(--line-faint);padding-top:4px}
+.deck-sheet .foot .btn:first-child{flex:0 0 auto;min-width:110px}
+
+/* Landscape: hero and stats on the left, the collection on the right. */
+@media (orientation:landscape) and (max-height:600px){
+  body.deck-page #contentcontainer{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);grid-template-rows:auto 1fr;max-width:none;height:100dvh;padding:0;overflow:hidden}
+  .deck-page .topnav{grid-column:1 / -1}
+  body.deck-page #dataentry{overflow-y:auto;padding-bottom:16px}
+  body.deck-page #cardcontainer{overflow-y:auto;align-content:start;grid-auto-rows:max-content;margin:0;padding:12px 16px 24px;grid-template-columns:repeat(auto-fill,120px);gap:12px}
+  .dhero{height:150px}
+}
+
+/* Gauntlet: the ladder panel and owned-card tiles. */
+.gauntlet-page .ladder{margin:12px 16px 0;padding:14px 16px 16px}
+.gauntlet-page .dhero + .ladder{margin-top:-6px}
+.gauntlet-page .ladder .hd,.gauntlet-page .stats .hd{display:flex;align-items:center;justify-content:space-between;height:26px}
+.gauntlet-page .stats{margin-top:12px}
+.ladder-rows{margin-top:4px}
+.ladder .lrow{gap:12px;min-height:52px;padding:4px 0}
+.ladder .lrow.next{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ladder .lrow.next:active{background:var(--accent-soft)}
+.ladder .lrow.dim{opacity:.42}
+.ladder .lrow .pt{position:relative;width:40px;height:40px;flex:none;border-radius:var(--r-tile);overflow:hidden;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line)}
+.ladder .lrow .pt img{position:absolute;width:250%;left:-75%;top:-32%}
+.ladder .lrow .pt .fs{position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--fc,var(--neutral))}
+.ladder .lrow .pt.anarch{--fc:var(--anarch)} .ladder .lrow .pt.criminal{--fc:var(--criminal)} .ladder .lrow .pt.shaper{--fc:var(--shaper)}
+.ladder .lrow .pt.hb{--fc:var(--hb)} .ladder .lrow .pt.jinteki{--fc:var(--jinteki)} .ladder .lrow .pt.nbn{--fc:var(--nbn)} .ladder .lrow .pt.weyland{--fc:var(--weyland)}
+.ladder .lrow .lt{flex:1;min-width:0}
+.ladder .lrow .t{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ladder .lrow .eyebrow{margin-top:2px}
+.ladder .lrow .lock{color:var(--text-off)}
+.gauntlet-page #launch{min-height:48px;margin-top:12px;width:100%}
+.gauntlet-page .gcard .sell{position:absolute;right:6px;bottom:8px;z-index:2;height:22px;padding:0 7px 0 5px;font-size:11.5px;letter-spacing:.04em;border:0;background:none;cursor:pointer}
+.gauntlet-page .gcard .sell .glyph{width:12px;height:12px}
+.tag.pulse{animation:tag-pulse 600ms var(--ease-enter)}
+html[data-motion="reduced"] .tag.pulse{animation:none}
+@keyframes tag-pulse{0%,100%{transform:none}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+
+/* Gauntlet deck list (in the sheet): type groups as hairline rows. */
+.gauntlet-page div#deck:empty::before{content:"No cards yet";display:block;padding:12px 0;font-size:14px;color:var(--text-3)}
+.gauntlet-page .deck-category{padding:6px 0}
+.gauntlet-page .deck-category+.deck-category{border-top:1px solid var(--line-faint)}
+.gauntlet-page .deck-category-header{padding:6px 0 2px;font-family:var(--font-display);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--text-3);font-synthesis:none}
+.gauntlet-page .deck-card-entry{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:36px;cursor:pointer}
+.gauntlet-page .deck-card-count{font-weight:600;color:var(--text);font-variant-numeric:tabular-nums}
+.gauntlet-page .deck-card-title{color:var(--text-2)}
+.gauntlet-page .deck-card-subtype{font-size:12px;color:var(--text-3)}
+
+/* Gauntlet dialogs in the spec's grammar: options are hairline rows with a
+   gold price chip, pack purchases are the one gold fill, credits a gold chip,
+   and a bought pack lands as a fan. */
+body.gauntlet-page .credit-icon{width:.95em;height:.95em;vertical-align:-.12em;margin:0 0 0 2px;color:var(--gold)}
+body.gauntlet-page .credits-pill{position:relative;gap:6px;height:28px;padding:0 10px;border:1px solid var(--gold-line);border-radius:0;background:var(--gold-soft);color:var(--gold-bright);font-weight:600}
+body.gauntlet-page .credits-pill .credits-label{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-3)}
+body.gauntlet-page .option-list{gap:0}
+body.gauntlet-page .option-list>.button{min-height:52px;border:0;border-top:1px solid var(--line-faint);border-radius:0;background:none;color:var(--text);font-family:var(--font-display);font-size:17px;font-weight:400;letter-spacing:0;padding:0 4px;box-shadow:none;font-synthesis:none}
+body.gauntlet-page .option-list>.button:first-child{border-top:0}
+body.gauntlet-page .option-list>.button:active:not(:disabled){background:var(--accent-soft)}
+body.gauntlet-page .option-list>.button:disabled{opacity:.38}
+body.gauntlet-page .option-list>.button:not(.option){margin-top:10px;align-self:flex-start;width:auto;min-width:132px;min-height:44px;padding:0 18px;border:1px solid var(--line-strong);background:var(--ghost-fill);color:var(--text-2);font-size:15px;letter-spacing:.14em;text-transform:uppercase}
+body.gauntlet-page .option .option-meta{font-family:var(--font)}
+body.gauntlet-page .option .option-cost{height:24px;padding:0 8px;border:1px solid var(--gold-line);color:var(--gold-bright);font-size:13px}
+body.gauntlet-page .option-list>.button.option.buy{margin:4px 0;padding:0 14px;border:0;background:var(--gold);color:#1a1206;font-size:15px;letter-spacing:.1em;text-transform:uppercase;clip-path:polygon(var(--chamfer) 0,100% 0,100% calc(100% - var(--chamfer)),calc(100% - var(--chamfer)) 100%,0 100%,0 var(--chamfer))}
+body.gauntlet-page .option-list>.button.option.buy+.button.option.buy{margin-top:8px}
+body.gauntlet-page .option-list>.button.option.buy .option-cost{border-color:rgba(26,18,6,.4);color:#1a1206}
+body.gauntlet-page .option-list>.button.option.buy .credit-icon{color:#1a1206}
+body.gauntlet-page .option-list>.button.option.buy:active:not(:disabled){background:var(--gold-bright)}
+body.gauntlet-page .option-list>.button.option.buy:disabled{background:none;color:var(--text-2);box-shadow:inset 0 0 0 1px var(--line)}
+body.gauntlet-page .option-list>.button.option.buy:disabled .option-cost{color:var(--text-3);border-color:var(--line)}
+body.gauntlet-page .ledger-total{font-family:var(--font-display);font-weight:400;font-size:17px;font-synthesis:none}
+body.gauntlet-page .ledger-row .ledger-value{font-variant-numeric:tabular-nums}
+body.gauntlet-page .ledger-row .ledger-value.positive{color:var(--gold-bright)}
+body.gauntlet-page .thumb-grid.large{display:flex;justify-content:center;gap:0;padding:10px 0 4px}
+body.gauntlet-page .thumb-grid.large .thumb{width:84px;flex:none;margin-left:-22px;transform-origin:50% 120%;animation:pack-deal var(--t-travel) var(--ease-travel) backwards}
+body.gauntlet-page .thumb-grid.large .thumb:first-child{margin-left:0}
+body.gauntlet-page .thumb-grid.large .thumb span{display:none}
+body.gauntlet-page .thumb-grid.large .thumb:nth-child(1){transform:rotate(-10deg) translateY(8px)}
+body.gauntlet-page .thumb-grid.large .thumb:nth-child(2){transform:rotate(-5deg) translateY(2px);animation-delay:calc(var(--stagger) * 2)}
+body.gauntlet-page .thumb-grid.large .thumb:nth-child(3){transform:none;animation-delay:calc(var(--stagger) * 4)}
+body.gauntlet-page .thumb-grid.large .thumb:nth-child(4){transform:rotate(5deg) translateY(2px);animation-delay:calc(var(--stagger) * 6)}
+body.gauntlet-page .thumb-grid.large .thumb:nth-child(5){transform:rotate(10deg) translateY(8px);animation-delay:calc(var(--stagger) * 8)}
+body.gauntlet-page .thumb-grid.large .thumb:nth-child(n+6){transform:rotate(12deg) translateY(12px);animation-delay:calc(var(--stagger) * 10)}
+@keyframes pack-deal{from{opacity:0;translate:0 40px;scale:.9}}
+body.gauntlet-page .pool-verification-alert,body.gauntlet-page .pool-verification-warning{margin:12px 16px 0;border-radius:0;border-width:0 0 0 2px}
+/* Dialog buttons on the gauntlet page read as .btn: Marcellus, chamfered. */
+body.gauntlet-page .solo-menu .dialog-actions .button,body.gauntlet-page .solo-menu .option-list>.button:not(.option){min-height:48px;border-radius:0;font-family:var(--font-display);font-size:15px;font-weight:400;letter-spacing:.14em;text-transform:uppercase;font-synthesis:none;clip-path:polygon(var(--chamfer) 0,100% 0,100% calc(100% - var(--chamfer)),calc(100% - var(--chamfer)) 100%,0 100%,0 var(--chamfer))}
+body.gauntlet-page .solo-menu .dialog-actions .button:not(.primary){background:var(--ghost-fill);border:1px solid var(--line-strong);color:var(--text-2)}
+body.gauntlet-page .thumb-grid.large .thumb{width:76px;margin-left:-18px}
+body.gauntlet-page .thumb-grid.large .thumb:first-child{margin-left:0}
