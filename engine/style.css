@@ -71,20 +71,12 @@
 }
 body.run-active{--accent:var(--ember);--accent-strong:var(--ember-strong);--accent-soft:var(--ember-soft);--accent-line:var(--ember-line);--accent-glow:var(--ember-glow);--primary:var(--ember);--primary-press:#f4826a;--on-primary:#1a0806}
 
-/* Reduced motion (design.md §7): every duration is 0 except opacity fades,
-   capped at 120ms. Keyframe animations with literal durations are cut short. */
-@media (prefers-reduced-motion: reduce) {
-  :root {
-    --t-fade: 120ms; --t-press: 0ms; --t-release: 0ms; --t-enter: 0ms; --t-exit: 0ms;
-    --t-travel: 0ms; --t-hero: 0ms; --stagger: 0ms;
-  }
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    scroll-behavior: auto !important;
-  }
+/* Reduced motion (design.md §7): <html data-motion="reduced"> is set by mobile/feel.js from prefers-reduced-motion or
+   the anra.motion pref. Every duration token is 0 except opacity fades, capped at 120ms; the few animations with
+   their own durations are handled where they are defined. */
+html[data-motion="reduced"] {
+  --t-fade: 120ms; --t-press: 0ms; --t-release: 0ms; --t-enter: 0ms; --t-exit: 0ms;
+  --t-travel: 0ms; --t-hero: 0ms; --stagger: 0ms;
 }
 
 /* Legacy aliases: names the not-yet-restyled pages (menu.css, decks.css,
@@ -594,6 +586,7 @@ body.no-scroll {
 .subrow .tx{flex:1;font-size:15px;color:var(--text);line-height:1.3}
 .subrow.broken .tx{color:var(--text-3);text-decoration:line-through}
 .subrow.fired{animation:sub-flash 120ms linear}
+html[data-motion="reduced"] .subrow.fired{animation:none}
 @keyframes sub-flash{from{background:var(--ember-soft)}}
 
 /* ---- Enter/exit helpers (design.md §7) -------------------------------------- */
@@ -2125,12 +2118,17 @@ body.log-open #history-wrapper::before {
   pointer-events: none;
 }
 #dock.turn-sweep::before { animation: turn-sweep 1100ms var(--ease-enter); }
+/* reduced motion: the turn start still shows, as a 2s fade of the whole line */
+html[data-motion="reduced"] #dock.turn-sweep::before { animation: turn-fade 2s linear; }
+@keyframes turn-fade { 0% { transform: scaleX(1); opacity: 0; } 15%, 75% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
+html[data-motion="reduced"] #loading-overlay .loading-bar-fill, html[data-motion="reduced"] #footer h2#thinking::after { animation: none; }
 @keyframes turn-sweep {
   0% { transform: scaleX(0); opacity: 1; }
   55% { transform: scaleX(1); opacity: 1; }
   100% { transform: scaleX(1); opacity: 0; }
 }
 #status .phase.swap { animation: phase-swap 420ms var(--ease-enter); }
+html[data-motion="reduced"] #status .phase.swap { animation-duration: 120ms; }
 @keyframes phase-swap { from { opacity: 0; } to { opacity: 1; } }
 
 /* Card image shown beside the pointer while hovering a deck list (cardpreview.js) */

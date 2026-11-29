@@ -87,7 +87,13 @@ function ResolveChoice(idx) {
     }
   }
   //set before execution to allow for things to clear it
-  mainLoop = window.setTimeout(function(){
+  //the next step waits max(mainLoopDelay, any Feel.hold a ceremony set while this command resolved; mobile/feel.js)
+  mainLoop = window.setTimeout(function next(){
+	var held = typeof Feel !== "undefined" ? Feel.holdRemaining() : 0;
+	if (held > 0) {
+	  mainLoop = window.setTimeout(next, held);
+	  return;
+	}
 	//timeout completed, callback code:
 	if (!Narrate(Main)) Main(); //either narrate then call Main, or if no narration just proc Main now
   }, ($('#narration').prop('checked') ? 1 : mainLoopDelay ) ); 

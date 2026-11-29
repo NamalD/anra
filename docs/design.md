@@ -444,6 +444,17 @@ What workstream 5 landed. `engine/hud.js` owns the status strip and dock; `engin
 - Game over: `PlayerWin` calls `Hud.ShowResults(winner, reason)`, a scrim and results panel after a 1s hold; the game-over phase's footer buttons are mirrored into the panel (the dock's copy is hidden). The match ledger is #20's.
 - Still to come: the encounter and access sheets (§6 Run state), the deck info sheet's identity hero, ledger and card grid, and the dock's held-card context and outcome chip (#16).
 
+### Feel
+
+`mobile/feel.js` (#8) times all game motion, so speed, reduced motion and the frame budget agree everywhere.
+
+- `Motion.level` (full | reduced, from prefers-reduced-motion or Settings › Reduce motion, `anra.motion`) and `Perf.level` (full | low) are mirrored on `<html data-motion data-perf>`. Reduced motion zeroes the duration tokens and caps opacity fades at 120 ms (style.css). Card moves become a snap plus a 120 ms fade-in (cardrenderer tick). Juice, shake and flashes stop. The turn start shows as a 2 s fade of the dock line.
+- Perf watches the ticker. Below 50 fps the touch and action tiers' juice (and idle sway, when it exists: `Perf.allows("sway")`) stop. They come back after two seconds at 57+.
+- Four fixed tiers in `Feel.TIERS`: touch (0.05 juice, 160 ms), action (0.12, 280 ms), state (0.2, 450 ms, trauma 0.15), climax (0.35, 900 ms, trauma 0.3). Each moment belongs to one tier and never borrows another's.
+- One speed factor from the game speed preset: Slow 0.5, Normal 1, Fast 4. `Feel.ceremonyMs(name, ms)` divides by it, and a ceremony's third and later plays take 40% less. `Feel.hold(ms)` makes the main loop (`command.js`) wait max(mainLoopDelay, hold), so a ceremony outlasts the AI's beat. A tap anywhere snaps running tweens, wobbles, shake and holds to their end.
+- `Feel.juice(sprite, amount, rot, tier, ms)` is a Balatro-style wobble. On a card it is an offset that the card's own tick lays over the animated scale and rotation and removes next frame, so it ends exactly where the card is. `Feel.tween` is ms-based on `PIXI.ticker.shared` (never frame-counted; the Pixel 8 runs at 120 Hz). `Feel.flash`, `Feel.floater` and `Feel.trauma` are the screen-level helpers. In text mode everything is a no-op.
+- The first ceremony: `score`/`steal` events play a climax-tier agenda moment (wobble, gold flash, shake, a +N floater under the status strip, and a hold). #15 builds the full agenda moment on it.
+
 ### Game events
 
 `mobile/events.js` (#7) is the game event bus; it is injected first, so `feedback.js` and later modules subscribe at load. The engine emits through `Emit(type, payload)` in `engine/utility.js`, which adds `turn` and stays quiet during an undo. Payloads hold names and numbers, never card objects. Cards are named with `GetTitle(card, true)`, so the opponent's hidden cards are `[hidden card]`.

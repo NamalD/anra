@@ -865,8 +865,21 @@ var CardRenderer = {
       this.badgeEpoch = -1;
       this.dispDiff = { x: 0, y: 0, r: 0, invLength: 0 };
       this.deltaVec = { x: 0, y: 0, r: 0 };
+      //Feel (mobile/feel.js): Feel.juice writes a scale/rotation offset here, which the tick lays over the animated
+      //values each frame and takes off again the next, so a wobble ends exactly where the card is; fadeMs runs the
+      //120 ms fade that replaces travel under reduced motion
+      this.sprite.anraJuice = { s: 0, r: 0 };
+      this.juiced = { s: 0, r: 0 };
+      this.fadeMs = 1000;
       this.tick = function (delta) {
 		if (!this.sprite.anchor) return; //anchor has been destroyed, stop updating
+        var juiced = this.juiced;
+        if (juiced.s !== 0 || juiced.r !== 0) {
+          this.sprite.scale.y /= 1 + juiced.s;
+          this.sprite.rotation -= juiced.r;
+          juiced.s = juiced.r = 0;
+        }
+        var reduced = typeof Motion !== "undefined" && Motion.level === "reduced";
         //strength and cost badges re-read the game only when its state changes
         var stateChanged = this.badgeEpoch !== cardRenderer.stateEpoch;
         this.badgeEpoch = cardRenderer.stateEpoch;
@@ -1195,6 +1208,13 @@ var CardRenderer = {
           else if (dispDiff.r > 0) deltaVec.r = rspeed * delta;
         }
 
+        if (reduced && this.sprite.dragging !== true) {
+          //reduced motion: no travel, the card fades in where it lands
+          if (sqDist > 64 && this.sprite.visible) this.fadeMs = 0;
+          deltaVec.x = dispDiff.x;
+          deltaVec.y = dispDiff.y;
+          deltaVec.r = dispDiff.r;
+        }
         if (this.zoomed === true || this.sprite.dragging === true) {
           this.storedPosition.x += deltaVec.x;
           this.storedPosition.y += deltaVec.y;
@@ -1212,7 +1232,7 @@ var CardRenderer = {
           this.UpdateGlow();
         }
 
-        var flipSpeed = 0.1;
+        var flipSpeed = reduced ? 2 : 0.1;
         if (showFace && this.flipProgress < 1.0) {
           //flipping face up
           this.flipProgress += flipSpeed * delta;
@@ -1353,6 +1373,7 @@ var CardRenderer = {
         //animate the scale
         var scaleDiff = scalingratio - this.sprite.scale.y;
         var scalingSpeed = -0.5 * scaleDiff + 1; //creates a custom scale animation curve. Realistically this assumes -1 < x < 1
+        if (reduced) scalingSpeed = scaleDiff > 0 ? 1e6 : -1e6; //snap (the clamp below lands it exactly)
         this.sprite.scale.y += scalingSpeed * delta;
         //now clamp
         if (scalingSpeed > 0) {
@@ -1418,6 +1439,21 @@ var CardRenderer = {
         this.dummy.x = this.storedPosition.x;
         this.dummy.y = this.storedPosition.y;
         this.dummy.rotation = this.storedRotation;
+
+        //reduced motion's landing fade
+        if (this.fadeMs < 120) {
+          this.fadeMs += cardRenderer.app.ticker.elapsedMS;
+          this.sprite.alpha *= Math.min(1, this.fadeMs / 120);
+        }
+        //juice on top of everything else
+        var jz = this.sprite.anraJuice;
+        if (jz.s !== 0 || jz.r !== 0) {
+          this.sprite.scale.y *= 1 + jz.s;
+          this.sprite.scale.x *= 1 + jz.s;
+          this.sprite.rotation += jz.r;
+          juiced.s = jz.s;
+          juiced.r = jz.r;
+        }
 
         //glow needs to stay with card
         this.glowSprite.x = this.sprite.x;
@@ -1547,6 +1583,7 @@ var CardRenderer = {
 	//destroys all the sprites
 	Destroy() {
 		this.app.ticker.remove(this.tick, this);
+		if (typeof Feel !== "undefined") Feel.kill(this.sprite); //no tween outlives its card (rewinds destroy every card)
 		var spritesToDestroy = [];
 		spritesToDestroy.push(this.sprite);
 		spritesToDestroy.push(this.dummy);

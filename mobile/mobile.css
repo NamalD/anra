@@ -309,3 +309,18 @@ html.anra-installed .fullscreen-button {
   /* the ring shows how long is left, so it keeps its fill */
   .dlg-hold.holding > .dlg-ring circle { animation-duration: var(--hold, 600ms) !important; }
 }
+
+/* Feel (mobile/feel.js): screen flash and rising numbers, above the board and under the HUD */
+.feel-flash { position: fixed; inset: 0; z-index: 15; pointer-events: none; opacity: 0; }
+.feel-floater {
+  position: fixed;
+  z-index: 25;
+  pointer-events: none;
+  font-family: var(--font-display);
+  font-size: 28px;
+  letter-spacing: 0.1em;
+  color: var(--text);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6);
+  font-synthesis: none;
+  white-space: nowrap;
+}

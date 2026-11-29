@@ -212,6 +212,13 @@
                 </div>
               </div>
               <div class="settings-group">
+                <label class="settings-label" for="motion-settings-toggle">Reduce motion<span class="settings-hint">Fades instead of movement and shake</span></label>
+                <div class="settings-switch">
+                  <input type="checkbox" id="motion-settings-toggle" onchange="Motion.setPref(this.checked ? 'reduced' : 'auto')">
+                  <label for="motion-settings-toggle" class="switch-label"></label>
+                </div>
+              </div>
+              <div class="settings-group">
                 <label class="settings-label" for="confirmleave-settings-toggle">Confirm leaving a game<span class="settings-hint">Off: hold Main menu instead</span></label>
                 <div class="settings-switch">
                   <input type="checkbox" id="confirmleave-settings-toggle" onchange="Dialog.setPref('anra.confirmLeave', this.checked ? '1' : '0')">
@@ -1963,6 +1970,7 @@
       document.getElementById('dialogpos-bottom').checked = pos === 'bottom';
       document.getElementById('dialogpos-centre').checked = pos === 'centre';
       document.getElementById('confirmleave-settings-toggle').checked = Dialog.pref('anra.confirmLeave', '1') !== '0';
+      document.getElementById('motion-settings-toggle').checked = Motion.pref() === 'reduced';
     }
     function setDialogPosition(pos) {
       Dialog.setPref('anra.dialogPosition', pos);
