@@ -32,7 +32,8 @@ var Hud = {
       side("corp") +
         '<button class="centre" aria-label="Game log" onclick="Hud.ToggleLog();">' +
         '<span class="score"><span class="cp"></span><i class="glyph" style="--icon:var(--icon-agenda)"></i><span class="rp"></span></span>' +
-        '<span class="phase"></span></button>' +
+        '<span class="phase"></span>' +
+        '<span class="run-line"></span><span class="run-track"></span></button>' +
         side("runner")
     );
     var self = this;
@@ -42,6 +43,19 @@ var Hud = {
     $("#status").on("click", ".chip.tag.tap", function () {
       if (GetAvailability(countersUI.tag.runner) > 0) ExecuteChosen("remove");
     });
+    //the run strip follows every phase change, not only Render, and goes as the run ends (#13)
+    if (window.AnraEvents)
+      AnraEvents.on("phase", function () {
+        self.RunStrip();
+      });
+    var runClass = document.body.classList.contains("run-active");
+    new MutationObserver(function () {
+      var now = document.body.classList.contains("run-active");
+      if (now !== runClass) {
+        runClass = now;
+        self.RunStrip();
+      }
+    }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
     this.footerObserver = new MutationObserver(function () {
       self.DressFooter();
     });
@@ -94,6 +108,83 @@ var Hud = {
     return { id: id, html: parts.join("") };
   },
 
+  //RUN STRIP (#13): while a run is on, the centre's two rows become "Run · Remote 2" and the run's progress: one pip
+  //per ice from the outermost in (hollow unrezzed, filled rezzed, faint passed, ember the one encountered, accent the
+  //one approached) and a square for the server, the step, "access N" at breach, and a jack-out glyph while jacking
+  //out is an option. For the first three runs each step's hint shows under the strip; it is always the label.
+  RunSteps: [
+    [/^Run Accessing/, "Access", "Access each card in turn: steal, trash or leave it"],
+    [/^Run 2/, "Approach", "The Corp may rez this ice"],
+    [/^(Run 3|Encounter)/, "Encounter", "Break subroutines or let them fire"],
+    [/^Run Subroutines/, "Subroutines", "Unbroken subroutines fire"],
+    [/^Run 4\.6/, "Approach", "The Corp may rez cards in the server"],
+    [/^Run 4/, "Movement", "You may jack out, or go on"],
+    [/^Run 5/, "Breach", "You get in: access the cards"],
+    [/^Run 6/, "Run ends", ""],
+  ],
+  RunStep: function () {
+    var id = (currentPhase && currentPhase.identifier) || "";
+    for (var i = 0; i < this.RunSteps.length; i++) if (this.RunSteps[i][0].test(id)) return (this.lastStep = this.RunSteps[i]);
+    return this.lastStep || [null, "Run", ""]; //a card's own step mid-run (Stolen, a trace) keeps the run's
+  },
+  RunTrack: function () {
+    var ice = attackedServer.ice;
+    var pips = "";
+    for (var i = ice.length - 1; i >= 0; i--) {
+      var cls = ice[i].rezzed ? "rez" : "unrez";
+      if (approachIce > -1 && i > approachIce) cls += " passed";
+      else if (approachIce == -1) cls += " passed";
+      if (i == approachIce) cls += CheckEncounter() ? " enc" : " cur";
+      pips += '<i class="' + cls + '"></i>';
+    }
+    pips += '<i class="srv' + (approachIce == -1 ? " cur" : "") + '"></i>';
+    var step = this.RunStep();
+    var extra = "";
+    if (step[1] === "Breach") {
+      var n = AccessCardList().length;
+      if (n) extra = '<span class="acc">access ' + n + "</span>";
+    }
+    var jack = typeof phaseOptions !== "undefined" && phaseOptions.jack && phaseOptions.jack.length > 0;
+    return {
+      html: '<span class="pips">' + pips + '</span><span class="step">' + step[1] + "</span>" + extra + (jack ? '<i class="jack" title="You may jack out"></i>' : ""),
+      hint: step[2],
+      label: "Run on " + ServerName(attackedServer) + ", " + step[1] + (step[2] ? ": " + step[2] : ""),
+    };
+  },
+  RunStrip: function () {
+    var on = !!attackedServer && !document.body.classList.contains("game-over");
+    $("#status").toggleClass("running", on);
+    if (!on) {
+      if (this.last.run) {
+        this.last.run = "";
+        $("#status .run-line, #status .run-track").empty();
+        $("#run-hint").remove();
+        this.runCounted = false;
+        this.lastStep = null;
+      }
+      return;
+    }
+    var t = this.RunTrack();
+    var line = "Run · " + ServerName(attackedServer);
+    var key = line + "|" + t.html;
+    if (this.last.run === key) return;
+    this.last.run = key;
+    $("#status .run-line").text(line);
+    $("#status .run-track").html(t.html);
+    $("#status .centre").attr("aria-label", t.label + ". Game log");
+    //hints for the first three runs
+    if (!this.runCounted) {
+      this.runCounted = true;
+      this.runHinting = AnraPrefs.get("runHints") < 3;
+      if (this.runHinting) AnraPrefs.set("runHints", AnraPrefs.get("runHints") + 1);
+    }
+    var hint = $("#run-hint");
+    if (this.runHinting && t.hint && accessibilityMode != "text") {
+      if (!hint.length) hint = $('<div id="run-hint" role="status"></div>').appendTo(document.body);
+      hint.text(t.hint);
+    } else hint.remove();
+  },
+
   PhaseLine: function () {
     if (document.body.classList.contains("game-over")) return { text: "Game over", ember: false };
     if (this.ticker) return { text: this.ticker, ember: false, tick: true };
@@ -134,6 +225,7 @@ var Hud = {
       $("#status .score .cp").text(AgendaPoints(corp));
       $("#status .score .rp").text(AgendaPoints(runner));
     }
+    this.RunStrip();
     var phase = this.PhaseLine();
     if (this.last.phase !== phase.text) {
       this.last.phase = phase.text;

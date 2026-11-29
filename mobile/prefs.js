@@ -36,6 +36,7 @@
     tapTolerance: { def: "32", values: ["20", "32", "48"] },
     soundAsked: { def: false },
     feedback: { def: null }, //mobile/feedback.js keeps its object here
+    runHints: { def: 0 }, //runs that have shown the run strip's hints (engine/hud.js RunStrip); they stop after three
   };
 
   var LEGACY = {
