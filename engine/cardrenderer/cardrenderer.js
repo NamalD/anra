@@ -1623,7 +1623,16 @@ var CardRenderer = {
       this.sprite.anchor.set(0.5, 0.5);
 
       //what the tile shows; redraw when it changes (the image loading counts as a change)
-      if (stateChanged || bake.counterKey === undefined) bake.counterKey = Board.CounterKey(this.card);
+      if (stateChanged || bake.counterKey === undefined) {
+        bake.counterKey = Board.CounterKey(this.card);
+        //an ice strip's subroutine threats, when the viewer can look at it (mobile/encounter.js, #18)
+        bake.threatList = f.kind === "ice" && typeof Encounter !== "undefined" ? Encounter.Threats(this.card) : null;
+        bake.threatKey = bake.threatList
+          ? bake.threatList.map(function (t) {
+              return t.label + (t.broken ? "/" : "");
+            }).join(",")
+          : "";
+      }
       var image = this.loresTexture.baseTexture;
       var loaded = image.hasLoaded && image.width > 0;
       var strength = face && this.strengthText ? this.strengthText.text : "";
@@ -1635,6 +1644,7 @@ var CardRenderer = {
         bake.strength !== strength ||
         bake.count !== count ||
         bake.counters !== bake.counterKey ||
+        bake.threats !== bake.threatKey ||
         bake.fonts !== Board.fontsReady
       ) {
         bake.stale = false;
@@ -1643,8 +1653,9 @@ var CardRenderer = {
         bake.strength = strength;
         bake.count = count;
         bake.counters = bake.counterKey;
+        bake.threats = bake.threatKey;
         bake.fonts = Board.fontsReady;
-        var ownCanvas = face || count !== "" || bake.counters !== "";
+        var ownCanvas = face || count !== "" || bake.counters !== "" || bake.threats !== "";
         if (ownCanvas) {
           if (!this.tileCanvas) this.tileCanvas = document.createElement("canvas");
           Board.DrawTile(this.tileCanvas, {
@@ -1666,6 +1677,7 @@ var CardRenderer = {
             strength: String(strength),
             count: String(count),
             counters: Board.Counters(this.card),
+            threats: bake.threatList,
             back: this.tileBackShared.baseTexture.source,
           });
           if (!this.tileTexture) this.tileTexture = PIXI.Texture.fromCanvas(this.tileCanvas);

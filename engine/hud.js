@@ -226,6 +226,7 @@ var Hud = {
       $("#status .score .rp").text(AgendaPoints(runner));
     }
     this.RunStrip();
+    if (window.Encounter) Encounter.Update();
     var phase = this.PhaseLine();
     if (this.last.phase !== phase.text) {
       this.last.phase = phase.text;

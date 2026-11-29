@@ -652,7 +652,69 @@ var Board = {
       ctx.textBaseline = "middle";
       ctx.fillText(o.count, px + pw / 2, py + 10.5);
     }
+    if (o.threats && o.threats.length) this.DrawThreats(ctx, o, font, inter);
     if (o.counters && o.counters.length) this.DrawCounters(ctx, o, inter);
+  },
+
+  //an ice strip's subroutine threats (mobile/encounter.js Threats, #18): 12px chips along the top, in subroutine
+  //order, ending beside the strength badge; a broken one fades to .35 and is struck through. Those that don't fit
+  //fold into "+N".
+  ThreatColours: { etr: "#ef6a4f", damage: "#ef6a4f", trash: "#ef6a4f", credits: "#d9b35f", click: "#d9b35f", tag: "#e3a64a", trace: "rgba(236,230,214,.92)", other: "rgba(236,230,214,.6)" },
+  DrawThreats: function (ctx, o, font, inter) {
+    var w = o.w;
+    var right = o.face && o.strength !== "" ? w - 4 - 18 - 3 : w - 4;
+    var left = 4;
+    var y = 3;
+    var hh = 12;
+    var pad = 3.5;
+    var gap = 2;
+    ctx.font = font(700, 7.5, inter);
+    var ws = o.threats.map(function (t) {
+      return ctx.measureText(t.label).width + 2 * pad;
+    });
+    var n = o.threats.length;
+    var more = function (k) {
+      return k < o.threats.length ? ctx.measureText("+" + (o.threats.length - k)).width + 2 * pad + gap : 0;
+    };
+    var total = function (k) {
+      var s = 0;
+      for (var i = 0; i < k; i++) s += ws[i] + (i ? gap : 0);
+      return s + more(k);
+    };
+    while (n > 0 && total(n) > right - left) n--;
+    var x = right - total(n);
+    ctx.textBaseline = "middle";
+    ctx.textAlign = "center";
+    for (var i = 0; i < n; i++) {
+      var t = o.threats[i];
+      var c = this.ThreatColours[t.kind] || this.ThreatColours.other;
+      ctx.globalAlpha = t.broken ? 0.35 : 1;
+      ctx.fillStyle = "rgba(9,13,18,.86)";
+      this.RoundRect(ctx, x, y, ws[i], hh, 6);
+      ctx.fill();
+      ctx.strokeStyle = c;
+      ctx.lineWidth = 0.75;
+      this.RoundRect(ctx, x + 0.375, y + 0.375, ws[i] - 0.75, hh - 0.75, 5.6);
+      ctx.stroke();
+      ctx.fillStyle = c;
+      ctx.fillText(t.label, x + ws[i] / 2, y + hh / 2 + 0.5);
+      if (t.broken) {
+        ctx.beginPath();
+        ctx.moveTo(x + 2, y + hh / 2);
+        ctx.lineTo(x + ws[i] - 2, y + hh / 2);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+      x += ws[i] + gap;
+    }
+    if (n < o.threats.length) {
+      var mw = more(n) - gap;
+      ctx.fillStyle = "rgba(9,13,18,.86)";
+      this.RoundRect(ctx, x, y, mw, hh, 6);
+      ctx.fill();
+      ctx.fillStyle = "rgba(236,230,214,.72)";
+      ctx.fillText("+" + (o.threats.length - n), x + mw / 2, y + hh / 2 + 0.5);
+    }
   },
 
   //.textcard: dark gradient, 3px faction stripe on top, type eyebrow, Marcellus title, cost badge at the bottom right

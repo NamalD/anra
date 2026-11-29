@@ -327,6 +327,29 @@ html.anra-installed .fullscreen-button {
   white-space: nowrap;
 }
 
+/* The encounter strip (mobile/encounter.js, #18): above the dock while the runner encounters rezzed ice. It takes no
+   taps except its lines while the game asks which subroutine to break. In landscape it keeps to the corp's half so it
+   never covers the rig's breakers. */
+#encounter-strip { position: fixed; left: 8px; right: 8px; z-index: 19; pointer-events: none; padding: 8px 10px 7px; border: 1px solid var(--ember-line); border-radius: 12px; background: var(--sheet); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5); font: 500 12.5px/1.3 var(--font); color: var(--text-2); animation: chip-fade 160ms linear; }
+@media (orientation: landscape) { #encounter-strip { right: auto; width: min(46vw, 440px); } }
+#encounter-strip .head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; white-space: nowrap; overflow: hidden; }
+#encounter-strip .head b { font-family: var(--font-display); font-weight: 400; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ember); font-synthesis: none; }
+#encounter-strip .head .vs { margin-left: auto; color: var(--text-3); font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; }
+#encounter-strip .head .vs.none { color: var(--ember); }
+#encounter-strip .subs { display: flex; flex-direction: column; gap: 2px; }
+#encounter-strip .sub { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 26px; padding: 2px 6px; border: 1px solid transparent; border-radius: 8px; background: none; color: inherit; font: inherit; text-align: left; }
+#encounter-strip .sub .what { flex: 1; min-width: 0; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#encounter-strip .sub .price { color: var(--gold); font-variant-numeric: tabular-nums; white-space: nowrap; font-size: 11.5px; }
+#encounter-strip .sub.broken { opacity: 0.45; }
+#encounter-strip .sub.broken .what { text-decoration: line-through; color: var(--text-3); }
+#encounter-strip.choosing .sub.pick { pointer-events: auto; cursor: pointer; border-color: var(--accent-line); background: var(--accent-soft); }
+#encounter-strip .threat { flex: none; min-width: 30px; padding: 1px 5px; border: 1px solid currentColor; border-radius: 999px; font: 700 10px/1.3 var(--font); font-style: normal; text-align: center; color: var(--text-2); }
+#encounter-strip .threat.etr, #encounter-strip .threat.damage, #encounter-strip .threat.trash { color: var(--ember); }
+#encounter-strip .threat.credits, #encounter-strip .threat.click { color: var(--gold); }
+#encounter-strip .threat.tag { color: #e3a64a; }
+#encounter-strip .totals { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 5px; padding-top: 5px; border-top: 1px solid var(--line, rgba(236, 230, 214, 0.12)); font-size: 11.5px; color: var(--text-2); }
+#encounter-strip .totals .short { color: var(--ember); }
+
 /* Drag (engine/cardrenderer/dragfx.js, #16): the cost chip above a dragged card, and the clicks it would spend */
 #drag-cost { position: fixed; z-index: 26; display: none; padding: 4px 10px; border: 1px solid var(--accent-line); border-radius: 999px; background: var(--glass); color: var(--text); font: 600 12px/1.2 var(--font); font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45); }
 #drag-cost.short { border-color: var(--ember-line); color: var(--ember); }

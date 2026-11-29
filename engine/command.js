@@ -905,7 +905,8 @@ function MakeChoice() {
 	  if (OptionsAreOnlyUniqueServers()) return; //skip render of modal
 	  if (OptionsAreOnlyUniqueSubroutines()) {
 		var ice = GetMostRelevantIce();
-		cardRenderer.RenderSubroutineChoices(ice, validOptions);
+		//the encounter strip's lines choose instead of bars over the card while it is up (mobile/encounter.js)
+		if (!(typeof Encounter !== "undefined" && Encounter.Handles(ice))) cardRenderer.RenderSubroutineChoices(ice, validOptions);
 		ice.renderer.ToggleZoom();
 		return; //skip render of modal
 	  }
