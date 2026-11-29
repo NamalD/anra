@@ -477,6 +477,16 @@ What workstream 5 landed. `engine/hud.js` owns the status strip and dock; `engin
 - **Vibration.** Off / Light / Medium / Strong scale the buzz durations (0 / 0.6 / 1 / 1.5); gaps keep their length. A density governor allows 5 a second, then half that after 10 in two seconds.
 - **Lifecycle.** The audio context starts on the first tap, or at load in the installed app. It suspends when the page is hidden and resumes when shown. Undo and leaving cut every sounding tail. First launch asks once: "Play with sound?" (`anra.soundAsked`). Prefs live in `anra-feedback` and travel with the backup.
 
+### Board moments
+
+`mobile/board-fx.js` (#6) is the HUD and board half of §8. The game event bus (#7) stands in for the `Moment(type, payload)` bus that §8 describes. Sound and vibration (`feedback.js`), motion timing (`feel.js`) and these effects all subscribe to the same event, so each moment lands once and together.
+
+- **Ticker.** The opponent's install, play, rez, derez, advance, score, steal, purge or expose replaces the phase line for 4 s as one sentence-case line ("Rezzed Tithe", "Installed ice · R&D"). Hidden cards read "a card". `Hud.Ticker(text, ms)` holds it, and the viewer's turn start clears it. When the viewer can see the card, its art lifts in as a 72x100 callout under the strip centre for 900 ms (scaled by game speed; a fade under reduced motion).
+- **Damage.** Ember flash at .18 for 120 ms and a 6 px horizontal shake (`Feel.shake`); none under reduced motion.
+- **Tags and bad publicity.** A strip chip whose count went up rises in over 240 ms (`.chip.rise`).
+- **Game over.** `Hud.ShowResults` waits 1 s, or longer while a ceremony holds, before the scrim and panel; a tap brings them up at once.
+- **Built elsewhere.** These rows deepen in their own items: the run route (#12), the agenda moment (#15), damage hit-stop and tumble (#42), rez and subroutine beats (#43), the opponent digest (#10), counter roll (#41), and the encounter and access sheets with the fired sub-row flash (#81).
+
 ### Feel
 
 `mobile/feel.js` (#8) times all game motion, so speed, reduced motion and the frame budget agree everywhere.

@@ -366,7 +366,7 @@ function Rez(card, ignoreAllCosts=false, onRezResolve=null, context=null, allowC
   //all costs paid? rez it.	
   card.rezzed = true;
   card.renderer.FaceUp(); //in case Render is not forthcoming
-  Emit("rez", { card: EventCard(card), cardType: card.cardType, cost: card.rezCost || 0, x: EventX(card) });
+  Emit("rez", { card: EventCard(card), cardType: card.cardType, cost: card.rezCost || 0, x: EventX(card) , image: EventImage(card) });
   Log("Corp rezzed " + GetTitle(card, true));
   var finishRez = function(cardsTrashed) {
     //call the resolve callback
@@ -729,7 +729,7 @@ function Install(
 					"a card in root of " + CardServerName(installingCard, true);
 				else if (CheckCardType(installingCard, ["ice"]))
 				  outStr = "ice protecting " + CardServerName(installingCard, true);
-				Emit("install", { player: EventSide(installingCard.player), card: EventCard(installingCard), cardType: PlayerCanLook(viewingPlayer, installingCard) ? installingCard.cardType : null, server: installingCard.player == corp ? CardServerName(installingCard, true) : null , x: EventX(installingCard) });
+				Emit("install", { player: EventSide(installingCard.player), card: EventCard(installingCard), cardType: PlayerCanLook(viewingPlayer, installingCard) ? installingCard.cardType : null, server: installingCard.player == corp ? CardServerName(installingCard, true) : null , x: EventX(installingCard) , image: EventImage(installingCard) });
 				Log(PlayerName(installingCard.player) + " installed " + outStr);
 				//if unique or a console, old one is immediately and unpreventably trashed (except if facedown, and facedown cards don't count for check)
 				var cardToReplace = null;
@@ -892,7 +892,7 @@ function Play(card, onPlayResolve, context) {
 			card.playCost = 'X';
 		}
 		if (runner.AI != null) runner.AI.LoseInfoAboutHQCards(card);
-		Emit("play", { player: EventSide(card.player), card: EventCard(card), cardType: card.cardType , x: EventX(card) });
+		Emit("play", { player: EventSide(card.player), card: EventCard(card), cardType: card.cardType , x: EventX(card) , image: EventImage(card) });
 		Log('Played "' + GetTitle(card, true) + '"');
 		AutomaticTriggers("automaticOnPlay", [card]);
 		card.Resolve.call(card, params);
@@ -1677,7 +1677,7 @@ function Score(card, afterScore, context) {
 	$("#history").children().first().removeClass("historyentry-corp").addClass("historyentry-corp-small");
 	//but then restore normal icon afterwards
 	if (historyBreak && currentPhase.historyBreak) historyBreak.style = currentPhase.historyBreak.style;
-    Emit("score", { card: EventCard(intended.score), points: AgendaPoints(corp), agendaPoints: intended.score.agendaPoints });
+    Emit("score", { card: EventCard(intended.score), points: AgendaPoints(corp), agendaPoints: intended.score.agendaPoints , image: EventImage(intended.score) });
     Log(GetTitle(intended.score, true) + " scored");
     SetHistoryThumbnail(intended.score.imageFile, "Score");
 	//currently giving whoever's turn it is priority...not sure this is always going to be right
@@ -1711,7 +1711,7 @@ function Steal() {
     MoveCard(intended.steal, runner.scoreArea);
     intended.steal.faceUp = true;
     if (runner.AI != null) runner.AI.LoseInfoAboutHQCards(intended.steal);
-    Emit("steal", { card: EventCard(intended.steal), points: AgendaPoints(runner), agendaPoints: intended.steal.agendaPoints });
+    Emit("steal", { card: EventCard(intended.steal), points: AgendaPoints(runner), agendaPoints: intended.steal.agendaPoints , image: EventImage(intended.steal) });
     Log(GetTitle(intended.steal, true) + " stolen");
 	//currently giving whoever's turn it is priority...not sure this is always going to be right
     TriggeredResponsePhase(playerTurn, "responseOnStolen", [], function () {

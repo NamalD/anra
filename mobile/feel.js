@@ -303,6 +303,21 @@
       juices.push(j);
     },
 
+    //a horizontal shake of the board, px at its widest, decaying over ms (damage, design.md §7)
+    shake: function (px, ms) {
+      var view = shakeTarget();
+      if (!view || Motion.reduced() || textMode()) return;
+      var o = { p: 0 };
+      Feel.tween(o, { p: 1 }, {
+        ms: ms || 320,
+        ease: "linear",
+        onUpdate: function () {
+          var x = px * Math.sin(o.p * Math.PI * 6) * (1 - o.p);
+          view.style.transform = o.p >= 1 ? "" : "translateX(" + x.toFixed(1) + "px)";
+        },
+      });
+    },
+
     trauma: function (amount) {
       if (Motion.reduced() || textMode() || !amount) return;
       start();

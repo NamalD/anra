@@ -14,6 +14,8 @@
 var Hud = {
   built: false,
   last: {},
+  seen: {}, //tag and bad-publicity counts at the last update, so a new one rises in
+  ticker: null,
 
   Build: function () {
     if (this.built) return;
@@ -67,12 +69,20 @@ var Hud = {
       parts.push('<span class="k"><span class="pips sm">' + pips + "</span>" + (playerTurn == player ? clicks : "") + "</span>");
     }
     //chips only when they matter
+    //a chip whose count just went up rises in (design.md §8, tags and bad publicity)
+    var rise = function (key, n) {
+      var up = n > (Hud.seen[key] || 0);
+      Hud.seen[key] = n;
+      return up ? " rise" : "";
+    };
+    var tagRise = isCorp ? "" : rise("tags", runner.tags);
+    var bpRise = isCorp ? rise("bp", corp.badPublicity) : "";
     if (!isCorp && runner.tags > 0 && !hide.hideTags) {
       var canRemove = mine && GetAvailability(countersUI.tag.runner) > 0;
-      parts.push('<span class="chip warn tag' + (canRemove ? " tap" : "") + '"><i class="glyph" style="--icon:var(--icon-tag)"></i><span>' + runner.tags + "</span></span>");
+      parts.push('<span class="chip warn tag' + tagRise + (canRemove ? " tap" : "") + '"><i class="glyph" style="--icon:var(--icon-tag)"></i><span>' + runner.tags + "</span></span>");
     }
     if (isCorp && corp.badPublicity > 0 && !hide.hideBadPublicity)
-      parts.push('<span class="chip warn"><span>BP ' + corp.badPublicity + "</span></span>");
+      parts.push('<span class="chip warn' + bpRise + '"><span>BP ' + corp.badPublicity + "</span></span>");
     if (!isCorp && runner.coreDamage > 0 && !hide.hideCoreDamage)
       parts.push('<span class="chip ember"><i class="glyph" style="--icon:var(--icon-damage)"></i><span>' + runner.coreDamage + "</span></span>");
     var hand = isCorp ? corp.HQ.cards.length : runner.grip.length;
@@ -86,6 +96,7 @@ var Hud = {
 
   PhaseLine: function () {
     if (document.body.classList.contains("game-over")) return { text: "Game over", ember: false };
+    if (this.ticker) return { text: this.ticker, ember: false, tick: true };
     if (attackedServer) return { text: "Run · " + ServerName(attackedServer), ember: true };
     if (currentPhase && /mulligan/i.test(currentPhase.identifier)) return { text: "Mulligan", ember: false };
     if (playerTurn == viewingPlayer) return { text: "Your turn", ember: false };
@@ -126,10 +137,22 @@ var Hud = {
     var phase = this.PhaseLine();
     if (this.last.phase !== phase.text) {
       this.last.phase = phase.text;
-      var el = $("#status .phase").text(phase.text).toggleClass("ember", phase.ember).removeClass("swap");
+      var el = $("#status .phase").text(phase.text).attr("title", phase.text).toggleClass("ember", phase.ember).toggleClass("tick", !!phase.tick).removeClass("swap");
       void el[0].offsetWidth; //restart the crossfade
       el.addClass("swap");
     }
+  },
+
+  //the opponent's last action in the phase line for ms (mobile/board-fx.js); null clears it
+  Ticker: function (text, ms) {
+    clearTimeout(this.tickerTimer);
+    this.ticker = text || null;
+    if (this.ticker)
+      this.tickerTimer = setTimeout(function () {
+        Hud.ticker = null;
+        Hud.Update();
+      }, ms || 4000);
+    this.Update();
   },
 
   //style the buttons command.js and init.js write into #footer
@@ -213,7 +236,24 @@ var Hud = {
   //Game over (design.md §6 Game over): after a 1s hold, a scrim and the results panel with the winner's identity as an
   //art strip, the verdict and the reason. Its actions are the game-over phase's footer buttons, mirrored into the
   //panel by DressFooter; #20 adds the match ledger.
+  //the results panel comes up after a 1 s hold (longer if a ceremony is still playing), so the last moment lands
+  //first; a tap brings it up at once
   ShowResults: function (winner, reason) {
+    var self = this;
+    clearTimeout(this.resultsTimer);
+    if (this.resultsTap) document.removeEventListener("pointerdown", this.resultsTap, true);
+    var show = function () {
+      clearTimeout(self.resultsTimer);
+      document.removeEventListener("pointerdown", self.resultsTap, true);
+      self.resultsTap = null;
+      self.BuildResults(winner, reason);
+    };
+    this.resultsTap = show;
+    document.addEventListener("pointerdown", show, true);
+    this.resultsTimer = setTimeout(show, Math.max(1000, typeof Feel !== "undefined" ? Feel.holdRemaining() : 0));
+  },
+
+  BuildResults: function (winner, reason) {
     var won = winner == viewingPlayer;
     var id = winner.identityCard;
     var tone = won ? "gold" : "ember";

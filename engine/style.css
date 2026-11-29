@@ -1574,7 +1574,7 @@ body.game-over .netrunner-bg-watermark { display: none; }
   justify-content: center;
   padding: 24px;
   background: var(--scrim);
-  animation: scrim-in var(--t-travel) var(--ease-enter) 1s both;
+  animation: scrim-in var(--t-travel) var(--ease-enter) both; /* the 1s hold before it is Hud.ShowResults' */
 }
 #results > .panel {
   width: min(400px, 100%);
@@ -1582,7 +1582,7 @@ body.game-over .netrunner-bg-watermark { display: none; }
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  animation: settle-in var(--t-hero) var(--ease-travel) 1.1s both;
+  animation: settle-in var(--t-hero) var(--ease-travel) 0.1s both;
 }
 #results .art { height: 150px; overflow: hidden; -webkit-mask-image: linear-gradient(#000 45%, transparent); mask-image: linear-gradient(#000 45%, transparent); }
 #results .art img { width: 100%; margin-top: -12%; filter: saturate(0.85); }

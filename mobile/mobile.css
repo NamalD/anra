@@ -362,3 +362,28 @@ html.anra-installed .fullscreen-button {
   border: 1px solid var(--gold-line);
 }
 .volumes input[type="range"]:focus-visible { outline: 1px solid var(--gold-line); outline-offset: 2px; }
+
+/* Board moments (mobile/board-fx.js). The ticker: the opponent's last action in the phase line, sentence case so a
+   short line fits the strip centre. */
+#status .phase.tick { text-transform: none; letter-spacing: 0.02em; font-size: 11px; max-width: 128px; color: var(--text-2); }
+/* the opponent's card, 72x100 under the strip centre */
+.fx-callout {
+  position: fixed;
+  top: calc(62px + env(safe-area-inset-top));
+  left: 50%;
+  z-index: 30;
+  width: 72px;
+  height: 100px;
+  border-radius: 6px;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55), 0 0 0 1px var(--line);
+  transform: translateX(-50%);
+}
+.fx-callout img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* a chip whose count went up rises in over 240ms */
+#status .chip.rise { animation: chip-rise 240ms var(--ease-enter); }
+@keyframes chip-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+html[data-motion="reduced"] #status .chip.rise { animation: chip-fade 120ms linear; }
+@keyframes chip-fade { from { opacity: 0; } to { opacity: 1; } }

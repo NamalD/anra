@@ -1470,6 +1470,11 @@ function EventX(card) {
     return 0;
   }
 }
+//the art of a card the viewer can see, for callouts; null when it's hidden from them
+function EventImage(card) {
+  if (!card || !card.imageFile || !PlayerCanLook(viewingPlayer, card)) return null;
+  return ChangeImageFileToJPG(card.imageFile);
+}
 function EventServer(server) {
   return server ? ServerName(server) : null;
 }
